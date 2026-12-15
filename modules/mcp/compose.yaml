@@ -1,0 +1,117 @@
+# Compose fragment for Person A (MCP module).
+# Paths are relative to repository root (where root compose.yaml lives).
+# Validate standalone: docker compose -f modules/mcp/compose.yaml config
+
+services:
+  mcp-data:
+    build:
+      context: ./modules/mcp
+      dockerfile: Dockerfile
+    command: ["python", "-m", "mcp_services.mcp_data"]
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "28112"
+      JWT_SECRET: "${JWT_SECRET:-}"
+      JWT_ISSUER: "${JWT_ISSUER:-vin-day28}"
+      DATABASE_URL: "${MCP_DATABASE_URL:-${DATABASE_URL:-postgresql://agent_app@postgres:5432/capstone}}"
+      PIPELINE_URL: "${PIPELINE_URL:-http://pipeline:28116}"
+      PIPELINE_TOKEN: "${PIPELINE_TOKEN:-}"
+      REQUEST_TIMEOUT_SECONDS: "${MCP_REQUEST_TIMEOUT_SECONDS:-15}"
+    ports:
+      - "127.0.0.1:28112:28112"
+    mem_limit: 384m
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:28112/health', timeout=2)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - core-net
+      - agents-net
+      - obs-net
+    restart: unless-stopped
+
+  mcp-knowledge:
+    build:
+      context: ./modules/mcp
+      dockerfile: Dockerfile
+    command: ["python", "-m", "mcp_services.mcp_knowledge"]
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "28113"
+      JWT_SECRET: "${JWT_SECRET:-}"
+      JWT_ISSUER: "${JWT_ISSUER:-vin-day28}"
+      LITELLM_URL: "${LITELLM_URL:-http://litellm:4000}"
+      LITELLM_API_KEY: "${MCP_LITELLM_API_KEY:-${LITELLM_API_KEY:-}}"
+      EMBED_MODEL: "${EMBED_MODEL:-embed}"
+      EMBED_DIM: "${EMBED_DIM:-384}"
+      QDRANT_URL: "${QDRANT_URL:-http://qdrant:6333}"
+      QDRANT_API_KEY: "${QDRANT_API_KEY:-}"
+      QDRANT_COLLECTION: "${QDRANT_COLLECTION:-docs}"
+      RESEARCH_ALLOWED_MIN_ROLES: "${RESEARCH_ALLOWED_MIN_ROLES:-viewer}"
+      REQUEST_TIMEOUT_SECONDS: "${MCP_REQUEST_TIMEOUT_SECONDS:-15}"
+    ports:
+      - "127.0.0.1:28113:28113"
+    mem_limit: 384m
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:28113/health', timeout=2)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - core-net
+      - agents-net
+      - obs-net
+    restart: unless-stopped
+
+  mcp-actions:
+    build:
+      context: ./modules/mcp
+      dockerfile: Dockerfile
+    command: ["python", "-m", "mcp_services.mcp_actions"]
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "28114"
+      JWT_SECRET: "${JWT_SECRET:-}"
+      JWT_ISSUER: "${JWT_ISSUER:-vin-day28}"
+      DATABASE_URL: "${MCP_DATABASE_URL:-${DATABASE_URL:-postgresql://agent_app@postgres:5432/capstone}}"
+      REQUEST_TIMEOUT_SECONDS: "${MCP_REQUEST_TIMEOUT_SECONDS:-15}"
+    ports:
+      - "127.0.0.1:28114:28114"
+    mem_limit: 384m
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:28114/health', timeout=2)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - core-net
+      - agents-net
+      - obs-net
+    restart: unless-stopped
+
+networks:
+  core-net:
+  agents-net:
+  obs-net:
