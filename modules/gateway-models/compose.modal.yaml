@@ -1,0 +1,8 @@
+services:
+  vllm-embedding:
+    profiles: [local-embedding]
+  litellm:
+    depends_on: !reset {}
+    environment:
+      EMBEDDING_API_BASE: ${MODAL_EMBEDDING_API_BASE:?set the Modal endpoint ending in /v1}
+      EMBEDDING_API_KEY: ${MODAL_EMBEDDING_API_KEY:?set a Modal proxy token}
