@@ -44,7 +44,15 @@ class FakeLiteLLM:
             self.generated.append(body)
             value = f"sk-test-service-placeholder-{len(self.generated)}"
             digest = provision.token_hash(value)
-            self.rows[digest] = copy.deepcopy(body) | {"status": "active", "spend": 0.0}
+            row = copy.deepcopy(body) | {"status": "active", "spend": 0.0, "expires": None, "blocked": None}
+            row["object_permission"].update(
+                object_permission_id="fixture-permission",
+                mcp_access_groups=[],
+                mcp_tool_permissions=None,
+                mcp_toolsets=[],
+                mcp_tool_search_enabled=None,
+            )
+            self.rows[digest] = row
             if self.fail_after_create == body["key_alias"]:
                 raise provision.ProvisionError("LiteLLM /key/generate request failed.")
             return {"key": value, "token": digest}
@@ -113,6 +121,21 @@ class ProvisionTest(unittest.TestCase):
         self.run_provision()
         digest = provision.token_hash("sk-test-service-placeholder-3")
         self.api.rows[digest]["object_permission"]["mcp_servers"] = []
+        with self.assertRaisesRegex(provision.ProvisionError, "stored key policy differs"):
+            self.run_provision()
+        self.assertEqual(len(self.api.generated), 4)
+
+    def test_revoked_expired_and_additional_grants_stop(self):
+        self.run_provision()
+        digest = provision.token_hash("sk-test-service-placeholder-2")
+        row = self.api.rows[digest]
+        for status in ("revoked", "expired", "deleted"):
+            with self.subTest(status=status):
+                row["status"] = status
+                with self.assertRaisesRegex(provision.ProvisionError, "stored key policy differs"):
+                    self.run_provision()
+        row["status"] = "active"
+        row["object_permission"]["mcp_toolsets"] = ["unexpected"]
         with self.assertRaisesRegex(provision.ProvisionError, "stored key policy differs"):
             self.run_provision()
         self.assertEqual(len(self.api.generated), 4)
@@ -194,17 +217,31 @@ class ProvisionTest(unittest.TestCase):
                     self.run_provision()
         self.assertEqual(self.api.generated, [])
 
-    @unittest.skipUnless(os.name == "posix", "requires POSIX file modes and flock")
-    def test_private_mode_and_exclusive_lock(self):
+    def test_cli_acquires_releases_and_respects_exclusive_lock(self):
+        with provision.provisioning_lock(self.path):
+            with (
+                patch.object(provision, "REPO_ROOT", self.path.parent),
+                patch.object(sys, "argv", ["provision.py"]),
+                contextlib.redirect_stderr(io.StringIO()) as stderr,
+            ):
+                self.assertEqual(provision.main(), 1)
+                self.assertIn("Cannot acquire the .env lock", stderr.getvalue())
+            self.assertEqual(self.api.generated, [])
+        with (
+            patch.object(provision, "REPO_ROOT", self.path.parent),
+            patch.object(sys, "argv", ["provision.py"]),
+        ):
+            self.assertEqual(provision.main(), 0)
+            self.assertEqual(provision.main(), 0)
+        self.assertEqual(len(self.api.generated), 4)
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX file modes")
+    def test_private_mode_on_read_and_replace(self):
         self.path.chmod(0o644)
-        with provision.provisioning_lock(self.path):
-            with self.assertRaisesRegex(provision.ProvisionError, "Another provisioner"):
-                with provision.provisioning_lock(self.path):
-                    self.fail("lock was acquired twice")
-            self.run_provision()
+        provision.read_env(self.path)
         self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), 0o600)
-        with provision.provisioning_lock(self.path):
-            self.run_provision()
+        self.run_provision()
+        self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), 0o600)
 
 
 class ManagementClientTest(unittest.TestCase):
