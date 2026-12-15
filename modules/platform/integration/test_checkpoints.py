@@ -1,7 +1,6 @@
 """CP1–CP5 trên các module thật, project riêng; không gọi provider LLM."""
 
 import json
-import socket
 import subprocess
 import time
 from datetime import datetime, timezone
@@ -10,7 +9,7 @@ import httpx
 import pytest
 import yaml
 
-from modules.platform.tests.test_data_integration import ROOT, core
+from modules.platform.tests.test_data_integration import ROOT, copy_module, core
 from modules.platform.integration.test_local import (
     test_agent_auth_and_sandbox as check_agent,
     test_mcp_transport_and_denial as check_mcp,
@@ -21,13 +20,8 @@ from modules.platform.integration.test_local import (
 @pytest.fixture(scope="module")
 def system(core):
     work, env, base, sql, _ = core
-    with socket.socket() as probe:
-        try:
-            probe.bind(("127.0.0.1", 28108))
-        except OSError:
-            pytest.fail("Cần cổng 28108 trống để kiểm gateway riêng; giữ nguyên dịch vụ hiện có", pytrace=False)
-    subprocess.run(["tar", "xf", "-", "-C", str(work)], check=True,
-                   input=subprocess.check_output(["git", "archive", "origin/main", "modules/mcp", "modules/agent"], cwd=ROOT))
+    for module in ("mcp", "agent"):
+        copy_module(work, module)
     (work / "models").symlink_to(ROOT / "models", target_is_directory=True)
     # Chỉ để LiteLLM nạp alias llm; bộ test không gửi request chat.
     (work / ".llm.env").write_text("LLM_MODEL=gpt-4o-mini\nLLM_API_KEY=unused-no-provider-test\n")
@@ -38,6 +32,7 @@ def system(core):
         ("connect", 8083), ("airflow", 8080))}
     for name in ("airflow", "scheduler"):
         services.setdefault(name, {})["environment"] = {"AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION": "true"}
+    services["agent-api"]["environment"] = {"AGENT_ALLOW_VERIFICATION_WRITES": "true"}
     project = json.loads(base("config", "--format", "json"))["name"]
     override = work / "checkpoints.yaml"
     override.write_text(yaml.safe_dump({"services": services, "networks": {
@@ -60,7 +55,8 @@ def system(core):
 
     try:
         command("up", "-d", "--no-deps", "--wait", "--wait-timeout", "180", "kafka", "litellm")
-        result = subprocess.run(["python3", "modules/gateway-models/scripts/provision.py", "--metrics"],
+        result = subprocess.run(["python3", "modules/gateway-models/scripts/provision.py", "--metrics",
+                                 "--port", url("litellm", 4000).rsplit(":", 1)[1]],
                                 cwd=work, env=env, capture_output=True, text=True)
         assert result.returncode == 0, "Gateway provisioning failed"
         command("up", "-d", "--no-deps", "--build", "--wait", "--wait-timeout", "240",
@@ -95,12 +91,13 @@ def run_dag(command, sql, name):
 
 
 def test_cp1_embedding_and_cp4_gateway(system):
-    work, env, command, _, _, _, _ = system
+    work, env, command, _, _, url, _ = system
     assert (ROOT / "models/e8f8c211226b894fcb81acc59f3b34ba3efd5f42/config.json").is_file(), "Run make models first"
     command("up", "-d", "--no-deps", "--wait", "--wait-timeout", "480", "vllm-embedding")
     result = subprocess.run([
         "uv", "run", "--no-project", "--with-requirements", "modules/gateway-models/requirements-test.txt",
-        "python", "modules/gateway-models/scripts/smoke.py", "--env-file", str(work / ".env"), "--no-provider"],
+        "python", "modules/gateway-models/scripts/smoke.py", "--env-file", str(work / ".env"),
+        "--base-url", url("litellm", 4000), "--no-provider"],
         cwd=work, env=env, capture_output=True, text=True, timeout=180)
     print(result.stdout)
     assert result.returncode == 0, result.stderr

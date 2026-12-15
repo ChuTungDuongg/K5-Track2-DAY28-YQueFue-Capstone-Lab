@@ -4,7 +4,6 @@ import json
 import os
 from pathlib import Path
 import shutil
-import socket
 import subprocess
 import uuid
 
@@ -13,17 +12,20 @@ import pytest
 ROOT = Path(__file__).resolve().parents[3]
 
 
+def copy_module(work, name):
+    shutil.copytree(
+        ROOT / "modules" / name, work / "modules" / name,
+        ignore=shutil.ignore_patterns(".venv", "__pycache__", ".pytest_cache", ".env", ".env.*"),
+    )
+
+
 @pytest.fixture(scope="module")
 def core(tmp_path_factory):
     work = tmp_path_factory.mktemp("data-integration")
     for name in ("compose.yaml", ".env.example", "Makefile"):
         shutil.copy(ROOT / name, work)
-    shutil.copytree(ROOT / "modules/platform", work / "modules/platform")
-    for module in ("data", "gateway-models"):
-        ref = "origin/main"
-        subprocess.run(["tar", "xf", "-", "-C", str(work)], check=True,
-                       input=subprocess.check_output(["git", "archive", ref, "modules/" + module], cwd=ROOT))
-        print(module, subprocess.check_output(["git", "rev-parse", "--short", ref], cwd=ROOT, text=True).strip())
+    for module in ("platform", "data", "gateway-models"):
+        copy_module(work, module)
     env = os.environ.copy()
     for line in (work / ".env.example").read_text().splitlines():
         if "=" in line and not line.startswith("#"):
@@ -31,7 +33,7 @@ def core(tmp_path_factory):
     subprocess.run(["python3", "modules/platform/scripts/init-env.py"], cwd=work, env=env, check=True)
     project = "p4-data-" + uuid.uuid4().hex[:10]
     override = work / "ports.yaml"
-    override.write_text('services:\n  minio:\n    ports: !override ["127.0.0.1::9000", "127.0.0.1::9001"]\n  qdrant:\n    ports: !override ["127.0.0.1::6333"]\n')
+    override.write_text('services:\n  minio:\n    ports: !override ["127.0.0.1::9000", "127.0.0.1::9001"]\n  qdrant:\n    ports: !override ["127.0.0.1::6333"]\n  litellm:\n    ports: !override ["127.0.0.1::4000"]\n')
     base = ["docker", "compose", "-p", project, "-f", "compose.yaml", "-f", "modules/platform/compose.yaml"]
     dc = base + ["-f", "modules/data/compose.yaml", "-f", "modules/gateway-models/compose.yaml", "-f", str(override)]
 
@@ -126,16 +128,13 @@ print('PASS B JSON and Delta round trip on real MinIO; pipeline user denied arti
 
 def test_gateway_provisions_actual_pipeline_key_without_provider(core):
     work, env, command, _, _ = core
-    with socket.socket() as probe:
-        try:
-            probe.bind(("127.0.0.1", 28108))
-        except OSError:
-            pytest.skip("28108 is in use; preserve existing gateway")
     (work / ".llm.env").write_text("LLM_MODEL=gpt-4o-mini\nLLM_API_KEY=unused-no-provider-test\n")
     print(command("up", "-d", "--no-deps", "--wait", "--wait-timeout", "180", "litellm"))
-    assert command("port", "litellm", "4000").strip() == "127.0.0.1:28108"
+    host, port = command("port", "litellm", "4000").strip().rsplit(":", 1)
+    assert host == "127.0.0.1" and int(port) > 0
     for _ in range(2):
-        result = subprocess.run(["python3", "modules/gateway-models/scripts/provision.py", "--metrics"], cwd=work, env=env, capture_output=True, text=True)
+        result = subprocess.run(["python3", "modules/gateway-models/scripts/provision.py", "--metrics",
+                                 "--port", port], cwd=work, env=env, capture_output=True, text=True)
         assert result.returncode == 0, result.stdout + result.stderr
     subprocess.run(["python3", "modules/platform/scripts/init-env.py"], cwd=work, env=env, check=True)
     services = json.loads(command("config", "--format", "json"))["services"]

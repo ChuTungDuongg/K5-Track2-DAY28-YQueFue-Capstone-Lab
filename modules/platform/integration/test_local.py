@@ -2,7 +2,6 @@
 
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import uuid
@@ -12,21 +11,17 @@ import httpx
 import pytest
 import yaml
 
-ROOT = Path(__file__).resolve().parents[3]
+from modules.platform.tests.test_data_integration import ROOT, copy_module
 
 
 @pytest.fixture(scope="module")
 def stack(tmp_path_factory):
     work = tmp_path_factory.mktemp("local-integration")
     project = "p4-" + uuid.uuid4().hex[:12]
-    subprocess.run(
-        ["tar", "xf", "-", "-C", str(work)],
-        input=subprocess.check_output(["git", "archive", "origin/main", "modules/mcp", "modules/agent"]),
-        check=True, cwd=ROOT,
-    )
     for name in ("compose.yaml", ".env.example"):
         shutil.copy(ROOT / name, work)
-    shutil.copytree(ROOT / "modules/platform", work / "modules/platform")
+    for module in ("platform", "mcp", "agent"):
+        copy_module(work, module)
     env = os.environ.copy()
     for line in (work / ".env.example").read_text().splitlines():
         if line.endswith("=") and not line.startswith("#"):
@@ -78,8 +73,8 @@ def stack(tmp_path_factory):
             print(command("logs", "--no-color", "--tail", "35", "agent-api"))
         def url(name, port):
             return "http://" + command("port", name, str(port)).strip()
-        print("Source A/C:", subprocess.check_output(
-            ["git", "rev-parse", "--short", "origin/main"],cwd=ROOT,text=True).strip())
+        print("Checkout:", subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip())
         print(command("ps", "--all", "--format", "{{.Service}} {{.State}} {{.Health}}"))
         yield command, values, url, agent_ready
         for service in ("postgres", "sandbox-runner", "mcp-data", "mcp-actions", "mcp-knowledge", "agent-api", "research-agent"):

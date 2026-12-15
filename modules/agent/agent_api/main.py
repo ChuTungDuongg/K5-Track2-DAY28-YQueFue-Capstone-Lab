@@ -13,11 +13,12 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langchain_core.messages import AIMessageChunk
-from pydantic import BaseModel, Field
+from openai import APIStatusError
+from pydantic import BaseModel, Field, ValidationError
 
 from agent_api.auth import TOOL_ROLES, allowed, current_user, issue
 from agent_api.config import settings
-from agent_api.graph import build_agent, run_turn
+from agent_api.graph import ThreadNotFound, TurnConflict, build_agent, run_turn
 from agent_api.metrics import chat_seconds, chats_total, prometheus_body
 from agent_api import mcp_client
 from agent_api.sandbox import probe as sandbox_probe
@@ -70,6 +71,15 @@ def _thread_key(sub: str, thread_id: str) -> str:
     return f"{sub}:{thread_id}"
 
 
+def _provider_limit_status(exc: Exception) -> int | None:
+    if isinstance(exc, APIStatusError):
+        if exc.status_code in {402, 429}:
+            return exc.status_code
+        if exc.status_code == 422 and exc.type == "budget_exceeded":
+            return 402
+    return None
+
+
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -112,11 +122,17 @@ async def _run_chat(
     resume: dict | None,
 ) -> dict[str, Any]:
     try:
-        agent = build_agent(token, user["role"], thread_key, app.state.checkpointer)
+        agent = build_agent(token, user["role"], thread_key, app.state.checkpointer, message)
         out = await run_turn(agent, thread_key, message, resume)
-    except Exception:
+    except ThreadNotFound:
+        raise HTTPException(status_code=404, detail="thread not found") from None
+    except TurnConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+    except Exception as exc:
         chats_total.labels(outcome="error").inc()
         chat_seconds.observe(time.perf_counter() - started)
+        if status := _provider_limit_status(exc):
+            raise HTTPException(status_code=status, detail="LLM quota or rate limit reached") from None
         raise HTTPException(status_code=502, detail="agent service unavailable") from None
     chats_total.labels(outcome=out["status"]).inc()
     chat_seconds.observe(time.perf_counter() - started)
@@ -145,7 +161,7 @@ def _stream_chat(request, user, thread_id, message=None, resume=None):
             try:
                 token = _bearer_token(request)
                 thread_key = _thread_key(user["sub"], thread_id)
-                agent = build_agent(token, user["role"], thread_key, app.state.checkpointer)
+                agent = build_agent(token, user["role"], thread_key, app.state.checkpointer, message)
 
                 async def invoke(graph_input, config):
                     state = {}
@@ -177,9 +193,16 @@ def _stream_chat(request, user, thread_id, message=None, resume=None):
                 out = await run_turn(agent, thread_key, message, resume, invoke=invoke)
                 chats_total.labels(outcome=out["status"]).inc()
                 await queue.put(("done", _turn_response(thread_id, out)))
-            except Exception:
+            except ThreadNotFound:
+                await queue.put(("error", {"message": "Không tìm thấy hội thoại."}))
+            except TurnConflict as exc:
+                await queue.put(("error", {"message": str(exc)}))
+            except Exception as exc:
                 chats_total.labels(outcome="error").inc()
-                await queue.put(("error", {"message": "Agent tạm thời không phản hồi."}))
+                if status := _provider_limit_status(exc):
+                    await queue.put(("error", {"message": "Đã chạm giới hạn sử dụng mô hình.", "status": status}))
+                else:
+                    await queue.put(("error", {"message": "Agent tạm thời không phản hồi."}))
             finally:
                 chat_seconds.observe(time.perf_counter() - started)
 
@@ -296,18 +319,28 @@ async def tools_call(
     token = _bearer_token(request)
     args = dict(body.args)
     if body.tool == "create_credit_request":
+        if not settings.agent_allow_verification_writes:
+            raise HTTPException(status_code=403, detail="credit requests require chat approval")
+        account_id = args.get("account_id")
+        amount = args.get("requested_vnd")
+        reason = args.get("reason")
+        if not isinstance(account_id, str) or type(amount) is not int or not isinstance(reason, str):
+            raise HTTPException(status_code=422, detail="invalid credit request arguments")
         key = args.get("idempotency_key") or idempotency_key(
             _thread_key(user["sub"], "direct"),
-            str(args.get("account_id", "")),
-            int(args.get("requested_vnd") or 0),
-            str(args.get("reason", "")),
+            account_id, amount, reason,
         )
         args["idempotency_key"] = key
         result = await _call_mcp(body.tool, args, token)
         return {"tool": body.tool, "result": result}
     if body.tool in {"run_python", "ask_research_agent"}:
         tools = {t.name: t for t in build_tools(token, user["role"], _thread_key(user["sub"], "direct"))}
-        result = await tools[body.tool].ainvoke(args)
+        try:
+            result = await tools[body.tool].ainvoke(args)
+        except ValidationError:
+            raise HTTPException(status_code=422, detail="invalid tool arguments") from None
+        if isinstance(result, str) and result.startswith(("LỖI SANDBOX:", "LỖI A2A:")):
+            raise HTTPException(status_code=502, detail="tool service unavailable")
         return {"tool": body.tool, "result": result}
     result = await _call_mcp(body.tool, args, token)
     return {"tool": body.tool, "result": result}
