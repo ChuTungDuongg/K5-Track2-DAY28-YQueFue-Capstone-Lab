@@ -32,7 +32,7 @@ def validate(path, names):
 
 
 os.umask(0o077)
-names = re.findall(r"^([A-Z][A-Z0-9_]*)=$", Path(".env.example").read_text(), re.M)
+names = re.findall(r"^([A-Z][A-Z0-9_]*)=$", Path(".env.example").read_text(encoding="utf-8"), re.M)
 env = Path(".env")
 provider = Path(".llm.env")
 if not provider.exists():
@@ -42,7 +42,7 @@ provider.chmod(0o600)
 original = ""
 if env.exists():
     env.chmod(0o600)
-    original = env.read_text()
+    original = env.read_text(encoding="utf-8")
 lines = original.splitlines(keepends=True)
 
 seen = set()
@@ -66,7 +66,7 @@ lines.extend(generate(name) + "\n" for name in missing)
 if "".join(lines) == original:
     validate(env.resolve(), names)
 else:
-    with NamedTemporaryFile("w", dir=".", prefix=".env.", suffix=".tmp", delete=False) as tmp:
+    with NamedTemporaryFile("w", encoding="utf-8", dir=".", prefix=".env.", suffix=".tmp", delete=False) as tmp:
         tmp.writelines(lines)
     try:
         validate(tmp.name, names)

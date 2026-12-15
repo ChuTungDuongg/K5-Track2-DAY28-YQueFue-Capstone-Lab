@@ -52,6 +52,7 @@ class MCPSettings:
     qdrant_url: str = "http://qdrant:6333"
     qdrant_api_key: str = ""
     qdrant_collection: str = "docs"
+    legal_alias: str = "legal_vn"
     research_allowed_min_roles_raw: str = "viewer"
 
     mcp_host: str = "0.0.0.0"
@@ -79,6 +80,7 @@ class MCPSettings:
             qdrant_url=os.getenv("QDRANT_URL", "http://qdrant:6333").rstrip("/"),
             qdrant_api_key=os.getenv("QDRANT_API_KEY", ""),
             qdrant_collection=os.getenv("QDRANT_COLLECTION", "docs").strip() or "docs",
+            legal_alias=os.getenv("LEGAL_ALIAS", "legal_vn").strip() or "legal_vn",
             research_allowed_min_roles_raw=os.getenv(
                 "RESEARCH_ALLOWED_MIN_ROLES", "viewer"
             ),

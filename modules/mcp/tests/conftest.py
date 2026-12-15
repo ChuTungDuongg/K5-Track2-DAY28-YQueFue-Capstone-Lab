@@ -401,6 +401,7 @@ class FakeQdrantKnowledgeStore:
         allowed_roles: Sequence[str],
         top_k: int,
         category: str | None = None,
+        query_text: str = "",
     ) -> list[dict[str, Any]]:
         self.recorded_search_calls.append(
             {
