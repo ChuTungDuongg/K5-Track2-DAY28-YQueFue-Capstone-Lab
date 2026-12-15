@@ -37,7 +37,8 @@ def core(tmp_path_factory):
 
     def command(*args, data=None, empty=False, check=True):
         return subprocess.run((base if empty else dc) + list(args), cwd=work, env=env,
-                              input=data, text=True, stdout=subprocess.PIPE, check=check).stdout
+                              input=data.encode("utf-8") if data is not None else None,
+                              stdout=subprocess.PIPE, check=check).stdout.decode("utf-8")
 
     def sql(query, db="capstone"):
         return command("exec", "-T", "postgres", "psql", "-XqAt", "-U", "postgres", "-d", db,

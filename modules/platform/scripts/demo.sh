@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-dc=(docker compose -p vin-day28 -f compose.yaml)
+: "${BOOTSTRAP_COMMAND:?Chạy make demo để nạp lệnh bootstrap Platform}"
+export COMPOSE_PROJECT_NAME=vin-day28
+dc=(docker compose -p "$COMPOSE_PROJECT_NAME" -f compose.yaml)
 for module in platform data gateway-models mcp agent front-end; do
     dc+=(-f "modules/$module/compose.yaml")
 done
@@ -12,7 +14,8 @@ fi
 
 "${dc[@]}" config --quiet
 if [[ "${EMBEDDING_BACKEND:-local}" != modal ]]; then
-    python3 modules/gateway-models/scripts/models.py
+    : "${MODELS_COMMAND:?Chạy make demo để nạp lệnh tải model}"
+    bash -euo pipefail -c "$MODELS_COMMAND"
 fi
 bash modules/platform/scripts/prepare-sandbox.sh
 "${dc[@]}" up -d --build --wait --wait-timeout 600 postgres minio qdrant kafka litellm
@@ -33,7 +36,7 @@ print("Modal embedding: 384 dimensions")
 PY
 fi
 "${dc[@]}" exec -T minio sh -e < modules/platform/scripts/init-buckets.sh
-python3 modules/gateway-models/scripts/provision.py --metrics
+bash -euo pipefail -c "$BOOTSTRAP_COMMAND"
 "${dc[@]}" up -d --build --wait --wait-timeout 600 pipeline connect
 "${dc[@]}" up -d register-cdc
 id=$("${dc[@]}" ps -aq register-cdc)
