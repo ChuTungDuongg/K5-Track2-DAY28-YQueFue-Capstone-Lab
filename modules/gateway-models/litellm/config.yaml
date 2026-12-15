@@ -52,9 +52,29 @@ router_settings:
   num_retries: 0
 
 litellm_settings:
-  callbacks: [prometheus, telemetry.handler]
   require_auth_for_metrics_endpoint: true
+  # LiteLLM loads settings in order. Apply exclusions before creating callbacks.
+  prometheus_exclude_labels:
+    - user
+    - end_user
+    - user_email
+    - user_alias
+    - hashed_api_key
+    - client_ip
+    - user_agent
+    - requested_model
+    - tag
+    - route
+    - api_base
+    - mcp_tool_name
+    - mcp_server_name
+    - service_tier
+    - priority
+    - model
+    - litellm_model_name
+    - fallback_model
   set_verbose: false
   turn_off_message_logging: true
   log_raw_request_response: false
   redact_messages_in_exceptions: true
+  callbacks: [prometheus, telemetry.handler]

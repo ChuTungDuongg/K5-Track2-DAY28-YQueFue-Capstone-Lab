@@ -29,6 +29,7 @@ services:
         bind:
           create_host_path: false
     networks: [models]
+    shm_size: 512m
     mem_limit: 5g
     logging:
       driver: none

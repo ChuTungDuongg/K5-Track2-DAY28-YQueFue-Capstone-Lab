@@ -43,6 +43,7 @@ ACTION_ARGS = {
 SYNTHETIC_CITATION = {"doc_id": "DOC-SMOKE-1", "document_number": "SMOKE-01", "article": "4", "clause": "2"}
 SYNTHETIC_EXCERPT = "Điều 4, khoản 2. Ca thử nghiệm kéo dài tối đa sáu giờ."
 MODEL_DENIAL = "key_model_access_denied"
+ROUTE_DENIAL = "key_route_denied"
 TOOL_CODES = ("FORBIDDEN", "UNAUTHORIZED", "VALIDATION_ERROR", "NOT_FOUND")
 
 
@@ -161,6 +162,7 @@ def tool_payload(result):
 def mcp_envelope(response, request_id):
     media = response.headers.get("content-type", "").split(";", 1)[0].strip()
     if media == "application/json":
+        response.read()
         return response.json()
     require(media == "text/event-stream", "unexpected MCP response media type")
     lines = []
@@ -242,8 +244,13 @@ def http_json(http, path, key, body):
     with http.stream("POST", path, headers=bearer(key), json=body) as response:
         if response.status_code == 403 and response.read():
             try:
-                if response.json().get("error", {}).get("type") == MODEL_DENIAL:
+                body = response.json()
+                error = body.get("error", {})
+                if error.get("type") == MODEL_DENIAL:
                     raise Rejected(MODEL_DENIAL)
+                message = body.get("detail", error.get("message", ""))
+                if message.startswith("Virtual key is not allowed to call this route"):
+                    raise Rejected(ROUTE_DENIAL)
             except (AttributeError, ValueError):
                 pass
         if response.status_code != 200:
@@ -442,13 +449,20 @@ def check_legal(http, agent, research, secret, fixture):
     summarize(http, agent, messages, call_id, [{"citation": evidence["citation"], "content": excerpt}])
 
 
-def check_metrics(http, creds, secret):
+def check_metrics(http, creds, secret, *, no_provider=False):
     def scrape(key):
         with http.stream("GET", "/metrics/", headers=bearer(key)) as response:
             if response.status_code != 200:
                 raise Rejected(response.status_code)
-            return any(re.match(r"^litellm_[a-zA-Z0-9_]+(?:[ {])", line)
-                       for line in response.iter_lines())
+            found = False
+            for line in response.iter_lines():
+                if re.match(r"^litellm_[a-zA-Z0-9_]+(?:[ {])", line):
+                    found = True
+                    require(not re.search(
+                        r'[{,]\s*(?:user|end_user|user_email|user_alias|hashed_api_key|client_ip|user_agent|'
+                        r'requested_model|tag|route|api_base|mcp_tool_name|mcp_server_name)="', line
+                    ), "sensitive label in LiteLLM scrape")
+            return found
 
     expect_rejection(lambda: scrape(None), 401, 403)
     for name in KEY_NAMES:
@@ -458,9 +472,10 @@ def check_metrics(http, creds, secret):
     if not dedicated:
         print("SKIP dedicated metrics key scope checks (local admin scrape)")
         return
-    expect_rejection(lambda: chat(http, dedicated, [{"role": "user", "content": "Xin chào"}]),
-                     401, 403, MODEL_DENIAL)
-    expect_rejection(lambda: embeddings(http, dedicated, QUERY, 1), 401, 403, MODEL_DENIAL)
+    if not no_provider:
+        expect_rejection(lambda: chat(http, dedicated, [{"role": "user", "content": "Xin chào"}]),
+                         ROUTE_DENIAL, MODEL_DENIAL)
+    expect_rejection(lambda: embeddings(http, dedicated, QUERY, 1), ROUTE_DENIAL, MODEL_DENIAL)
     token = issue_jwt(secret, "viewer")
     for alias in TOOLS:
         check_mcp_scope(http, alias, dedicated, token, 401)
@@ -468,30 +483,34 @@ def check_metrics(http, creds, secret):
         require(response.status_code in (401, 403), "dedicated metrics key admin read was not denied")
 
 
-def run(http, creds, fixture=None):
+def run(http, creds, fixture=None, *, no_provider=False):
     agent, research, pipeline, knowledge = (creds[name] for name in KEY_NAMES)
     secret = creds["JWT_SECRET"]
     require(http.get("/health/liveliness").status_code == 200, "gateway liveness failed")
     print("PASS CP1 liveness")
-    prompt = [{"role": "user", "content": "Xin chào"}]
-    expect_rejection(lambda: chat(http, INVALID_KEY, prompt), 401)
-    for key in (pipeline, knowledge):
-        expect_rejection(lambda: chat(http, key, prompt), MODEL_DENIAL)
+    expect_rejection(lambda: embeddings(http, INVALID_KEY, QUERY, 1), 401)
     for key in (agent, research):
-        expect_rejection(lambda: embeddings(http, key, QUERY, 1), MODEL_DENIAL)
-    expect_rejection(lambda: http_json(http, CHAT_PATH, agent, {
-        "model": "capstone-smoke-unknown-model", "messages": prompt,
-    }), MODEL_DENIAL)
-    print("PASS CP1 invalid key, invalid model and model scopes")
+        expect_rejection(lambda: embeddings(http, key, QUERY, 1), MODEL_DENIAL, ROUTE_DENIAL)
+    print("PASS CP1 invalid key and embedding scope denials")
     check_embeddings(http, pipeline, knowledge)
     print("PASS CP1 ordered finite 384-dimensional embeddings")
-    messages, call_id, _ = forced_search(http, agent)
-    summarize(http, agent, messages, call_id, [{"citation": SYNTHETIC_CITATION, "content": SYNTHETIC_EXCERPT}])
-    summarize(http, research, messages, call_id, [])
-    print("PASS CP1/CP4 Vietnamese tool call, synthetic citation and empty-evidence abstention")
+    if no_provider:
+        print("SKIP all chat requests including chat scope, unknown model, tool calling and synthesis")
+    else:
+        prompt = [{"role": "user", "content": "Xin chào"}]
+        for key in (pipeline, knowledge):
+            expect_rejection(lambda: chat(http, key, prompt), MODEL_DENIAL, ROUTE_DENIAL)
+        expect_rejection(lambda: http_json(http, CHAT_PATH, agent, {
+            "model": "capstone-smoke-unknown-model", "messages": prompt,
+        }), MODEL_DENIAL)
+        print("PASS CP1 chat scope and unknown model denials")
+        messages, call_id, _ = forced_search(http, agent)
+        summarize(http, agent, messages, call_id, [{"citation": SYNTHETIC_CITATION, "content": SYNTHETIC_EXCERPT}])
+        summarize(http, research, messages, call_id, [])
+        print("PASS CP1/CP4 Vietnamese tool call, synthetic citation and empty-evidence abstention")
     check_mcp(http, agent, research, (pipeline, knowledge), secret)
     print("PASS CP4 MCP catalogs, forwarded JWTs and explicit scope denials")
-    check_metrics(http, creds, secret)
+    check_metrics(http, creds, secret, no_provider=no_provider)
     print("PASS CP6 authorized LiteLLM scrape and application key denials")
     if fixture is None:
         print("SKIP CP4 seeded legal retrieval, visibility and citation roundtrip")
@@ -504,7 +523,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env")
     parser.add_argument("--base-url", default="http://127.0.0.1:28108")
-    parser.add_argument("--legal-fixture", type=Path, help="Opt in to checks against a pre-seeded public legal fixture")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--no-provider", action="store_true", help="Skip all chat requests for local-only checks")
+    mode.add_argument("--legal-fixture", type=Path, help="Opt in to checks against a pre-seeded public legal fixture")
     args = parser.parse_args(argv)
     logging.disable(logging.CRITICAL)
     try:
@@ -518,7 +539,7 @@ def main(argv=None):
             fixture = json.loads(args.legal_fixture.read_text(encoding="utf-8-sig"))
             require(isinstance(fixture, dict), "expected a legal fixture object")
         with httpx.Client(base_url=args.base_url, timeout=30, follow_redirects=False, trust_env=False) as http:
-            run(http, credentials, fixture)
+            run(http, credentials, fixture, no_provider=args.no_provider)
     except SmokeError as error:
         print(f"FAIL {error}", file=sys.stderr)
         return 1

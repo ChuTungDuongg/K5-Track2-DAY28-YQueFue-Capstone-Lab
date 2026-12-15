@@ -138,6 +138,8 @@ def _normalize_doc_payload(
         "min_role": raw.get("min_role", ""),
         "content": raw.get("content", ""),
     }
+    if isinstance(raw.get("citation"), dict):
+        item["citation"] = raw["citation"]
     if score is not None:
         item["score"] = round(float(score), 6)
     return item

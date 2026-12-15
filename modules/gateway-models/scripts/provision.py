@@ -213,6 +213,8 @@ def verify_registry(api):
         if (
             server.get("alias") not in (None, alias)
             or server.get("transport") != "http"
+            or server.get("auth_type") != "none"
+            or any(server.get(field) for field in ("static_headers", "extra_headers", "mcp_access_groups"))
             or server.get("url") != f"http://mcp-{alias}:{port}/mcp"
         ):
             raise ProvisionError(f"MCP registry route or upstream differs for {alias}.")
@@ -234,8 +236,17 @@ def verify_key(api, key, digest):
     result = api.request("/key/info", query={"key": digest})
     row = result.get("info") if isinstance(result, dict) else None
     permission = row.get("object_permission") if isinstance(row, dict) else None
+    metadata = row.get("metadata") if isinstance(row, dict) else None
     if (
         not isinstance(permission, dict)
+        # LiteLLM applies temporary increases at auth time. Dynamic RPM can
+        # suspend enforcement while the requested model is healthy.
+        or (metadata is not None and (
+            not isinstance(metadata, dict)
+            or "temp_budget_increase" in metadata
+            or "temp_budget_expiry" in metadata
+            or metadata.get("rpm_limit_type") not in (None, "best_effort_throughput", "guaranteed_throughput")
+        ))
         or row.get("status") != "active"
         or row.get("key_alias") != key.alias
         or row.get("models") != [key.model]
@@ -252,6 +263,7 @@ def verify_key(api, key, digest):
         or any(row.get(field) for field in (
             "aliases", "access_group_ids", "team_id", "organization_id", "project_id",
             "agent_id", "expires", "budget_id", "budget_duration", "budget_reset_at", "auto_rotate",
+            "budget_fallbacks", "budget_limits", "permissions", "config", "router_settings",
         ))
     ):
         raise ProvisionError(f"{key.alias}: stored key policy differs from the required policy.")

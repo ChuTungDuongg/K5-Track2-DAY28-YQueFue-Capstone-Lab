@@ -26,7 +26,7 @@ class FakeLiteLLM:
         self.servers = [
             {
                 "server_id": alias, "server_name": alias, "allow_all_keys": False,
-                "transport": "http", "url": f"http://mcp-{alias}:{port}/mcp",
+                "transport": "http", "auth_type": "none", "url": f"http://mcp-{alias}:{port}/mcp",
             }
             for alias, port in (("data", 28112), ("knowledge", 28113), ("actions", 28114))
         ]
@@ -197,6 +197,39 @@ class ProvisionTest(unittest.TestCase):
         with self.assertRaisesRegex(provision.ProvisionError, "server name and ID knowledge"):
             self.run_provision()
         self.assertEqual(self.api.generated, [])
+
+    def test_registry_rejects_missing_or_changed_auth_before_issue_or_verification(self):
+        server = self.api.servers[1]
+        del server["auth_type"]
+        with self.assertRaisesRegex(provision.ProvisionError, "upstream differs for knowledge"):
+            self.run_provision()
+        self.assertEqual(self.api.generated, [])
+        server["auth_type"] = "none"
+        self.run_provision()
+        for auth in ("true_passthrough", "api_key", None):
+            with self.subTest(auth=auth):
+                server["auth_type"] = auth
+                with self.assertRaisesRegex(provision.ProvisionError, "upstream differs for knowledge"):
+                    self.run_provision()
+        self.assertNotIn("Verified", self.stdout.getvalue())
+        self.assertEqual(len(self.api.generated), 4)
+
+    def test_effective_budget_and_rpm_drift_stop_even_with_matching_nominal_limits(self):
+        self.run_provision()
+        original = self.path.read_bytes()
+        row = next(iter(self.api.rows.values()))
+        for metadata in (
+            {"temp_budget_increase": 25.0, "temp_budget_expiry": "2099-01-01T00:00:00+00:00"},
+            {"rpm_limit_type": "dynamic"},
+            "invalid",
+        ):
+            with self.subTest(metadata=metadata):
+                row["metadata"] = metadata
+                with self.assertRaisesRegex(provision.ProvisionError, "stored key policy differs"):
+                    self.run_provision()
+        self.assertEqual(self.path.read_bytes(), original)
+        self.assertEqual(len(self.api.generated), 4)
+        self.assertNotIn("Verified", self.stdout.getvalue())
 
     def test_silently_dropped_permission_is_never_published(self):
         original_request = self.api.request
