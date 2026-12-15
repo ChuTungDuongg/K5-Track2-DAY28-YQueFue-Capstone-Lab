@@ -9,19 +9,28 @@
   "effective_to": "2021-01-01",
   "effective_status": "het_hieu_luc",
   "version": "2012-goc",
-  "source_url": "",
-  "checked_at": null,
-  "checked_by": null,
-  "verification_note": "CHƯA ĐỐI CHIẾU và CHƯA CÓ URL chính thức: pipeline sẽ cách ly các đoạn này cho tới khi điền source_url. Dùng cho ca L04 (trùng số Điều 105) và L06 (mốc lịch sử).",
+  "source_url": "https://congbao.chinhphu.vn/thuoc-tinh-van-ban-so-10-2012-qh13-2771",
+  "checked_at": "2026-12-16",
+  "checked_by": "Claude (đối chiếu tự động với PDF Công báo) - chờ B (Đỗ Phương Nam) duyệt",
+  "verification_note": "Đã đối chiếu Điều 104, 105 với Công báo số 475+476 ngày 05-8-2012 (PDF tải từ trang thuộc tính congbao.chinhphu.vn). Sửa Điều 104 khoản 2 theo nguyên văn. Ngày ban hành 18-6-2012, hiệu lực 01-5-2013 theo trang thuộc tính. Hết hiệu lực từ 01-01-2021 theo Điều 220 khoản 1 Bộ luật Lao động 45/2019/QH14. Dùng cho ca L04 (trùng số Điều 105) và L06 (mốc lịch sử).",
   "min_role": "viewer",
   "articles": [
     {
       "article": "104",
       "title": "Thời giờ làm việc bình thường",
       "clauses": [
-        {"clause": "1", "text": "Thời giờ làm việc bình thường không quá 08 giờ trong 01 ngày và 48 giờ trong 01 tuần."},
-        {"clause": "2", "text": "Người sử dụng lao động có quyền quy định thời giờ làm việc theo ngày hoặc tuần; trường hợp theo tuần thì thời giờ làm việc bình thường không quá 10 giờ trong 01 ngày, nhưng không quá 48 giờ trong 01 tuần.\nNhà nước khuyến khích người sử dụng lao động thực hiện tuần làm việc 40 giờ."},
-        {"clause": "3", "text": "Thời giờ làm việc không quá 06 giờ trong 01 ngày đối với những người làm các công việc đặc biệt nặng nhọc, độc hại, nguy hiểm theo danh mục do Bộ Lao động - Thương binh và Xã hội chủ trì phối hợp với Bộ Y tế ban hành."}
+        {
+          "clause": "1",
+          "text": "Thời giờ làm việc bình thường không quá 08 giờ trong 01 ngày và 48 giờ trong 01 tuần."
+        },
+        {
+          "clause": "2",
+          "text": "Người sử dụng lao động có quyền quy định làm việc theo giờ hoặc ngày hoặc tuần; trường hợp theo tuần thì thời giờ làm việc bình thường không quá 10 giờ trong 01 ngày, nhưng không quá 48 giờ trong 01 tuần.\nNhà nước khuyến khích người sử dụng lao động thực hiện tuần làm việc 40 giờ."
+        },
+        {
+          "clause": "3",
+          "text": "Thời giờ làm việc không quá 06 giờ trong 01 ngày đối với những người làm các công việc đặc biệt nặng nhọc, độc hại, nguy hiểm theo danh mục do Bộ Lao động - Thương binh và Xã hội chủ trì phối hợp với Bộ Y tế ban hành."
+        }
       ]
     },
     {

@@ -111,16 +111,16 @@ Payload mỗi điểm Qdrant (gửi A và C):
   bộ) rồi mới chuyển alias `legal_vn` (nguyên tử). Giữ 3 bản gần nhất. `POST /legal/rollback` quay lại
   bản trước và **ghim** alias để DAG không tự ghi đè; `POST /legal/unpin` để bỏ ghim.
 
-### Dữ liệu luật hiện có — PHẢI đối chiếu trước demo
+### Dữ liệu luật hiện có
 
 | File | Trạng thái |
 |---|---|
-| `blld-45-2019-qh14.json` | Điều 105, 106, 107 (k1–2), 109, 111. Nguyên văn nhập tay, **chưa đối chiếu** với trang chính thức; URL vbpl cần mở kiểm đúng văn bản. |
-| `blld-10-2012-qh13.json` | Điều 104, 105 (bản đã hết hiệu lực, cho L04/L06). **Chưa có URL** → đang bị cách ly. |
+| `blld-45-2019-qh14.json` | Điều 105, 106, 107 (k1–2), 109, 111. Đã đối chiếu ngày 2026-12-16 với Công báo số 993+994/2019 và văn bản hợp nhất đăng Công báo số 131 ngày 28-02-2026 (đã gồm sửa đổi của Luật 71/2025/QH15, 113/2025/QH15, 124/2025/QH15): khớp từng câu; các điều này chưa bị sửa. `source_url` = trang vanban.chinhphu.vn. Chưa kiểm sửa đổi sau 28-02-2026. |
+| `blld-10-2012-qh13.json` | Điều 104, 105 (bản đã hết hiệu lực từ 01-01-2021 theo Điều 220 khoản 1 BLLĐ 2019, cho L04/L06). Đã đối chiếu với Công báo số 475+476/2012; đã sửa câu Điều 104 khoản 2 cho đúng nguyên văn. `source_url` = trang congbao.chinhphu.vn. |
 | `ghi-chu-noi-bo-01.json` | ghi chú hạn chế `min_role=analyst` (hư cấu) cho L07 |
 | `legal_test/chi-thi-la-01.json` | tài liệu chỉ thị lạ cho L08, chỉ nạp `legal_vn_test` |
 
-Quy trình đối chiếu: mở trang văn bản trên vbpl.vn hoặc vanban.chinhphu.vn, so tên, số hiệu, cơ
+`checked_by` hiện ghi đối chiếu tự động, chờ B duyệt lại. Quy trình đối chiếu khi thêm văn bản: mở trang văn bản trên vbpl.vn hoặc vanban.chinhphu.vn, so tên, số hiệu, cơ
 quan, ngày ban hành, mục hiệu lực và từng câu; sửa file nếu lệch; điền `source_url` trực tiếp,
 `checked_at` (YYYY-MM-DD), `checked_by`, rồi đổi `effective_status`. Chạy lại `docs_*` với
 `corpus=legal` → phiên bản chỉ mục mới.
@@ -140,7 +140,7 @@ quan, ngày ban hành, mục hiệu lực và từng câu; sửa file nếu lệ
 | Ca | Cách B chuẩn bị/kiểm |
 |---|---|
 | L01, L02 | `legal_eval.json` E01–E03 (hỏi theo điều và theo nghĩa) chặn chuyển alias nếu không đạt |
-| L04 | Điều 105 có ở 45/2019 (thời giờ làm việc) và 10/2012 (giờ làm việc ban đêm) — cần URL bản 2012 |
+| L04 | Điều 105 có ở 45/2019 (thời giờ làm việc) và 10/2012 (giờ làm việc ban đêm); cả hai đều được phục vụ |
 | L06 | bản 2012 `het_hieu_luc`, `effective_to=2021-01-01` |
 | L07 | `NOTE-NOIBO-01` `min_role=analyst`; test `test_legal_viewer_cannot_see_internal_note` |
 | L08 | `legal_test/` → `legal_vn_test`, tách khỏi `legal_vn` |
@@ -156,7 +156,7 @@ vì bỏ sót sự kiện. Cách xử lý trên môi trường thử: dừng sch
 
 ## Giới hạn hiện tại
 
-- Chưa chạy thử trên Docker thật (CDC Debezium, MinIO, Airflow): mới kiểm bằng 22 test với lake
+- Chưa chạy thử trên Docker thật (CDC Debezium, MinIO, Airflow): mới kiểm bằng 24 test với lake
   cục bộ, Qdrant in-memory và embedding giả; `docker compose config` hợp lệ khi ghép với A, C.
-- Nguyên văn luật chưa đối chiếu nguồn chính thức (xem bảng trên).
+- Nguyên văn luật đã đối chiếu với Công báo nhưng chưa có người duyệt lại (xem bảng trên).
 - Hoãn crawler diện rộng và OCR. Mỗi topic giả định 1 partition.
