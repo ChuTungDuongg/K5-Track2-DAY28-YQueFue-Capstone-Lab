@@ -4,12 +4,27 @@ AVAILABLE := $(wildcard $(FRAGMENTS))
 COMPOSE := docker compose -p vin-day28 -f compose.yaml
 FULL := $(COMPOSE) $(addprefix -f ,$(FRAGMENTS))
 
+CORE := $(COMPOSE) -f modules/platform/compose.yaml $(addprefix -f ,$(wildcard modules/data/compose.yaml))
+
+ifneq ($(wildcard modules/gateway-models/scripts/models.py),)
+MODELS_COMMAND ?= python3 modules/gateway-models/scripts/models.py
+BOOTSTRAP_COMMAND ?= bash modules/platform/scripts/bootstrap-data.sh && python3 modules/gateway-models/scripts/provision.py --metrics
+endif
+
 export MODELS_COMMAND BOOTSTRAP_COMMAND VERIFY_COMMAND ACCEPTANCE_COMMAND LEGAL_COMMAND
 
-CORE := $(COMPOSE) -f modules/platform/compose.yaml
+.PHONY: bootstrap-data test-data-integration
+bootstrap-data: init-env
+	bash modules/platform/scripts/bootstrap-data.sh
+
+test-data-integration:
+	uv run --no-project --python 3.12 --with-requirements modules/platform/tests/requirements.txt python -B -m pytest modules/platform/tests/test_data_integration.py -v -s --tb=short -p no:cacheprovider
 
 .PHONY: help init-env config config-all core-up test-core
 help:
+	@echo "make bootstrap-data  Áp schema/quyền, không seed lại dữ liệu"
+	@echo "make test-data-integration  Kiểm điểm nối Data/Platform/Gateway"
+	@echo "make test-checkpoints  Kiểm CP1–CP5 phần không cần provider"
 	@echo "make test-integration  Kiểm A/C/F trên project riêng"
 	@echo "make sandbox-up / test-sandbox  Dựng hoặc kiểm sandbox độc lập"
 	@echo "make models / up / verify / test  Cần lệnh module ghi trong README"
@@ -67,7 +82,11 @@ verify: config-all
 test:
 	@bash modules/platform/scripts/run-acceptance.sh
 
-.PHONY: test-integration
+.PHONY: test-integration test-checkpoints
+test-checkpoints:
+	bash modules/platform/scripts/prepare-sandbox.sh
+	uv run --no-project --python 3.12 --with-requirements modules/platform/integration/requirements.txt python -B -m pytest modules/platform/integration/test_checkpoints.py -v -s --tb=short -p no:cacheprovider
+
 test-integration:
 	bash modules/platform/scripts/prepare-sandbox.sh
 	uv run --no-project --python 3.12 --with-requirements modules/platform/integration/requirements.txt python -B -m pytest modules/platform/integration/test_local.py -v -s --tb=short -p no:cacheprovider
