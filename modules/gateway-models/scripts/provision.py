@@ -1,4 +1,4 @@
-"""Provision the four CAPSTONE-D service keys through the local LiteLLM admin API."""
+"""Provision CAPSTONE-D service keys through the local LiteLLM admin API."""
 
 import argparse
 import hashlib
@@ -62,14 +62,18 @@ KEYS = (
     ServiceKey("LITELLM_PIPELINE_KEY", "capstone-pipeline", "embed", NO_MCP, EMBEDDINGS, 0.10, 120),
     ServiceKey("MCP_LITELLM_API_KEY", "capstone-mcp-knowledge", "embed", NO_MCP, EMBEDDINGS, 0.10, 60),
 )
+METRICS_KEY = ServiceKey(
+    "LITELLM_METRICS_KEY", "capstone-prometheus", "no-default-models", NO_MCP,
+    ("/metrics", "/metrics/"), 0.10, 60,
+)
 
 
 class DotEnv:
-    def __init__(self, text):
+    def __init__(self, text, keys=KEYS):
         self.lines = text.splitlines(keepends=True)
         self.newline = "\r\n" if "\r\n" in text else "\n"
         self.entries = {}
-        names = {MASTER, *(key.variable for key in KEYS)}
+        names = {MASTER, *(key.variable for key in keys)}
         for index, line in enumerate(self.lines):
             match = ASSIGNMENT.fullmatch(line.rstrip("\r\n"))
             if match is None:
@@ -257,20 +261,21 @@ def same_list(actual, expected):
     return isinstance(actual, list) and sorted(actual, key=str) == sorted(expected)
 
 
-def provision(path):
+def provision(path, *, metrics=False):
+    keys = (*KEYS, METRICS_KEY) if metrics else KEYS
     original = read_env(path)
-    env = DotEnv(original)
+    env = DotEnv(original, keys)
     master = env.get(MASTER)
     if not master:
         raise ProvisionError("Set LITELLM_MASTER_KEY in root .env before provisioning.")
-    for name in (MASTER, *(key.variable for key in KEYS)):
+    for name in (MASTER, *(key.variable for key in keys)):
         if name in os.environ and os.environ[name] != env.get(name):
             raise ProvisionError(f"Unset the shell override for {name} before provisioning.")
 
     api = LiteLLM(master)
     verify_registry(api)
     missing = []
-    for key in KEYS:
+    for key in keys:
         value = env.get(key.variable)
         digest = find_key(api, key)
         if value is None and digest is None:
@@ -312,11 +317,12 @@ def main():
             "Temporary and replacement files inherit the checkout directory ACL."
         ),
     )
-    parser.parse_args()
+    parser.add_argument("--metrics", action="store_true", help="Also provision LITELLM_METRICS_KEY for Prometheus.")
+    args = parser.parse_args()
     path = REPO_ROOT / ".env"
     try:
         with provisioning_lock(path):
-            provision(path)
+            provision(path, metrics=args.metrics)
     except ProvisionError as exc:
         print(exc, file=sys.stderr)
         return 1
