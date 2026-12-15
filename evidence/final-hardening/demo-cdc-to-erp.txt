@@ -1,0 +1,6 @@
+﻿Revision: b045deb8813d47dfe041d40620199c921389a787
+Command: python tests/demo_cdc.py --project day28-acceptance-hardening
+2026-12-15T20:18:12+00:00 fixture=C-105794940137713 credit=120000000 gold_before=3
+2026-12-15T20:19:11+00:00 credit=121000000 gold_after=4 cdc_to_gold_seconds=59.016
+2026-12-15T20:19:35+00:00 ERP request=R-3265625626 approved once; replay unchanged; trace checks PASS
+Demo exit: 0

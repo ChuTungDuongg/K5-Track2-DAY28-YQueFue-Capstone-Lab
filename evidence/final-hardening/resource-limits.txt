@@ -1,0 +1,27 @@
+﻿Revision: b045deb8813d47dfe041d40620199c921389a787
+UTC: 2026-12-15T20:26:32.5767613Z
+Command: docker inspect (limits) for running services in day28-acceptance-hardening
+Memory in bytes, NanoCpus in 1e-9 CPU units, zero means no per-container CPU quota for the service
+/day28-acceptance-hardening-agent-api-1 memory=536870912 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-research-agent-1 memory=402653184 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-langfuse-web-1 memory=2147483648 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-langfuse-worker-1 memory=1610612736 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-scheduler-1 memory=1887436800 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-grafana-1 memory=536870912 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-sandbox-runner-1 memory=402653184 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-airflow-1 memory=1887436800 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-prometheus-1 memory=536870912 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-mcp-knowledge-1 memory=402653184 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-mcp-actions-1 memory=402653184 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-mcp-data-1 memory=402653184 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-connect-1 memory=1363148800 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-pipeline-1 memory=2147483648 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-litellm-1 memory=2147483648 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-vllm-embedding-1 memory=5368709120 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-postgres-1 memory=1073741824 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-qdrant-1 memory=1073741824 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-kafka-1 memory=1258291200 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-minio-1 memory=858783744 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-redis-1 memory=268435456 nanocpus=0 cpu_quota=0 cpu_period=0
+/day28-acceptance-hardening-clickhouse-1 memory=2147483648 nanocpus=0 cpu_quota=0 cpu_period=0
+Exit code: 0

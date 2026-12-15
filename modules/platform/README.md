@@ -120,8 +120,9 @@ provisioner tạo, không sinh ngẫu nhiên bằng `init-env`.
   core/model/gateway, bootstrap rồi khởi động các service còn lại.
   Job register-cdc được chờ riêng theo exit code 0.
 - `make status` xem cả service đang chạy và đã dừng.
-- `make verify` kiểm 22 service healthy và register-cdc thoát 0, rồi chạy
-  phép kiểm các chặng của chủ module.
+- `make verify` kiểm 22 service healthy, register-cdc thoát 0, Gold đã công bố,
+  Grafana, xác thực Langfuse và Prometheus 10/10 target. `VERIFY_COMMAND` có
+  thể bổ sung phép kiểm tùy chọn.
 - `make test` gọi bộ assertions, lưu thời gian và exit code trong
   `evidence/test-lab-*.txt`. Không đặt secret trong câu lệnh hoặc đầu ra test.
 - `make stop` dừng service, giữ volume.

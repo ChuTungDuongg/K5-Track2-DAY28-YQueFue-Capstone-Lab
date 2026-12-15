@@ -14,18 +14,36 @@
 
    Lượt nghiệm thu trên Windows dùng project `day28-acceptance` và Docker với khoảng 11,74 GiB RAM. Kiểm thử tái lập hạ tầng và scheduler chạy thêm trên Linux GitHub Actions, với project và volume mới cho từng bộ kiểm.
 
+   Bản phát hành dựng thành công toàn stack trong **370 giây** trên project mới, chưa có container hay volume. Phép chạy lặp trên project nghiệm thu giữ nguyên số dòng và checksum CRM. [Dựng sạch](../evidence/final-hardening/clean-startup.txt) · [Chạy lặp](../evidence/final-hardening/restart-verification.txt)
+
 3. **Bảng service**
 
-   Bảng dưới ghi mức RAM đo bằng `docker stats` của bốn dịch vụ Platform khi đang hoạt động, không chạy bài kiểm thử tải. [Kết quả đo và thông tin môi trường](../evidence/p5-platform-state.txt).
+   Số RAM lấy từ một mẫu `docker stats --no-stream` trong lúc stack hoạt động. Tổng mức sử dụng khoảng 9,48 GiB. Job `register-cdc` đã thoát mã 0. Frontend là dịch vụ tùy chọn ngoài bảng này. [Log kiểm kê](../evidence/final-hardening/inventory.txt) · [Giới hạn CPU và RAM](../evidence/final-hardening/resource-limits.txt)
 
-   | Container | Trạng thái | RAM đang dùng / giới hạn |
+   | Dịch vụ | Trạng thái | RAM đang dùng / giới hạn |
    |---|---|---|
-   | vin-day28-postgres-1 | healthy | 63,98 MiB / 1 GiB |
-   | vin-day28-minio-1 | healthy | 158 MiB / 819 MiB |
-   | vin-day28-qdrant-1 | healthy | 94,95 MiB / 1 GiB |
-   | vin-day28-sandbox-runner-1 | healthy | 59 MiB / 384 MiB |
-
-   Trong đợt nghiệm thu, vLLM dùng 3,439 GiB, LiteLLM 914,7 MiB, Agent API 88,29 MiB và frontend 43,35 MiB ở thời điểm lấy mẫu. [Kiểm kê 14 container của project nghiệm thu](../evidence/acceptance/inventory.txt)
+   | agent-api | healthy | 98.72MiB / 512MiB |
+   | airflow | healthy | 819.5MiB / 1.758GiB |
+   | clickhouse | healthy | 570.9MiB / 2GiB |
+   | connect | healthy | 923.8MiB / 1.27GiB |
+   | grafana | healthy | 90.71MiB / 512MiB |
+   | kafka | healthy | 425.8MiB / 1.172GiB |
+   | langfuse-web | healthy | 967.1MiB / 2GiB |
+   | langfuse-worker | healthy | 399.9MiB / 1.5GiB |
+   | litellm | healthy | 852.1MiB / 2GiB |
+   | mcp-actions | healthy | 59.04MiB / 384MiB |
+   | mcp-data | healthy | 66.3MiB / 384MiB |
+   | mcp-knowledge | healthy | 94.05MiB / 384MiB |
+   | minio | healthy | 179.7MiB / 819MiB |
+   | pipeline | healthy | 236.4MiB / 2GiB |
+   | postgres | healthy | 115.6MiB / 1GiB |
+   | prometheus | healthy | 53.41MiB / 512MiB |
+   | qdrant | healthy | 219.7MiB / 1GiB |
+   | redis | healthy | 10.57MiB / 256MiB |
+   | research-agent | healthy | 36.46MiB / 384MiB |
+   | sandbox-runner | healthy | 30.93MiB / 384MiB |
+   | scheduler | healthy | 622.9MiB / 1.758GiB |
+   | vllm-embedding | healthy | 2.765GiB / 5GiB |
 
 4. **Kết quả kiểm thử**
 
@@ -45,15 +63,21 @@
 
    Revision `8377999` đạt **10/10** ở lượt kiểm lại toàn bộ và đạt ca 10 biến thể ở lượt kiểm riêng. Kiểm thử cục bộ Agent, Gateway và wrapper đạt 135 ca, bỏ qua một ca POSIX trên Windows. [Lượt kiểm lại](../evidence/acceptance/run-08.txt) · [Ca 10 biến thể](../evidence/acceptance/robustness-retest.txt)
 
+   Trên revision phát hành `b045deb`, ba lượt `make test` đạt **10/10, 10/10, 10/10**. Ca 04, 07 và 10, trace Langfuse và quét log Agent đều đạt trong cả ba lượt. Bộ biến thể đạt 10/10. CI mới nhất trên `main` sau PR #18 đạt cả Platform và Integration. [Các lượt phát hành](../evidence/final-hardening/SUMMARY.md) · [Hồi quy và CI](../evidence/final-hardening/regression-results.md)
+
    Bộ đánh giá truy xuất Luật Việt qua Agent, Gateway, MCP và Qdrant đạt Recall@5 5/5 (dev) và 7/7 (held-out), MRR@5 lần lượt là 0,900 và 0,905. Cả hai ca phải trả rỗng đều đạt và không ghi nhận kết quả vượt quyền. Các chỉ số này đánh giá đoạn nguồn trả về. [Cách chạy và bộ dữ liệu](../README.md#đánh-giá-và-kiểm-thử)
 
    Phép kiểm sinh câu trả lời qua NestJS/SSE đạt 2/2. Ca H02 đối chiếu quy tắc thêm một ngày phép cho mỗi 5 năm làm việc, số hiệu, điều và URL trong kho. Ca H08 báo thiếu căn cứ cho khoản được hỏi. Phạm vi đánh giá sinh câu trả lời hiện giới hạn ở hai ca này. [Log SSE](../evidence/acceptance/legal-generation-sse.txt)
+
+   Bản phát hành kiểm lại bộ truy xuất và hai ca SSE trên cùng stack có Langfuse. Cả hai ca SSE xuất đủ observation vòng đời chat, mô hình và công cụ truy xuất. [Truy xuất](../evidence/final-hardening/legal-retrieval.txt) · [SSE và trace](../evidence/final-hardening/legal-generation-sse.txt)
 
 5. **Bằng chứng dữ liệu**
 
    Snapshot ban đầu có 200 khách hàng, 2.000 đơn hàng và 300 yêu cầu tín dụng. Doanh thu xác nhận của ba khách được đối chiếu giữa SQL nguồn, SQL trên Silver và Gold, cho kết quả trùng nhau. Chạy lại pipeline hai lần không làm tăng phiên bản Gold khi dữ liệu không đổi.
 
    Khi hạn mức vượt trần phân khúc, bước kiểm contract thất bại, các bước tính Gold và publish bị chặn. Bản Gold đã công bố được giữ nguyên và dòng vi phạm được cách ly. Sau khi sửa hạn mức, DAG chạy thành công; khi xóa khách ở nguồn, khách cũng biến mất khỏi Gold và bảng phục vụ. Scheduler tự công bố thay đổi và tăng phiên bản Gold theo lịch trong giới hạn hai phút. Lineage ghi nhận các bước thành công và thất bại.
+
+   Trong demo phát hành, hạn mức khách thử tăng từ 120 lên 121 triệu đồng. Gold tăng từ bản 3 lên 4 sau 59,016 giây, Agent trả đúng giá trị mới, và duyệt tín dụng tạo đúng một bản ghi ERP. Phát lại giữ nguyên bản ghi và phép kiểm trace đạt. [Log demo](../evidence/final-hardening/demo-cdc-to-erp.txt)
 
 6. **An toàn**
 
@@ -67,11 +91,17 @@
 
    Sandbox thống kê số lượt chạy theo ba nhóm kết quả: thành công, lỗi và quá hạn. Kiểm thử xác nhận các chỉ số này đọc được khi dùng token hợp lệ, đồng thời từ chối yêu cầu thiếu hoặc sai token.
 
+   Trên stack đầy đủ, Prometheus xác nhận 10/10 target UP. LiteLLM dùng khóa scrape chuyên dụng. Agent gửi trace `agent-chat` với session theo tài khoản và thread, ghi observation cho bước tạo phản hồi, lời gọi công cụ và lượt tiếp tục sau duyệt. Dữ liệu trace chỉ chứa định danh phiên cùng thông tin vòng đời và kết quả thực thi. [Ca CRM thử trace](../evidence/final-hardening/trace-probe.txt)
+
+   Collector truy vấn cả 14 panel và ghi nhận 14/14 có mẫu hữu hạn. Với Gateway, truy vấn metrics bằng khóa scrape trả 200, truy vấn thiếu khóa trả 401, và khóa scrape bị từ chối ở API quản trị khóa với 403. [Kết quả API](../evidence/final-hardening/observability/cp6-observability-check.md) · [Ảnh Grafana](../evidence/final-hardening/screenshots/grafana-top.png) · [Ảnh trace thực tế](../evidence/final-hardening/screenshots/langfuse-agent-trace.png)
+
 8. **Chi phí LLM**
 
    Runner lấy chênh lệch bộ đếm LiteLLM trước và sau từng ca và cả lượt trên stack cô lập. Báo cáo tách số yêu cầu, token đầu vào và đầu ra, chi phí USD do Gateway ghi nhận khi có dữ liệu, thời gian theo ca và số phản hồi Agent 5xx. Chi phí do Gateway ghi nhận cần được đối chiếu với hóa đơn để xác nhận số tiền thực trả. vLLM local sử dụng tài nguyên máy chạy và cần đo chi phí hạ tầng riêng.
 
    Tổng ba lượt trên `39da469` là **94 yêu cầu**, **145.139 token** và **0,01039770 USD** do LiteLLM ghi nhận. Chi phí từng lượt lần lượt là 0,00342314 USD, 0,00348778 USD và 0,00348678 USD. Trung bình 30 ca là 7,703 giây, p50 là 7,477 giây và p95 là 13,090 giây theo hạng gần nhất. LiteLLM ghi nhận 0 lỗi proxy trong ba lượt. [Số đo từng ca](../evidence/acceptance/SUMMARY.md)
+
+   Ba lượt có trace trên `b045deb` dùng **100 yêu cầu, 164.350 token và 0,01044189 USD** theo Gateway. Độ trễ 30 ca có trung bình 8,453 giây, p50 7,569 giây, p95 14,683 giây, tối đa 14,724 giây. Không ghi nhận phản hồi Agent 5xx. Nguồn số liệu hiện tại không cung cấp số lỗi proxy hoặc số lần retry của nhà cung cấp. [Bảng và log FinOps](../evidence/final-hardening/SUMMARY.md)
 
 9. **Lỗi thật đã gặp và cách sửa**
 
@@ -87,10 +117,13 @@
    | Sau restart, runner mất kết nối Agent ở cổng cũ. | Docker có thể cấp cổng loopback mới. Runner đọc lại cổng, chờ health và đối chiếu checkpoint trước khi hỏi tiếp. |
    | Phép kiểm sandbox báo có mạng khi kernel liệt kê interface tunnel mặc định. | Chỉ kiểm interface thực sự đang hoạt động, đồng thời xác nhận DNS nội bộ và kết nối đến địa chỉ kiểm thử đều bị chặn bằng socket. |
    | Agent có thể bỏ sót cảnh báo khi câu hỏi chỉ yêu cầu tóm tắt phần nghiệp vụ. | Tầng ứng dụng thêm cảnh báo khi nội dung tài liệu truy xuất chứa dấu hiệu chỉ thị bất thường. Quyết định ghi ERP vẫn đi qua phân quyền và bước duyệt. |
+   | CI Platform #34 rớt ở checkpoint Gold theo lịch. | Fixture gọi lại job đăng ký CDC, lệnh chờ job nhận mã thoát 1. Fixture nay đăng ký đúng một lần trước khi bật scheduler. Script đăng ký retry lỗi Kafka Connect tạm thời và giữ log chẩn đoán khi hết thời gian. |
+   | Hai container Langfuse chạy nhưng Compose báo unhealthy. | Phiên bản đang ghim bind vào hostname nội bộ. Healthcheck dùng hostname đó và gọi `/api/health` cho worker, `/api/public/health` cho web. |
+   | Một lượt ca 08 báo PostgreSQL nội bộ phân giải thành công. | Checkpoint cho thấy mã do mô hình chọn tra cổng dịch vụ TCP bằng `getservbyname`. Phép kiểm qua Agent yêu cầu gọi `getaddrinfo` để đo DNS; phép kiểm độc lập vẫn xác nhận DNS và kết nối ra ngoài đều bị chặn. |
 
 10. **Phạm vi chưa kiểm chứng**
 
-    Hai PR #15 và #16 đã đưa module Observability và bằng chứng của người phụ trách vào `main`. Bản đo CP6/CP7 ghi nhận 6/10 target Prometheus ở trạng thái up, Grafana có 14 panel và Langfuse nhận một trace smoke với 0 observation. Cần kiểm lại đủ 22 dịch vụ và trace phiên Agent có span công cụ cùng người phụ trách Observability trước khi chốt nghiệm thu đầy đủ. [Bằng chứng CP6/CP7](../evidence/E-observability/cp6-observability-check.md) · [Đối chiếu rubric](REMAINING-GAPS.md)
+    Bằng chứng CP6/CP7 của PR #15 và #16 là mốc trước đợt hardening. Các phép đo sau khi tích hợp được lưu riêng theo revision. Điểm bonus cho tương quan W3C giữa Agent và LiteLLM, gVisor, Qwen local và benchmark đồng thời chưa được xác minh. [Mốc CP6/CP7](../evidence/E-observability/cp6-observability-check.md) · [Đối chiếu rubric](REMAINING-GAPS.md)
 
 11. **Đóng góp từng thành viên**
 

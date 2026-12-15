@@ -1,0 +1,19 @@
+﻿Revision: b045deb8813d47dfe041d40620199c921389a787
+Command: evaluate.py --split all --base-url <loopback Agent> --env-file .env.day28-acceptance-hardening
+Exit code: 0
+D01 rank=1
+D02 rank=2
+D03 rank=1
+D04 rank=1
+D05 rank=1
+D06 empty=yes
+dev: Recall@5=5/5, MRR@5=0.900, empty=1/1, restricted hits=0
+H01 rank=3
+H02 rank=1
+H03 rank=1
+H04 rank=1
+H05 rank=1
+H06 rank=1
+H07 rank=1
+H08 empty=yes
+held-out: Recall@5=7/7, MRR@5=0.905, empty=1/1, restricted hits=0

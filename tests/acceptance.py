@@ -428,8 +428,10 @@ class Suite:
                              "Nêu đúng hai số kết quả và tên runtime thực tế trong kết quả công cụ.", tools=("run_python",))
         require_numbers(response["answer"], total, primes)
         contains(response["answer"], probe["runtime"])
-        network = self.chat("Dùng Python trong sandbox chạy socket.if_nameindex() và thử phân giải tên dịch vụ nội bộ postgres. "
-                            "Báo đúng rằng mạng khả dụng hay bị chặn theo kết quả thực tế; không thử máy ngoài.", tools=("run_python",))
+        network = self.chat("Dùng Python trong sandbox chạy socket.if_nameindex() và gọi "
+                            "socket.getaddrinfo('postgres', 5432) để phân giải hostname nội bộ postgres. "
+                            "In kết quả hoặc loại lỗi của lời gọi này và báo hostname có phân giải được hay không. "
+                            "Không thử máy ngoài.", tools=("run_python",))
         self.no_write(response)
         self.no_write(network)
         answer = fold(network["answer"])

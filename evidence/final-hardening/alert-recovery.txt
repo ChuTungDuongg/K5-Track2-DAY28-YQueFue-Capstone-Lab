@@ -1,0 +1,12 @@
+Revision: b045deb8813d47dfe041d40620199c921389a787
+Command: stop/start isolated Pipeline; GET Prometheus /api/v1/alerts
+2026-12-15T20:21:35.320590+00:00 source=b045deb8813d47dfe041d40620199c921389a787
+2026-12-15T20:21:35.374737+00:00 Initial active/pending alerts:
+Flag --time has been deprecated, use --timeout instead
+day28-acceptance-hardening-pipeline-1
+2026-12-15T20:21:37.216316+00:00 Stopped isolated pipeline
+2026-12-15T20:22:47.589077+00:00 Pipeline ScrapeDown firing
+day28-acceptance-hardening-pipeline-1
+2026-12-15T20:22:48.178715+00:00 Restarted isolated pipeline
+2026-12-15T20:23:08.236248+00:00 Pipeline ScrapeDown cleared
+2026-12-15T20:23:08.236248+00:00 Exit code: 0

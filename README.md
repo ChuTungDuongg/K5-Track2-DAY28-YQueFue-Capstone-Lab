@@ -184,10 +184,37 @@ python3 tests/acceptance.py --project day28-acceptance --functional-only --varia
 
 `make test` mặc định chạy `python3 tests/acceptance.py` trên project `vin-day28`
 và yêu cầu cả các kiểm tra Langfuse. `ACCEPTANCE_COMMAND` là tùy chọn ghi đè.
-Quy trình đầy đủ dùng `make models`, `make up`, `make status`, `make verify`,
-`make test` và `make stop`. `make verify` vẫn nhận `VERIFY_COMMAND` theo
-hướng dẫn của các module. Các khóa của nhà cung cấp được nạp vào LiteLLM qua
-`.llm.env`. [Platform](modules/platform/README.md) · [Observability](modules/observability/README.md)
+Sau khi điền `.llm.env`, chạy:
+
+```sh
+make init-env
+make up
+make verify
+make test
+```
+
+`make up` đợi job CDC, nạp tài liệu và đợi Gold đầu tiên do Airflow công bố.
+`make verify` kiểm trạng thái 22 dịch vụ và job CDC, sau đó kiểm publication,
+Grafana, quyền đọc dự án Langfuse và 10 target Prometheus qua API.
+`VERIFY_COMMAND` là tùy chọn cho phép kiểm bổ sung. Frontend là dịch vụ tùy chọn
+ngoài 22 dịch vụ trong đặc tả.
+
+Dùng `PROJECT` để nghiệm thu đầy đủ với cổng loopback và volume riêng:
+
+```sh
+make PROJECT=day28-acceptance-final up
+make PROJECT=day28-acceptance-final verify
+make PROJECT=day28-acceptance-final test
+python3 tests/demo_cdc.py --project day28-acceptance-final
+python3 modules/observability/scripts/collect_evidence.py --project day28-acceptance-final
+make PROJECT=day28-acceptance-final stop
+```
+
+Giữ file `.env.<project>` khi giữ volume của project. Langfuse khởi tạo dự án
+và khóa ở lần chạy đầu. Khi tiếp tục một volume Langfuse đã có, dùng lại bộ
+khóa của chính dự án đó. [Platform](modules/platform/README.md) · [Observability](modules/observability/README.md)
+
+[Bằng chứng phát hành và hướng dẫn demo](evidence/final-hardening/SUMMARY.md) ghi revision, kết quả từng lượt và số đo của stack thật. [Báo cáo nhóm](submission/REPORT.md) · [Đối chiếu rubric](submission/REMAINING-GAPS.md)
 
 - [Bàn giao và kế hoạch tích hợp local](modules/platform/integration/README.md)
 - [Cổng, network và hợp đồng](contracts/README.md)

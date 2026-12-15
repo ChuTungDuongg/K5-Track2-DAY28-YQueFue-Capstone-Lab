@@ -1,0 +1,470 @@
+2026-12-15T20:23:10Z | b045deb
+python3 modules/platform/scripts/init-env.py --env-file "${COMPOSE_ENV_FILES:-.env}"
+docker compose -p day28-acceptance-hardening -f compose.yaml -f modules/platform/compose.yaml -f modules/data/compose.yaml -f modules/gateway-models/compose.yaml -f modules/mcp/compose.yaml -f modules/agent/compose.yaml -f modules/observability/compose.yaml -f modules/platform/integration/compose.acceptance.yaml -f modules/platform/integration/compose.observability.yaml config --quiet
+Verified sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 @ e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+ Image day28-acceptance-hardening-pipeline Building
+ Image day28-acceptance-hardening-mcp-actions Building
+ Image day28-acceptance-hardening-agent-api Building
+ Image day28-acceptance-hardening-mcp-knowledge Building
+ Image day28-acceptance-hardening-research-agent Building
+ Image day28-acceptance-hardening-minio Building
+ Image day28-acceptance-hardening-mcp-data Building
+ Image day28-acceptance-hardening-sandbox-runner Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 4.61kB done
+#1 DONE 0.0s
+
+#2 [mcp-data internal] load build definition from Dockerfile
+#2 transferring dockerfile: 474B 0.0s done
+#2 DONE 0.0s
+
+#3 [research-agent internal] load build definition from Dockerfile.research-agent
+#3 transferring dockerfile: 351B 0.0s done
+#3 DONE 0.0s
+
+#4 [agent-api internal] load build definition from Dockerfile.agent-api
+#4 transferring dockerfile: 325B 0.0s done
+#4 DONE 0.1s
+
+#5 [pipeline internal] load build definition from Dockerfile
+#5 transferring dockerfile: 670B 0.0s done
+#5 DONE 0.1s
+
+#6 [sandbox-runner internal] load build definition from Dockerfile
+#6 transferring dockerfile: 235B 0.0s done
+#6 DONE 0.1s
+
+#7 [minio internal] load build definition from Dockerfile
+#7 transferring dockerfile: 379B 0.0s done
+#7 DONE 0.1s
+
+#8 [sandbox-runner internal] load metadata for docker.io/library/python:3.12-slim
+#8 DONE 1.7s
+
+#9 [minio internal] load metadata for docker.io/library/debian:bookworm-slim
+#9 DONE 1.7s
+
+#10 [agent-api internal] load .dockerignore
+#10 transferring context: 2B done
+#10 DONE 0.0s
+
+#11 [minio internal] load metadata for docker.io/library/golang:1.25-bookworm
+#11 DONE 1.8s
+
+#12 [sandbox-runner internal] load .dockerignore
+#12 transferring context: 2B done
+#12 DONE 0.0s
+
+#13 [mcp-knowledge internal] load .dockerignore
+#13 transferring context: 2B done
+#13 DONE 0.0s
+
+#14 [pipeline internal] load .dockerignore
+#14 transferring context: 116B 0.0s done
+#14 DONE 0.0s
+
+#15 [minio internal] load .dockerignore
+#15 transferring context: 2B done
+#15 DONE 0.0s
+
+#16 [sandbox-runner internal] load build context
+#16 transferring context: 63B done
+#16 DONE 0.0s
+
+#17 [agent-api internal] load build context
+#17 transferring context: 56.49kB 0.0s done
+#17 DONE 0.0s
+
+#18 [mcp-actions 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#18 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#18 DONE 0.0s
+
+#19 [minio stage-1 1/2] FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+#19 resolve docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e 0.0s done
+#19 DONE 0.0s
+
+#20 [minio build 1/2] FROM docker.io/library/golang:1.25-bookworm@sha256:3b4a11519ad929d1e1d261a12cff056f0c85b735253d7d861346b9c6f8b36437
+#20 resolve docker.io/library/golang:1.25-bookworm@sha256:3b4a11519ad929d1e1d261a12cff056f0c85b735253d7d861346b9c6f8b36437 0.0s done
+#20 DONE 0.0s
+
+#21 [research-agent internal] load build context
+#21 transferring context: 71.59kB 0.0s done
+#21 DONE 0.1s
+
+#22 [mcp-actions internal] load build context
+#22 transferring context: 1.41kB done
+#22 DONE 0.0s
+
+#23 [agent-api 3/6] COPY requirements.txt .
+#23 CACHED
+
+#24 [research-agent 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#24 CACHED
+
+#25 [sandbox-runner 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#25 CACHED
+
+#26 [sandbox-runner 3/5] COPY requirements.txt .
+#26 CACHED
+
+#27 [minio build 2/2] RUN go install github.com/minio/minio@RELEASE.2025-10-15T17-29-55Z  && go install github.com/minio/mc@RELEASE.2025-08-13T08-35-41Z
+#27 CACHED
+
+#28 [pipeline internal] load build context
+#28 transferring context: 1.14kB 0.0s done
+#28 DONE 0.0s
+
+#29 [sandbox-runner 5/5] COPY app.py .
+#29 CACHED
+
+#30 [minio stage-1 2/2] COPY --from=build /out/minio /out/mc /usr/local/bin/
+#30 CACHED
+
+#31 [mcp-knowledge 7/8] RUN pip install --no-cache-dir --no-deps .
+#31 CACHED
+
+#32 [mcp-knowledge 4/8] RUN pip install --no-cache-dir -r requirements.txt
+#32 CACHED
+
+#33 [mcp-knowledge 3/8] COPY requirements.txt .
+#33 CACHED
+
+#34 [mcp-knowledge 5/8] COPY pyproject.toml README.md ./
+#34 CACHED
+
+#35 [mcp-knowledge 6/8] COPY src ./src
+#35 CACHED
+
+#36 [pipeline 5/8] COPY pipeline/ pipeline/
+#36 CACHED
+
+#37 [pipeline 4/8] RUN pip install --no-cache-dir -r requirements.txt
+#37 CACHED
+
+#38 [pipeline 3/8] COPY requirements.txt .
+#38 CACHED
+
+#39 [pipeline 6/8] COPY contracts/ contracts/
+#39 CACHED
+
+#40 [pipeline 7/8] COPY documents/ documents/
+#40 CACHED
+
+#41 [mcp-data 8/8] RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin appuser
+#41 CACHED
+
+#42 [pipeline 8/8] RUN useradd --uid 10001 --create-home pipeline
+#42 CACHED
+
+#43 [research-agent 5/6] COPY agent_api ./agent_api
+#43 DONE 0.1s
+
+#44 [research-agent 3/6] COPY requirements.txt .
+#44 CACHED
+
+#45 [research-agent 2/6] WORKDIR /app
+#45 CACHED
+
+#46 [research-agent 5/6] COPY agent_api ./agent_api
+#46 CACHED
+
+#47 [research-agent 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#47 CACHED
+
+#48 [pipeline] exporting to image
+#48 exporting layers 0.0s done
+#48 exporting manifest sha256:8078239fcfa4c1321865d1ce5984f0b40f171c2068e061181c8464fdc71a810e 0.0s done
+#48 exporting config sha256:d33d9508adacc1ff199c3b47f08e33692315b005906a428de3e43f2540087643 0.0s done
+#48 exporting attestation manifest sha256:fbf0def81a29c9a11572154e7f8fc51a569ab80927e2d996334d592534bef12e 0.0s done
+#48 exporting manifest list sha256:f8e6f13d762ea5f34b9311dd2bf23957ee989f9155c8fc89aa170951f074fe98
+#48 ...
+
+#49 [agent-api 6/6] COPY static ./static
+#49 DONE 0.1s
+
+#50 [research-agent 6/6] COPY research_agent ./research_agent
+#50 DONE 0.1s
+
+#51 [minio] exporting to image
+#51 exporting layers done
+#51 exporting manifest sha256:55e1c19dec27ee33c2a2e68fa4f6c1bb52727fa2147ebff0ea671c27fb7ca9e9 done
+#51 exporting config sha256:7dd4a352bce9954e44937a91c795fef8f0abd2c64412294ffd53f5aa975f081e done
+#51 exporting attestation manifest sha256:811766c9253901d89834233f292bfa2715b00ae7a72350d3bf175f651a44cdb3 0.0s done
+#51 exporting manifest list sha256:b0bff7adced98b34d02cf1eaf91fb7f79ed4b92d3906900a527f0f18863b86ea 0.0s done
+#51 naming to docker.io/library/day28-acceptance-hardening-minio:latest 0.0s done
+#51 unpacking to docker.io/library/day28-acceptance-hardening-minio:latest 0.0s done
+#51 DONE 0.2s
+
+#52 [sandbox-runner] exporting to image
+#52 exporting layers done
+#52 exporting manifest sha256:953661f690517a276ac85145187d6763f857682e81a04eac3e7f000a08a10632 done
+#52 exporting config sha256:5b2b7c4b48c2240f34a91ef026c85c94777ccda37fa4ccde94809e92e5ec3533 done
+#52 exporting attestation manifest sha256:ac3874137599e8129030461dbb1df974bb6a825326d232df04967628a7594d81 0.0s done
+#52 exporting manifest list sha256:b8ddf53129edf2007e4486a3a5945e82076b1a9dbc0e23bc44082a28d797bac8 0.0s done
+#52 naming to docker.io/library/day28-acceptance-hardening-sandbox-runner:latest 0.0s done
+#52 unpacking to docker.io/library/day28-acceptance-hardening-sandbox-runner:latest 0.0s done
+#52 DONE 0.3s
+
+#48 [pipeline] exporting to image
+#48 exporting manifest list sha256:f8e6f13d762ea5f34b9311dd2bf23957ee989f9155c8fc89aa170951f074fe98 0.0s done
+#48 naming to docker.io/library/day28-acceptance-hardening-pipeline:latest 0.0s done
+#48 unpacking to docker.io/library/day28-acceptance-hardening-pipeline:latest 0.1s done
+#48 ...
+
+#53 [mcp-actions] exporting to image
+#53 exporting layers done
+#53 exporting manifest sha256:eb76fd984f8beb89d754bf32eda5bfbbcb5b59abe40ee99918c32d5d89f5e12d done
+#53 exporting config sha256:bf545c4361f635869d2d84e573bfebcbc5411405861a61a795c65256d7c61c3b 0.0s done
+#53 exporting attestation manifest sha256:e35eb01b3a8d040893a79c3891901858e5033e530cd4a9cffc646c1324c5f1eb 0.1s done
+#53 exporting manifest list sha256:28feb32234d273d607fd5167adeb7da8500606ba86e32370deb506b1adcbd177 0.0s done
+#53 naming to docker.io/library/day28-acceptance-hardening-mcp-actions:latest 0.0s done
+#53 unpacking to docker.io/library/day28-acceptance-hardening-mcp-actions:latest 0.0s done
+#53 DONE 0.3s
+
+#54 [mcp-knowledge] exporting to image
+#54 exporting layers 0.0s done
+#54 exporting manifest sha256:bcce6fde4f21e92b3513de21ca42bf70f7a09f0179f8d32153ce7b63380cf7c4 done
+#54 exporting config sha256:1483000e32e751312024fe20fb48499ea8c56e581af1abb6cf632f3bab0cea55 0.0s done
+#54 exporting attestation manifest sha256:90538f2ef9a3bb2debc82a7bf0cc52cd38d80c77f35aa4526d090ee4f12cc7c8 0.1s done
+#54 exporting manifest list sha256:2233854a2e62bf21632d14c14edb26e9bc4c102909df53868ba076515832f500 0.0s done
+#54 naming to docker.io/library/day28-acceptance-hardening-mcp-knowledge:latest 0.0s done
+#54 unpacking to docker.io/library/day28-acceptance-hardening-mcp-knowledge:latest 0.0s done
+#54 DONE 0.3s
+
+#55 [mcp-data] exporting to image
+#55 exporting layers 0.0s done
+#55 exporting manifest sha256:7027a1557aa43618bfcd3d955261dd936ab18830d1c9ad50304fc8b8187c2eaf 0.0s done
+#55 exporting config sha256:f172bbe1fcc3254aa34e1a5bdb65a8dac4d062eacd37128027a05d1416831429 done
+#55 exporting attestation manifest sha256:16ff3c7712a866e214404ec1ab6427bdee817840bea5d9a528fda5f7d466044f 0.1s done
+#55 exporting manifest list sha256:929a7a1fb64e9d274d287377115d70464a6e00288e2250e626751e7291183036 0.0s done
+#55 naming to docker.io/library/day28-acceptance-hardening-mcp-data:latest 0.0s done
+#55 unpacking to docker.io/library/day28-acceptance-hardening-mcp-data:latest 0.1s done
+#55 DONE 0.4s
+
+#48 [pipeline] exporting to image
+#48 DONE 0.4s
+
+#56 [research-agent] exporting to image
+#56 exporting layers 0.5s done
+#56 exporting manifest sha256:03e4b972c35ec7737dbb272db529c90f0978fd7102255fcbceea148d54472c67 0.0s done
+#56 exporting config sha256:b7ae588070d7e975f5c523c5c1ffa5fb46c7dcb0241038af47b36dd45d637a8f 0.1s done
+#56 exporting attestation manifest sha256:eb0aaaa5977dfe39a0d8900d6c5e92e859e4291b398dcec88fe0bd4221f84874
+#56 exporting attestation manifest sha256:eb0aaaa5977dfe39a0d8900d6c5e92e859e4291b398dcec88fe0bd4221f84874 0.3s done
+#56 exporting manifest list sha256:7278214fb61bfed6d06d8aadf778bfbb9cfcf59f935ef31aff65051857f87ddf 0.0s done
+#56 naming to docker.io/library/day28-acceptance-hardening-research-agent:latest done
+#56 unpacking to docker.io/library/day28-acceptance-hardening-research-agent:latest
+#56 unpacking to docker.io/library/day28-acceptance-hardening-research-agent:latest 0.1s done
+#56 DONE 1.3s
+
+#57 [agent-api] exporting to image
+#57 exporting layers 0.5s done
+#57 exporting manifest sha256:ae9b19176343d0a087967d82e8e2f865456d424f907ab4b22d9a3feecdc7eace 0.0s done
+#57 exporting config sha256:d816331d9c69d9dc8accd54818a9b5c6a3ff66aaaf4a0fc5ee85ef59635d35e2 0.1s done
+#57 exporting attestation manifest sha256:b488d7c7f0fe224c3d73a17d2f4f97658324f0d482fc673a19e46cf619296ddb 0.2s done
+#57 exporting manifest list sha256:36b33ba6d898ea958994f1529abf5a4766e517e5570bd45e2b9d493f70983c2d 0.0s done
+#57 naming to docker.io/library/day28-acceptance-hardening-agent-api:latest done
+#57 unpacking to docker.io/library/day28-acceptance-hardening-agent-api:latest 0.2s done
+#57 DONE 1.3s
+
+#58 [mcp-actions] resolving provenance for metadata file
+#58 ...
+
+#59 [mcp-data] resolving provenance for metadata file
+#59 DONE 0.1s
+
+#58 [mcp-actions] resolving provenance for metadata file
+#58 DONE 0.8s
+
+#60 [mcp-knowledge] resolving provenance for metadata file
+#60 DONE 0.1s
+
+#61 [minio] resolving provenance for metadata file
+#61 DONE 0.8s
+
+#62 [sandbox-runner] resolving provenance for metadata file
+#62 DONE 0.8s
+
+#63 [agent-api] resolving provenance for metadata file
+#63 DONE 0.1s
+
+#64 [pipeline] resolving provenance for metadata file
+#64 DONE 0.2s
+
+#65 [research-agent] resolving provenance for metadata file
+#65 DONE 0.0s
+ Image day28-acceptance-hardening-mcp-actions Built
+ Image day28-acceptance-hardening-sandbox-runner Built
+ Image day28-acceptance-hardening-minio Built
+ Image day28-acceptance-hardening-pipeline Built
+ Image day28-acceptance-hardening-research-agent Built
+ Image day28-acceptance-hardening-agent-api Built
+ Image day28-acceptance-hardening-mcp-data Built
+ Image day28-acceptance-hardening-mcp-knowledge Built
+ Container day28-acceptance-hardening-postgres-1 Running
+ Container day28-acceptance-hardening-vllm-embedding-1 Running
+ Container day28-acceptance-hardening-litellm-1 Running
+ Container day28-acceptance-hardening-kafka-1 Running
+ Container day28-acceptance-hardening-qdrant-1 Running
+ Container day28-acceptance-hardening-redis-1 Running
+ Container day28-acceptance-hardening-clickhouse-1 Running
+ Container day28-acceptance-hardening-minio-1 Running
+ Container day28-acceptance-hardening-vllm-embedding-1 Waiting
+ Container day28-acceptance-hardening-vllm-embedding-1 Healthy
+ Container day28-acceptance-hardening-litellm-1 Waiting
+ Container day28-acceptance-hardening-kafka-1 Waiting
+ Container day28-acceptance-hardening-qdrant-1 Waiting
+ Container day28-acceptance-hardening-redis-1 Waiting
+ Container day28-acceptance-hardening-clickhouse-1 Waiting
+ Container day28-acceptance-hardening-minio-1 Waiting
+ Container day28-acceptance-hardening-postgres-1 Waiting
+ Container day28-acceptance-hardening-vllm-embedding-1 Waiting
+ Container day28-acceptance-hardening-vllm-embedding-1 Healthy
+ Container day28-acceptance-hardening-redis-1 Healthy
+ Container day28-acceptance-hardening-clickhouse-1 Healthy
+ Container day28-acceptance-hardening-minio-1 Healthy
+ Container day28-acceptance-hardening-postgres-1 Healthy
+ Container day28-acceptance-hardening-kafka-1 Healthy
+ Container day28-acceptance-hardening-qdrant-1 Healthy
+ Container day28-acceptance-hardening-litellm-1 Healthy
+Bucket created successfully `day28/lake`.
+Bucket created successfully `day28/artifacts`.
+Bucket created successfully `day28/langfuse`.
+Created policy `<redacted>` successfully.
+Attached Policies: [<redacted>]
+To User: <redacted>
+NOTICE:  schema "crm" already exists, skipping
+NOTICE:  schema "erp" already exists, skipping
+NOTICE:  schema "serving" already exists, skipping
+NOTICE:  relation "accounts" already exists, skipping
+NOTICE:  relation "orders" already exists, skipping
+NOTICE:  relation "orders_account_idx" already exists, skipping
+NOTICE:  relation "credit_requests" already exists, skipping
+NOTICE:  relation "credit_requests_account_idx" already exists, skipping
+NOTICE:  relation "account_features" already exists, skipping
+Data schema/publication và quyền đã áp dụng; dữ liệu nguồn giữ nguyên khi migrate
+Verified capstone-agent-api.
+Verified capstone-research-agent.
+Verified capstone-pipeline.
+Verified capstone-mcp-knowledge.
+Verified capstone-prometheus.
+ Container day28-acceptance-hardening-kafka-1 Running
+ Container day28-acceptance-hardening-pipeline-1 Running
+ Container day28-acceptance-hardening-connect-1 Running
+ Container day28-acceptance-hardening-kafka-1 Waiting
+ Container day28-acceptance-hardening-kafka-1 Healthy
+ Container day28-acceptance-hardening-kafka-1 Waiting
+ Container day28-acceptance-hardening-pipeline-1 Waiting
+ Container day28-acceptance-hardening-connect-1 Waiting
+ Container day28-acceptance-hardening-kafka-1 Healthy
+ Container day28-acceptance-hardening-connect-1 Healthy
+ Container day28-acceptance-hardening-pipeline-1 Healthy
+ Container day28-acceptance-hardening-kafka-1 Running
+ Container day28-acceptance-hardening-connect-1 Running
+ Container day28-acceptance-hardening-kafka-1 Waiting
+ Container day28-acceptance-hardening-kafka-1 Healthy
+ Container day28-acceptance-hardening-connect-1 Waiting
+ Container day28-acceptance-hardening-connect-1 Healthy
+ Container day28-acceptance-hardening-register-cdc-1 Starting
+ Container day28-acceptance-hardening-register-cdc-1 Started
+policies: docs_bronze ready
+policies: docs_silver ready
+policies: docs_contract ready
+policies: docs_embed ready
+legal: docs_bronze ready
+legal: docs_silver ready
+legal: docs_contract ready
+legal: docs_embed ready
+ Container day28-acceptance-hardening-pipeline-1 Running
+ Container day28-acceptance-hardening-vllm-embedding-1 Running
+ Container day28-acceptance-hardening-connect-1 Running
+ Container day28-acceptance-hardening-qdrant-1 Running
+ Container day28-acceptance-hardening-prometheus-1 Running
+ Container day28-acceptance-hardening-mcp-data-1 Running
+ Container day28-acceptance-hardening-kafka-1 Running
+ Container day28-acceptance-hardening-minio-1 Running
+ Container day28-acceptance-hardening-postgres-1 Running
+ Container day28-acceptance-hardening-clickhouse-1 Running
+ Container day28-acceptance-hardening-sandbox-runner-1 Running
+ Container day28-acceptance-hardening-grafana-1 Running
+ Container day28-acceptance-hardening-mcp-actions-1 Running
+ Container day28-acceptance-hardening-litellm-1 Running
+ Container day28-acceptance-hardening-scheduler-1 Running
+ Container day28-acceptance-hardening-airflow-1 Running
+ Container day28-acceptance-hardening-mcp-knowledge-1 Running
+ Container day28-acceptance-hardening-langfuse-web-1 Running
+ Container day28-acceptance-hardening-redis-1 Running
+ Container day28-acceptance-hardening-langfuse-worker-1 Running
+ Container day28-acceptance-hardening-agent-api-1 Recreate
+ Container day28-acceptance-hardening-research-agent-1 Recreate
+ Container day28-acceptance-hardening-research-agent-1 Recreated
+ Container day28-acceptance-hardening-agent-api-1 Recreated
+ Container day28-acceptance-hardening-agent-api-1 Starting
+ Container day28-acceptance-hardening-vllm-embedding-1 Waiting
+ Container day28-acceptance-hardening-redis-1 Waiting
+ Container day28-acceptance-hardening-research-agent-1 Starting
+ Container day28-acceptance-hardening-kafka-1 Waiting
+ Container day28-acceptance-hardening-prometheus-1 Waiting
+ Container day28-acceptance-hardening-airflow-1 Waiting
+ Container day28-acceptance-hardening-clickhouse-1 Waiting
+ Container day28-acceptance-hardening-vllm-embedding-1 Healthy
+ Container day28-acceptance-hardening-airflow-1 Healthy
+ Container day28-acceptance-hardening-redis-1 Healthy
+ Container day28-acceptance-hardening-kafka-1 Healthy
+ Container day28-acceptance-hardening-pipeline-1 Waiting
+ Container day28-acceptance-hardening-prometheus-1 Healthy
+ Container day28-acceptance-hardening-clickhouse-1 Healthy
+ Container day28-acceptance-hardening-pipeline-1 Healthy
+ Container day28-acceptance-hardening-agent-api-1 Started
+ Container day28-acceptance-hardening-research-agent-1 Started
+ Container day28-acceptance-hardening-qdrant-1 Waiting
+ Container day28-acceptance-hardening-mcp-data-1 Waiting
+ Container day28-acceptance-hardening-redis-1 Waiting
+ Container day28-acceptance-hardening-postgres-1 Waiting
+ Container day28-acceptance-hardening-research-agent-1 Waiting
+ Container day28-acceptance-hardening-mcp-knowledge-1 Waiting
+ Container day28-acceptance-hardening-connect-1 Waiting
+ Container day28-acceptance-hardening-minio-1 Waiting
+ Container day28-acceptance-hardening-agent-api-1 Waiting
+ Container day28-acceptance-hardening-litellm-1 Waiting
+ Container day28-acceptance-hardening-scheduler-1 Waiting
+ Container day28-acceptance-hardening-vllm-embedding-1 Waiting
+ Container day28-acceptance-hardening-prometheus-1 Waiting
+ Container day28-acceptance-hardening-kafka-1 Waiting
+ Container day28-acceptance-hardening-langfuse-web-1 Waiting
+ Container day28-acceptance-hardening-clickhouse-1 Waiting
+ Container day28-acceptance-hardening-sandbox-runner-1 Waiting
+ Container day28-acceptance-hardening-grafana-1 Waiting
+ Container day28-acceptance-hardening-mcp-actions-1 Waiting
+ Container day28-acceptance-hardening-airflow-1 Waiting
+ Container day28-acceptance-hardening-langfuse-worker-1 Waiting
+ Container day28-acceptance-hardening-pipeline-1 Waiting
+ Container day28-acceptance-hardening-vllm-embedding-1 Healthy
+ Container day28-acceptance-hardening-prometheus-1 Healthy
+ Container day28-acceptance-hardening-litellm-1 Healthy
+ Container day28-acceptance-hardening-connect-1 Healthy
+ Container day28-acceptance-hardening-sandbox-runner-1 Healthy
+ Container day28-acceptance-hardening-grafana-1 Healthy
+ Container day28-acceptance-hardening-langfuse-worker-1 Healthy
+ Container day28-acceptance-hardening-mcp-actions-1 Healthy
+ Container day28-acceptance-hardening-qdrant-1 Healthy
+ Container day28-acceptance-hardening-mcp-data-1 Healthy
+ Container day28-acceptance-hardening-postgres-1 Healthy
+ Container day28-acceptance-hardening-clickhouse-1 Healthy
+ Container day28-acceptance-hardening-langfuse-web-1 Healthy
+ Container day28-acceptance-hardening-redis-1 Healthy
+ Container day28-acceptance-hardening-minio-1 Healthy
+ Container day28-acceptance-hardening-pipeline-1 Healthy
+ Container day28-acceptance-hardening-kafka-1 Healthy
+ Container day28-acceptance-hardening-scheduler-1 Healthy
+ Container day28-acceptance-hardening-mcp-knowledge-1 Healthy
+ Container day28-acceptance-hardening-airflow-1 Healthy
+ Container day28-acceptance-hardening-agent-api-1 Healthy
+ Container day28-acceptance-hardening-research-agent-1 Healthy
+Gold published; Grafana and authenticated Langfuse ready; Prometheus 10/10 UP
+Source counts and checksum unchanged: 200|2000|300|b5f7e439400b431ddeb8d81b20cdcf5f
+docker compose -p day28-acceptance-hardening -f compose.yaml -f modules/platform/compose.yaml -f modules/data/compose.yaml -f modules/gateway-models/compose.yaml -f modules/mcp/compose.yaml -f modules/agent/compose.yaml -f modules/observability/compose.yaml -f modules/platform/integration/compose.acceptance.yaml -f modules/platform/integration/compose.observability.yaml config --quiet
+bash modules/platform/scripts/verify.sh docker compose -p day28-acceptance-hardening -f compose.yaml -f modules/platform/compose.yaml -f modules/data/compose.yaml -f modules/gateway-models/compose.yaml -f modules/mcp/compose.yaml -f modules/agent/compose.yaml -f modules/observability/compose.yaml -f modules/platform/integration/compose.acceptance.yaml -f modules/platform/integration/compose.observability.yaml
+22 services healthy, register-cdc exited 0
+python3 modules/platform/scripts/verify-runtime.py docker compose -p day28-acceptance-hardening -f compose.yaml -f modules/platform/compose.yaml -f modules/data/compose.yaml -f modules/gateway-models/compose.yaml -f modules/mcp/compose.yaml -f modules/agent/compose.yaml -f modules/observability/compose.yaml -f modules/platform/integration/compose.acceptance.yaml -f modules/platform/integration/compose.observability.yaml
+Gold published; Grafana and authenticated Langfuse ready; Prometheus 10/10 UP
+Repeat exit: 0

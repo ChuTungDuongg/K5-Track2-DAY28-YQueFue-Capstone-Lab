@@ -1,0 +1,49 @@
+﻿Source revision: a4edc5a118b695140a40e05a64b5c5b4931cb870
+UTC: 2026-12-15T20:12:08.4045351Z
+Docker server 29.10.1
+Docker Desktop | Kernel 7.0.14-linuxkit | CPU 16 | RAM bytes 12601970688
+day28-acceptance-hardening-langfuse-web-1 Up 2 minutes (healthy)
+day28-acceptance-hardening-langfuse-worker-1 Up 2 minutes (healthy)
+day28-acceptance-hardening-scheduler-1 Up 4 minutes (healthy)
+day28-acceptance-hardening-grafana-1 Up 5 minutes (healthy)
+day28-acceptance-hardening-sandbox-runner-1 Up 5 minutes (healthy)
+day28-acceptance-hardening-airflow-1 Up 5 minutes (healthy)
+day28-acceptance-hardening-prometheus-1 Up 5 minutes (healthy)
+day28-acceptance-hardening-mcp-knowledge-1 Up 5 minutes (healthy)
+day28-acceptance-hardening-mcp-actions-1 Up 5 minutes (healthy)
+day28-acceptance-hardening-mcp-data-1 Up 5 minutes (healthy)
+day28-acceptance-hardening-research-agent-1 Up 5 minutes (healthy)
+day28-acceptance-hardening-agent-api-1 Up 5 minutes (healthy)
+day28-acceptance-hardening-register-cdc-1 Exited (0) 7 minutes ago
+day28-acceptance-hardening-connect-1 Up 8 minutes (healthy)
+day28-acceptance-hardening-pipeline-1 Up 8 minutes (healthy)
+day28-acceptance-hardening-litellm-1 Up 9 minutes (healthy)
+day28-acceptance-hardening-vllm-embedding-1 Up 11 minutes (healthy)
+day28-acceptance-hardening-postgres-1 Up 11 minutes (healthy)
+day28-acceptance-hardening-qdrant-1 Up 11 minutes (healthy)
+day28-acceptance-hardening-kafka-1 Up 11 minutes (healthy)
+day28-acceptance-hardening-minio-1 Up 11 minutes (healthy)
+day28-acceptance-hardening-redis-1 Up 11 minutes (healthy)
+day28-acceptance-hardening-clickhouse-1 Up 11 minutes (healthy)
+day28-acceptance-hardening-langfuse-web-1 967.1MiB / 2GiB 11.53%
+day28-acceptance-hardening-langfuse-worker-1 399.9MiB / 1.5GiB 8.54%
+day28-acceptance-hardening-scheduler-1 622.9MiB / 1.758GiB 62.58%
+day28-acceptance-hardening-grafana-1 90.71MiB / 512MiB 5.91%
+day28-acceptance-hardening-sandbox-runner-1 30.93MiB / 384MiB 0.73%
+day28-acceptance-hardening-airflow-1 819.5MiB / 1.758GiB 0.36%
+day28-acceptance-hardening-prometheus-1 53.41MiB / 512MiB 1.67%
+day28-acceptance-hardening-mcp-knowledge-1 94.05MiB / 384MiB 0.30%
+day28-acceptance-hardening-mcp-actions-1 59.04MiB / 384MiB 0.75%
+day28-acceptance-hardening-mcp-data-1 66.3MiB / 384MiB 0.29%
+day28-acceptance-hardening-research-agent-1 36.46MiB / 384MiB 0.22%
+day28-acceptance-hardening-agent-api-1 98.72MiB / 512MiB 7.00%
+day28-acceptance-hardening-connect-1 923.8MiB / 1.27GiB 2.26%
+day28-acceptance-hardening-pipeline-1 236.4MiB / 2GiB 22.63%
+day28-acceptance-hardening-litellm-1 852.1MiB / 2GiB 3.02%
+day28-acceptance-hardening-vllm-embedding-1 2.765GiB / 5GiB 2.13%
+day28-acceptance-hardening-postgres-1 115.6MiB / 1GiB 35.67%
+day28-acceptance-hardening-qdrant-1 219.7MiB / 1GiB 0.44%
+day28-acceptance-hardening-kafka-1 425.8MiB / 1.172GiB 75.80%
+day28-acceptance-hardening-minio-1 179.7MiB / 819MiB 11.61%
+day28-acceptance-hardening-redis-1 10.57MiB / 256MiB 11.18%
+day28-acceptance-hardening-clickhouse-1 570.9MiB / 2GiB 22.75%
