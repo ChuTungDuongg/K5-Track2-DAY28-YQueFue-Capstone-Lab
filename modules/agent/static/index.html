@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"/>
+  <title>Day28 Agent</title>
+  <style>
+    body { font-family: sans-serif; max-width: 840px; margin: 24px auto; }
+    #log { border: 1px solid #ccc; min-height: 280px; padding: 12px; white-space: pre-wrap; }
+    .pending { background: #fff3cd; padding: 8px; margin-top: 8px; }
+    input, textarea, button { font-size: 14px; }
+    textarea { width: 100%; height: 64px; }
+  </style>
+</head>
+<body>
+  <h1>Agent</h1>
+  <div>
+    <input id="user" placeholder="analyst hoặc viewer" value="analyst"/>
+    <input id="pass" type="password" placeholder="mật khẩu"/>
+    <button id="login">Đăng nhập</button>
+    <span id="role"></span>
+  </div>
+  <p>thread: <code id="thread"></code></p>
+  <div id="log"></div>
+  <div id="hitl" class="pending" hidden>
+    <div id="hitl-msg"></div>
+    <button id="approve">Duyệt</button>
+    <button id="reject">Từ chối</button>
+  </div>
+  <textarea id="msg" placeholder="Câu hỏi..."></textarea>
+  <button id="send">Gửi</button>
+  <script>
+    let token = "";
+    let threadId = crypto.randomUUID();
+    document.getElementById("thread").textContent = threadId;
+    const log = document.getElementById("log");
+    function append(t) { log.textContent += t + "\n"; }
+    async function defJson(url, body) {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? {Authorization: "Bearer " + token} : {})
+        },
+        body: JSON.stringify(body)
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.detail || r.status);
+      return data;
+    }
+    document.getElementById("login").onclick = async () => {
+      const data = await defJson("/auth/login", {
+        username: document.getElementById("user").value,
+        password: document.getElementById("pass").value
+      });
+      token = data.access_token;
+      document.getElementById("role").textContent = data.role;
+    };
+    function showHitl(interrupt) {
+      const box = document.getElementById("hitl");
+      box.hidden = !interrupt;
+      if (interrupt) document.getElementById("hitl-msg").textContent = JSON.stringify(interrupt);
+    }
+    document.getElementById("send").onclick = async () => {
+      const message = document.getElementById("msg").value;
+      append("Bạn: " + message);
+      const data = await defJson("/chat", {message, thread_id: threadId});
+      threadId = data.thread_id;
+      document.getElementById("thread").textContent = threadId;
+      append("Agent: " + (data.answer || data.status));
+      if (data.tool_calls) append("tools: " + data.tool_calls.join(", "));
+      showHitl(data.interrupt);
+    };
+    async function resume(approve) {
+      const data = await defJson("/chat/resume", {thread_id: threadId, approve});
+      append("Agent: " + (data.answer || data.status));
+      showHitl(data.interrupt);
+    }
+    document.getElementById("approve").onclick = () => resume(true);
+    document.getElementById("reject").onclick = () => resume(false);
+  </script>
+</body>
+</html>
