@@ -130,7 +130,7 @@ quan, ngày ban hành, mục hiệu lực và từng câu; sửa file nếu lệ
 | Với | Nội dung |
 |---|---|
 | A (MCP) | Lab giữ collection `docs` (payload `doc_id`, `id`, `title`, `category`, `min_role`, `content`). Kho luật đọc qua **alias `legal_vn`**; index keyword sẵn trên `doc_id`, `min_role`, `document_no`, `article`, `clause`, `effective_status`. A cần trả thêm các trường luật ở trên (hiện `_normalize_doc_payload` chỉ giữ 5 trường) và nhận `category=legal`. Mã cũ không còn trong alias → `get_document` trả không tìm thấy, Agent báo tra cứu lại. API `GET /facts`, `/publication`, `/gold/region_summary`, `/tables`, `/lineage/events` đúng như `HttpPipelineClient`. |
-| C (Agent) | Mẫu có căn cứ: payload ở trên. Mẫu không có căn cứ: hỏi "mức lương tối thiểu vùng 2026" → kho không có đoạn nào, phải trả lời "chưa có căn cứ trong kho", không suy diễn. Hiển thị `effective_status` và `checked_at`. Trùng số Điều 105 ở 2 văn bản (sau khi điền URL bản 2012) → hỏi lại văn bản/mốc. |
+| C (Agent) | Mẫu có căn cứ: payload ở trên. Mẫu không có căn cứ: hỏi "mức lương tối thiểu vùng 2026" → kho không có đoạn nào, phải trả lời "chưa có căn cứ trong kho", không suy diễn. Hiển thị `effective_status` và `checked_at`. Trùng số Điều 105 ở 2 văn bản (45/2019 còn hiệu lực, 10/2012 hết hiệu lực) → hỏi lại văn bản/mốc. |
 | D (Gateway) | Alias `embed`, 384 chiều, gọi theo lô 16; cần virtual key `PIPELINE_LITELLM_KEY` chỉ được dùng `embed`. `index_version` băm cả tên model: đổi model/revision thì chạy lại `docs_embed` để tạo collection mới. |
 | E (Quan sát) | Scrape `pipeline:28116/metrics`. `PipelineStalled` dùng `step="bronze",outcome="ok"`. Không có nhãn run_id/doc_id. |
 | F (Platform) | Mount `modules/data/sql/` vào `/docker-entrypoint-initdb.d` **sau** script tạo DB/role của F (đặt tên `00-*`); role `cdc` cần `REPLICATION`. MinIO bucket `lake`; nên cấp access key riêng `PIPELINE_S3_ACCESS_KEY/SECRET_KEY`. Hai biến mới trong `.env.example`: `AIRFLOW_SECRET_KEY`, `AIRFLOW_ADMIN_PASSWORD`. Kafka giữ dữ liệu ở volume `kafka-data`. Tác vụ chạy độc lập cho Modal: `python -m pipeline.legal documents/legal` (chỉ thư viện chuẩn). |
@@ -156,7 +156,10 @@ vì bỏ sót sự kiện. Cách xử lý trên môi trường thử: dừng sch
 
 ## Giới hạn hiện tại
 
-- Chưa chạy thử trên Docker thật (CDC Debezium, MinIO, Airflow): mới kiểm bằng 24 test với lake
-  cục bộ, Qdrant in-memory và embedding giả; `docker compose config` hợp lệ khi ghép với A, C.
+- Đã chạy thử trên Docker ngày 2026-12-15 (Postgres, Debezium/Kafka, Airflow, pipeline, Qdrant thật),
+  nhưng với stack tạm: SeaweedFS thay MinIO (không kéo được image MinIO) và server embedding giả
+  thay LiteLLM. Kết quả: `evidence/B-data/CP2-CP3-chay-thu-2026-12-15.md`. Còn thiếu một lượt
+  chạy trên stack chung của nhóm với MinIO và alias `embed` thật. 24 test đơn vị đều qua;
+  `docker compose config` hợp lệ khi ghép với A, C.
 - Nguyên văn luật đã đối chiếu với Công báo nhưng chưa có người duyệt lại (xem bảng trên).
 - Hoãn crawler diện rộng và OCR. Mỗi topic giả định 1 partition.
