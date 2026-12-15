@@ -13,6 +13,9 @@ không bổ sung giai đoạn thay thế.
 | P2 | `make sandbox-up`, `make test-sandbox` | [Sandbox](../../../evidence/cp5-sandbox.txt) |
 | P4 | `make test-integration` | [A/C/F trên dịch vụ thật](../../../evidence/p4-local.txt) |
 
+Xem [kết quả hồi quy Platform](../../../evidence/platform-review.txt)
+cho các test env, bộ chạy acceptance, core, sandbox và tích hợp A/C/F.
+
 Thay đổi vào main qua PR có review theo quy định nhóm.
 Tú review vận hành, Vũ Dũng review sandbox, Dương và các đầu kết nối
 review thay đổi hợp đồng. Secret truyền riêng ngoài Git.
@@ -96,3 +99,31 @@ và khóa SSH đang dùng. Cấu hình server hiện cho phép TCP forwarding.
 Demo cần hai luồng riêng. Luồng luật hỏi, mở căn cứ và xem trace.
 Luồng rubric sửa CRM, quan sát Gold tăng version, hỏi lại, tạo yêu cầu có
 duyệt và xem trace. Lưu log/ảnh thật đã che secret, giữ đúng mẫu báo cáo.
+
+## Chốt bằng chứng và bài nộp
+
+F tổng hợp [báo cáo nhóm](../../../submission/REPORT.md) theo 11 mục của mẫu.
+Mỗi chủ module gửi lệnh tái lập, thời điểm, mã lượt, kết quả và giới hạn,
+kèm phần báo cáo của mình. Các đầu mối CP1–CP7 giữ theo phân công:
+
+| Chặng | Đầu mối | Phần cần ghép và nghiệm thu |
+|---|---|---|
+| CP1 | F, D, B | Core đã kiểm riêng; bổ sung chat thật, embedding, virtual key và bootstrap nghiệp vụ |
+| CP2 | B, F | Connector, ba topic, checksum/số dòng và cập nhật CRM qua CDC |
+| CP3 | B, A | Replay, delete, contract fail giữ Gold, publish lại, lineage và tìm tài liệu |
+| CP4 | A, C, D | Tám tool qua gateway, JWT hai lớp, idempotency và A2A có nguồn |
+| CP5 | C, F | Sandbox đã kiểm riêng; bổ sung HITL, checkpoint qua restart và hội thoại thật |
+| CP6 | E, cả nhóm | SLO, alert bật/phục hồi, ít nhất 12 panel có dữ liệu và trace có span tool |
+| CP7 | F, cả nhóm | Clone sạch, khởi động lại an toàn, ba lượt lab và bộ luật riêng |
+
+Trước khi nộp, đối chiếu [yêu cầu bài nộp](../../../SUBMISSION.md):
+
+- [ ] README chạy từ máy trống trong tối đa 10 lệnh, đủ module và lệnh chủ module bàn giao.
+- [ ] Lưu CP1–CP7, ba log lab có thời điểm/mã lượt/mã thoát và kết quả L01–L10 riêng.
+- [ ] Đo RAM của đủ service, tổng hợp chi phí thật và ảnh Grafana/Langfuse đã che secret.
+- [ ] Báo cáo đủ 11 mục, ít nhất năm lỗi thực cùng nguyên nhân, đóng góp được thành viên xác nhận; TEAM đủ thông tin.
+- [ ] Kiểm diff, log, ảnh và lịch sử Git không có secret; giữ nguyên template và tài liệu đề.
+- [ ] Review chéo PR, giữ merge commit và lịch sử đóng góp; nộp link repo công khai theo nhóm.
+
+Không lấy số đo bốn service Platform làm số đo toàn stack. Các kết quả kiểm
+kết nối và sandbox không thay cho ba lượt acceptance hoặc demo hoàn chỉnh.

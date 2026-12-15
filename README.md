@@ -49,6 +49,7 @@ Chỉ LiteLLM đọc khóa nhà cung cấp từ `.llm.env`, không commit secret
 - [Bàn giao và kế hoạch tích hợp local](modules/platform/integration/README.md)
 - [Cổng, network và hợp đồng](contracts/README.md)
 - [Thành viên](TEAM.md)
+- [Báo cáo nhóm](submission/REPORT.md)
 
 ## Đọc theo thứ tự
 
