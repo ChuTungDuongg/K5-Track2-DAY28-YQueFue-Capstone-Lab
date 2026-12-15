@@ -1,0 +1,93 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    command: ["postgres", "-c", "wal_level=logical"]
+    environment:
+      POSTGRES_DB: capstone
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?run make init-env}
+      CDC_PASSWORD: ${CDC_PASSWORD:?run make init-env}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?run make init-env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run make init-env}
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD:?run make init-env}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD:?run make init-env}
+      LANGFUSE_DB_PASSWORD: ${LANGFUSE_DB_PASSWORD:?run make init-env}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:?run make init-env}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./modules/platform/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks: [core-net]
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "capstone"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  minio:
+    build: ./modules/platform/minio
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?run make init-env}
+    ports:
+      - "127.0.0.1:28103:9000"
+      - "127.0.0.1:28104:9001"
+    volumes:
+      - minio-data:/data
+    networks: [core-net]
+    mem_limit: 819m
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/9000
+          printf 'GET /minio/health/live HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3
+          grep -qm1 '^HTTP/1\.[01] 200 ' <&3
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?run make init-env}
+    ports:
+      - "127.0.0.1:28107:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    networks: [core-net, obs-net]
+    mem_limit: 1g
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/6333
+          printf 'GET /readyz HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3
+          grep -qm1 '^HTTP/1\.[01] 200 ' <&3
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  sandbox-runner:
+    build: ./modules/platform/sandbox
+    environment:
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:?run make init-env}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [agents-net, sandbox-net, obs-net]
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  pg-data:
+  minio-data:
+  qdrant-data:
+  legal-source:
