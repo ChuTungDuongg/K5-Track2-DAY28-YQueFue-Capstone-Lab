@@ -37,6 +37,9 @@ docker compose -p vin-day28 -f compose.yaml -f modules/platform/compose.yaml -f 
 
 # 5. Kiểm tra runtime (Prometheus targets/rules, Grafana, Langfuse ingestion)
 python modules/observability/tests/smoke_runtime.py
+
+# 6. Thu thập bằng chứng CP6/CP7 (không chứa secret) vào evidence/E-observability/
+python modules/observability/scripts/collect_evidence.py
 ```
 
 ## Quy ước Instrumentation cho các thành viên
