@@ -2,10 +2,10 @@
 
 Nhóm triển khai bằng Docker Compose local trên PC, vận hành qua SSH vào WSL2.
 Giữ bài kiểm CRM/ERP của lab, bổ sung tra cứu pháp luật vào luồng tài liệu.
-Thiết kế dùng OpenAI qua LiteLLM và embedding local 384 chiều. Không sử dụng Modal Cloud.
+Thiết kế demo dùng OpenAI qua LiteLLM và embedding local 384 chiều.
 
-Phần Platform hiện chạy được riêng. Toàn hệ thống cần đủ module Data,
-Gateway/Models và Observability trước khi nghiệm thu.
+Platform, Data, Gateway, MCP, Agent và giao diện web có thể chạy cùng nhau bằng `make demo`.
+Bộ nghiệm thu đầy đủ của lab còn cần fragment Observability và các lệnh acceptance của nhóm.
 
 ## Bài toán
 
@@ -24,16 +24,77 @@ Prometheus + Grafana (SLO) ; Langfuse (+ClickHouse, Redis) trace
 
 ![Tổng quan kiến trúc](assets/diagrams/overview.png)
 
-## Chạy và kiểm tra
+Giao diện demo chạy thêm một service React và NestJS ở cổng 28117, gọi Agent API trong sơ đồ qua mạng Compose.
 
-Dùng Linux, Docker Compose, Python 3.12, uv, Make, curl và jq. Từ root repo:
+## Tái lập demo từ máy sạch
+
+Dùng Linux hoặc WSL2 với Docker Engine và Compose v2, Git, Python 3.12 và Make. Từ máy sạch đã cài các công cụ:
 
 ```sh
-make core-up
-make sandbox-up
+git clone --branch feat/front-end https://github.com/ChuTungDuongg/K5-Track2-DAY28-YQueFue-Capstone-Lab.git
+cd K5-Track2-DAY28-YQueFue-Capstone-Lab
+make init-env
+```
+
+Trong `.llm.env`, điền khóa API của người chạy. Ví dụ cấu hình OpenAI Luna:
+
+```dotenv
+LLM_MODEL=gpt-6-luna
+LLM_REASONING_EFFORT=none
+LLM_API_KEY=thay-bang-khoa-cua-ban
+```
+
+Sau khi lưu, chạy tiếp từ root:
+
+```sh
+make demo
+make status
+python3 modules/gateway-models/scripts/evaluate.py --split all
+```
+
+Mở [Luật Việt](http://127.0.0.1:28117/). Đăng nhập bằng `viewer` hoặc `analyst` cùng
+`VIEWER_PASSWORD` hoặc `ANALYST_PASSWORD` trong `.env`. Thử hỏi về Điều 105
+Khoản 2 Bộ luật Lao động 2019. Giao diện nhận nội dung qua SSE và hiển thị bước
+phê duyệt nếu Agent đề xuất thao tác ghi. API JSON cũ tiếp tục dùng cổng 28101.
+
+`make demo` tải model ghim, khởi tạo cơ sở dữ liệu trên volume mới, đăng ký CDC,
+cấp khóa Gateway và nạp hai kho tài liệu. Với volume cũ thiếu bảng Data, áp dụng
+migration theo [hướng dẫn Data](modules/data/README.md). `make stop` tắt các
+dịch vụ mà giữ volume. Khóa và mật khẩu lưu cục bộ, ngoài Git.
+
+| Cổng localhost | Dùng để |
+|---|---|
+| 28117 | Giao diện React, phục vụ và chuyển tiếp SSE qua NestJS |
+| 28101 | Agent API và giao diện demo cũ |
+| 28102 | Airflow |
+| 28103 · 28104 | MinIO API và Console |
+| 28107 | Qdrant |
+| 28108 | LiteLLM |
+| 28111 | Research Agent A2A |
+| 28112 · 28113 · 28114 | MCP Data, Knowledge và Actions |
+| 28115 · 28116 | Kafka Connect và Pipeline API |
+
+### Đánh giá và kiểm thử
+
+- Bộ câu hỏi ở [evaluation](modules/gateway-models/evaluation/) gồm hai tập synthetic
+  `dev` và `held-out` với câu hỏi riêng biệt. Script chạy qua Agent, Gateway, MCP
+  và Qdrant với quyền viewer, đo Recall@5, MRR@5, ca không có căn cứ và rò rỉ quyền.
+  Ngưỡng là Recall@5 ≥ 80% cho từng tập, tất cả ca rỗng và quyền phải đạt.
+  Đây là đánh giá truy xuất và trích dẫn đầu vào, chưa chấm chất lượng văn bản LLM cuối.
+- Kho luật tăng từ 16 lên 28 chunk, gồm 12 đoạn tóm tắt có nguồn về thử việc,
+  nghỉ chuyển ca và phép năm. Các câu hỏi synthetic nằm ngoài thư mục nạp dữ liệu. Đối chiếu nguyên văn
+  qua nguồn trên citation.
+
+Kết quả trên stack Docker, qua đường tra cứu của Agent với embedding MiniLM:
+
+| Tập | Recall@5 | MRR@5 | Ca phải trả rỗng | Kết quả vượt quyền |
+|---|---:|---:|---:|---:|
+| Dev | 5/5 | 0,900 | 1/1 | 0 |
+| Held-out | 7/7 | 0,905 | 1/1 | 0 |
+
+```sh
 make test-core
 make test-sandbox
-git fetch origin
 make test-integration
 ```
 
