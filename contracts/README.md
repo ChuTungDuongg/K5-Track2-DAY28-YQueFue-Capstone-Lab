@@ -5,6 +5,9 @@ và [image, cổng, RAM, healthcheck](../docs/SERVICES.md). Thay đổi hợp đ
 Dương và hai đầu kết nối review. Mỗi người viết Compose, migration và test của
 module mình. Không import mã giữa các module.
 
+Nhóm đã chốt triển khai local trên PC qua SSH vào WSL2, bỏ Modal Cloud.
+Giữ nguyên các API, dữ liệu và yêu cầu nghiệm thu của lab.
+
 ## Ghép Compose từ root
 
 ```sh
@@ -54,6 +57,7 @@ và mcp-knowledge. Không dùng `LITELLM_MASTER_KEY` làm key ứng dụng.
 F cấp Postgres, MinIO (bucket `lake`, `artifacts`, `langfuse`) và Qdrant
 (`api-key` từ `QDRANT_API_KEY`). B quản lý schema nghiệp vụ, collection và nạp dữ liệu.
 A gọi pipeline bằng `PIPELINE_TOKEN`. C dùng `A2A_TOKEN` cho POST tới research-agent.
+Xem [địa chỉ nội bộ và cách cấp quyền sau migration](../modules/platform/README.md).
 
 ## Giao tiếp theo đề
 
@@ -124,5 +128,20 @@ và cách ghép, không xác nhận kết nối hay quyền.
 | B (Nam) | A, D, C | Chốt model/revision với D, index version và payload với A. Gửi C mẫu có/thiếu căn cứ, mã văn bản, điều/khoản/điểm, URL chính thức, ngày kiểm tra, hiệu lực, bộ lọc quyền. Chốt định nghĩa doanh thu và đối chiếu SQL Silver với Gold. |
 | C (Vũ Dũng) | F, A | Client hiện dùng `sandbox-runner:8000`, timeout 20 s cho run và 5 s cho probe, A2A 60 s. Xác nhận URL, timeout, lỗi token, dữ liệu sai và lỗi mạng với F. Xác nhận quyền research và artifact với A. |
 | E (Tú) | Cả nhóm | Chốt DNS, cổng nội bộ, healthcheck, quyền scrape, danh sách target, truyền trace và che bí mật. Mỗi chủ module xác nhận metric và span của mình. |
-| F (Khương Lam) | B, E | Giữ MinIO build từ source theo giảng viên. Chốt cổng, quyền từng bucket, volume nguồn và index luật, cách nạp lại và khôi phục với B. E xác nhận DB và bucket Langfuse. |
-| F | B, D và chủ image | Đề xuất thử chuẩn hóa trích đoạn công khai của B trên Modal. Chủ image cung cấp tag, lệnh chạy, phụ thuộc, dữ liệu được phép gửi và mẫu kết quả local. F cùng D chốt SDK, CPU/RAM, timeout, số container, cách gọi từ máy demo và quay về local. UI, DB, Qdrant và sandbox ở local. |
+| F (Khương Lam) | B, E | B chốt đường mount volume `legal-source`, phiên bản index trong Qdrant và thời điểm cấp quyền sau migration. B và E xác nhận quyền S3 cho từng bucket. E kiểm DB và bucket Langfuse. Không cấp tài khoản root cho ứng dụng. |
+| F | C, D | C kiểm checkpoint bằng `agent_state` trên DB `agent`. D kiểm DB `litellm`, chat, vector 384 chiều, virtual key và spend để hoàn tất CP1. |
+
+## Bàn giao P2 của F
+
+- C nối `http://sandbox-runner:8000/run` và `/probe`, bearer `SANDBOX_TOKEN`.
+  Adapter hiện tại của C dùng timeout 20 s cho run và 5 s cho probe.
+  F kiểm trực tiếp adapter với runner thật. C kiểm tiếp đường `run_python`
+  qua Agent và cách trình bày lỗi mạng, timeout, runtime.
+- E scrape `http://sandbox-runner:8000/metrics` bằng bearer `SANDBOX_TOKEN`.
+  Metric giữ tên `day28_sandbox_runs_total{outcome="ok|error|timeout"}`.
+  E xác nhận cấu hình scrape, C/E xác nhận trace phiên có span tool.
+- B và D bàn giao lệnh bootstrap, tải model để F nối vào
+  [lệnh vận hành](../modules/platform/README.md). A–E bàn giao assertions
+  kiểm chặng và test lab. F ghép runner, không sửa logic module.
+- Chưa có B/D/E trên remote ở lần kiểm gần nhất. Full stack, virtual key,
+  gateway chuyển JWT và demo luật còn các dependency trong bảng trên.

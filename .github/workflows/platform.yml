@@ -1,0 +1,31 @@
+name: Platform
+on:
+  pull_request:
+    paths: ["modules/platform/**", "modules/mcp/**", "modules/*/compose.yaml", "compose.yaml", "Makefile", ".env.example", ".github/workflows/platform.yml"]
+  push:
+    branches: [main, "feat/**"]
+    paths: ["modules/platform/**", "modules/mcp/**", "modules/*/compose.yaml", "compose.yaml", "Makefile", ".env.example", ".github/workflows/platform.yml"]
+permissions:
+  contents: read
+jobs:
+  platform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.33"
+      - name: Check environment and Compose
+        run: |
+          make init-env
+          make config
+          python3 -B -m unittest discover -s modules/platform/tests -p 'test_init_env.py'
+          python3 -B -m unittest discover -s modules/platform/tests -p 'test_acceptance_runner.py'
+      - name: Sandbox Docker tests
+        run: make test-sandbox
+      - name: MCP tests
+        working-directory: modules/mcp
+        run: uv run --python 3.12 --extra dev python -B -m pytest -q -p no:cacheprovider

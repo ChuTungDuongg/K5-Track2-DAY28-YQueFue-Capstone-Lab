@@ -108,13 +108,13 @@ async def _run_chat(
     started: float,
     resume: dict | None,
 ) -> dict[str, Any]:
-    agent = build_agent(token, user["role"], thread_key, app.state.checkpointer)
     try:
+        agent = build_agent(token, user["role"], thread_key, app.state.checkpointer)
         out = await run_turn(agent, thread_key, message, resume)
     except Exception:
         chats_total.labels(outcome="error").inc()
         chat_seconds.observe(time.perf_counter() - started)
-        raise
+        raise HTTPException(status_code=502, detail="agent service unavailable") from None
     chats_total.labels(outcome=out["status"]).inc()
     chat_seconds.observe(time.perf_counter() - started)
     resp = {
@@ -183,6 +183,15 @@ async def get_thread(thread_id: str, user: dict[str, Any] = Depends(current_user
     }
 
 
+async def _call_mcp(tool: str, args: dict[str, Any], token: str) -> Any:
+    try:
+        return await mcp_client.mcp_call(tool, args, token)
+    except mcp_client.MCPFailure as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from None
+    except Exception:
+        raise HTTPException(status_code=502, detail="MCP service unavailable") from None
+
+
 @app.post("/tools/call")
 async def tools_call(
     body: ToolsCallBody,
@@ -203,13 +212,13 @@ async def tools_call(
             str(args.get("reason", "")),
         )
         args["idempotency_key"] = key
-        result = await mcp_client.mcp_call(body.tool, args, token)
+        result = await _call_mcp(body.tool, args, token)
         return {"tool": body.tool, "result": result}
     if body.tool in {"run_python", "ask_research_agent"}:
         tools = {t.name: t for t in build_tools(token, user["role"], _thread_key(user["sub"], "direct"))}
         result = await tools[body.tool].ainvoke(args)
         return {"tool": body.tool, "result": result}
-    result = await mcp_client.mcp_call(body.tool, args, token)
+    result = await _call_mcp(body.tool, args, token)
     return {"tool": body.tool, "result": result}
 
 
@@ -217,5 +226,5 @@ async def tools_call(
 async def sandbox_probe_ep(user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
     try:
         return await sandbox_probe()
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except Exception:
+        raise HTTPException(status_code=502, detail="sandbox service unavailable") from None

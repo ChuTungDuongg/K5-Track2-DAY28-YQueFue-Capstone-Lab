@@ -1,0 +1,13 @@
+2026-12-15T15:37:57Z
+Docker client=29.8.1 server=29.8.1 linux/amd64
+Docker Compose version v5.5.1
+Docker CPUs=16 RAM bytes=25201328128 default_runtime=runc
+Linux 6.18.58.1-microsoft-standard-WSL2 x86_64 GNU/Linux
+vin-day28-postgres-1|63.98MiB / 1GiB|0.00%
+vin-day28-minio-1|158MiB / 819MiB|0.04%
+vin-day28-qdrant-1|94.95MiB / 1GiB|0.11%
+vin-day28-sandbox-runner-1|59MiB / 384MiB|6.65%
+vin-day28-sandbox-runner-1|Up 55 minutes (healthy)|
+vin-day28-minio-1|Up 5 hours (healthy)|127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+vin-day28-postgres-1|Up 5 hours (healthy)|5432/tcp
+vin-day28-qdrant-1|Up 5 hours (healthy)|127.0.0.1:28107->6333/tcp
