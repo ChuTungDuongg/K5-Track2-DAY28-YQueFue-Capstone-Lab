@@ -53,11 +53,15 @@ def runner(tmp_path_factory):
             yield api, client, container
         assert token not in container.logs().decode()
     finally:
-        command("down", "--volumes")
-        image = project + "-sandbox-runner"
-        if client.images.list(name=image):
-            client.images.remove(image)
-        client.close()
+        try:
+            command("down", "--volumes")
+            image = project + "-sandbox-runner"
+            if client.images.list(name=image):
+                client.images.remove(image)
+        finally:
+            client.close()
+            for name in (".env", ".llm.env"):
+                (work / name).unlink(missing_ok=True)
 
 
 @pytest.fixture

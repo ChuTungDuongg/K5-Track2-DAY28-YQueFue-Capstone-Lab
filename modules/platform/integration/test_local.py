@@ -114,6 +114,11 @@ from mcp import ClientSession
 from mcp.client.streamable_http import create_mcp_http_client,streamable_http_client
 from mcp_services.auth import issue_token
 async def check():
+ expected_tools = {
+  'mcp-data': {'describe_dataset','read_crm','read_erp','query_gold','get_lineage'},
+  'mcp-knowledge': {'search_documents','get_document'},
+  'mcp-actions': {'create_credit_request'},
+ }
  for server,port,tool,args in [
   ('mcp-data',28112,'read_erp',{'account_id':'C-1001'}),
   ('mcp-actions',28114,'create_credit_request',{'account_id':'C-1001','requested_vnd':1000000,'reason':'integration test','idempotency_key':'p4-test-123'}),
@@ -125,7 +130,8 @@ async def check():
     async with ClientSession(r,w) as session:
      await session.initialize()
      tools=await session.list_tools()
-     assert tool in [t.name for t in tools.tools]
+     assert {t.name for t in tools.tools} == expected_tools[server]
+     assert len(tools.tools) == len(expected_tools[server])
      print(server,'tools/list',len(tools.tools))
      if server!='mcp-knowledge':
       result=await session.call_tool(tool,args)
