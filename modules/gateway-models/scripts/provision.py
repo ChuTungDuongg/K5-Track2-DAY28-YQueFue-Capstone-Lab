@@ -169,11 +169,12 @@ def write_env(path, env, expected):
 
 
 class LiteLLM:
-    def __init__(self, master):
+    def __init__(self, master, port=28108):
         self.master = master
+        self.port = port
 
     def request(self, endpoint, *, query=None, body=None):
-        connection = http.client.HTTPConnection("127.0.0.1", 28108, timeout=10)
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
         path = f"{endpoint}?{urlencode(query)}" if query else endpoint
         headers = {"Authorization": f"Bearer {self.master}", "Accept": "application/json"}
         try:
@@ -273,7 +274,7 @@ def same_list(actual, expected):
     return isinstance(actual, list) and sorted(actual, key=str) == sorted(expected)
 
 
-def provision(path, *, metrics=False):
+def provision(path, *, metrics=False, port=28108):
     keys = (*KEYS, METRICS_KEY) if metrics else KEYS
     original = read_env(path)
     env = DotEnv(original, keys)
@@ -284,7 +285,7 @@ def provision(path, *, metrics=False):
         if name in os.environ and os.environ[name] != env.get(name):
             raise ProvisionError(f"Unset the shell override for {name} before provisioning.")
 
-    api = LiteLLM(master)
+    api = LiteLLM(master, port)
     verify_registry(api)
     missing = []
     for key in keys:
@@ -330,11 +331,15 @@ def main():
         ),
     )
     parser.add_argument("--metrics", action="store_true", help="Also provision LITELLM_METRICS_KEY for Prometheus.")
+    parser.add_argument("--env-file", type=Path, default=REPO_ROOT / ".env")
+    parser.add_argument("--port", type=int, default=28108, help="Published LiteLLM port on 127.0.0.1.")
     args = parser.parse_args()
-    path = REPO_ROOT / ".env"
+    if not 1 <= args.port <= 65535:
+        parser.error("--port must be between 1 and 65535")
+    path = args.env_file.resolve()
     try:
         with provisioning_lock(path):
-            provision(path, metrics=args.metrics)
+            provision(path, metrics=args.metrics, port=args.port)
     except ProvisionError as exc:
         print(exc, file=sys.stderr)
         return 1
