@@ -29,15 +29,15 @@ class InitEnvTest(unittest.TestCase):
         self.init_env().check_returncode()
         initial = self.env.read_text()
         values = dict(line.split("=", 1) for line in initial.splitlines())
-        template = (self.root / ".env.example").read_text(encoding="utf-8")
-        expected = {
-            name for line in template.splitlines()
-            if line.endswith("=") and (name := line[:-1]).isidentifier() and name.isupper()
-        }
-        self.assertEqual(values.keys(), expected)
+        template = dict(line.split("=", 1) for line in (self.root / ".env.example").read_text(encoding="utf-8").splitlines()
+                        if line and not line.startswith("#") and "=" in line)
+        self.assertEqual(set(values), set(template))
         self.assertNotIn("LLM_API_KEY", values)
         self.assertNotIn("LLM_MODEL", values)
-        self.assertTrue(all(len(value) >= 24 for value in values.values()))
+        self.assertTrue(all(len(values[name]) >= 24 for name, value in template.items() if not value))
+        self.assertEqual(values["MINIO_ROOT_USER"], "minioadmin")
+        self.assertEqual(values["PIPELINE_S3_ACCESS_KEY"], "day28-pipeline")
+        self.assertNotIn("LITELLM_PIPELINE_KEY", values)
         self.assertEqual(len(set(values.values())), len(values))
         self.assertEqual(self.provider.read_text(), "")
 
