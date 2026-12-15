@@ -65,11 +65,11 @@
 
 11. **Đóng góp từng thành viên**
 
-    | Thành viên | Phạm vi phụ trách | Đóng góp |
-    |---|---|---|
-    | Nguyễn Tuấn Dũng | MCP | Ba MCP server và kiểm thử module |
-    | Đỗ Phương Nam | Data | |
-    | Vũ Dũng | Agent | Agent API, khung HITL, research-agent và giao diện chat |
-    | Dương | Gateway/Models | |
-    | Hồ Anh Tú | Observability | |
-    | Nguyễn Đức Khương Lam | Platform | Cấu hình vận hành chung, hạ tầng lưu trữ, sandbox, kiểm thử tự động và tích hợp |
+    | Thành viên | MSSV | GitHub | Phạm vi phụ trách và đóng góp |
+    |---|---|---|---|
+    | Nguyễn Tuấn Dũng | Chờ bổ sung | [Ntd1411](https://github.com/Ntd1411) | A — MCP và tra cứu điều khoản. Ba MCP server, tìm theo câu hỏi hoặc mã đoạn, kiểm JWT và lọc quyền truy cập tài liệu. |
+    | Đỗ Phương Nam | 2A202603621 | [donam02zx](https://github.com/donam02zx) | B — Dữ liệu pháp luật và lập chỉ mục. Chuẩn hóa nguồn và vị trí điều khoản, nạp Qdrant theo phiên bản. Phụ trách CDC và pipeline Bronze–Silver–Gold cho dữ liệu CRM/ERP. |
+    | Vũ Dũng | Chờ bổ sung | [qdung2003](https://github.com/qdung2003) | C — Agent hỏi đáp và trích dẫn. Agent API, hội thoại và dẫn nguồn, luồng duyệt HITL, research-agent A2A và giao diện chat ban đầu. |
+    | Chu Nguyễn Tùng Dương | 2A202604016 | [ChuTungDuongg](https://github.com/ChuTungDuongg) | D — AI Gateway và Models. LiteLLM, định tuyến MCP, khóa theo dịch vụ, embedding 384 chiều và kiểm thử tích hợp. Bổ sung giao diện React/NestJS với SSE và bộ đánh giá truy xuất dev/held-out. |
+    | Hồ Anh Tú | 2A202603811 | [TuHoAnh](https://github.com/TuHoAnh) | E — Monitoring và quan sát hệ thống. Phụ trách thu metrics, dashboard Grafana, cảnh báo và truy vết phiên hỏi đáp bằng Langfuse. |
+    | Nguyễn Đức Khương Lam | 2A202604020 | [RachalHys](https://github.com/RachalHys) | F — Platform, Modal Cloud và sandbox. Phụ trách Compose, hạ tầng lưu trữ, sandbox, CI, kiểm thử tích hợp và điều phối triển khai. |
