@@ -1,0 +1,180 @@
+from __future__ import annotations
+
+import os
+import time
+from typing import Any
+
+import httpx
+import jwt
+from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import Response
+from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
+
+from agent_api.metrics import a2a_tasks_total
+
+JWT_SECRET = os.environ.get("JWT_SECRET", "dev-only-change-me-24chars")
+JWT_ISS = os.environ.get("JWT_ISS", "vin-day28")
+A2A_TOKEN = os.environ.get("A2A_TOKEN", "a2a")
+LITELLM_BASE_URL = os.environ.get("LITELLM_BASE_URL", "http://litellm:4000")
+LITELLM_API_KEY = os.environ.get("LITELLM_API_KEY", "sk-research")
+MCP_KNOWLEDGE_URL = os.environ.get("MCP_KNOWLEDGE_URL", "http://mcp-knowledge:8000/mcp")
+PUBLIC_URL = os.environ.get("A2A_PUBLIC_URL", "http://research-agent:8000/")
+
+app = FastAPI(title="research-agent")
+
+AGENT_CARD = {
+    "name": "research-agent",
+    "description": "Tìm tài liệu chính sách và tổng hợp tiếng Việt có nguồn [DOC-...].",
+    "url": PUBLIC_URL,
+    "version": "0.1.0",
+    "capabilities": {"streaming": False},
+    "skills": [
+        {
+            "id": "policy-research",
+            "name": "policy-research",
+            "description": "Tra cứu tài liệu nội bộ rồi tóm tắt có trích dẫn.",
+        }
+    ],
+}
+
+
+def _issue_research_jwt() -> str:
+    now = int(time.time())
+    return jwt.encode(
+        {
+            "iss": JWT_ISS,
+            "sub": "research-agent",
+            "role": "research",
+            "iat": now,
+            "exp": now + 120,
+        },
+        JWT_SECRET,
+        algorithm="HS256",
+    )
+
+
+def _require_a2a(authorization: str | None) -> None:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="missing token")
+    token = authorization.split(" ", 1)[1]
+    if token != A2A_TOKEN:
+        raise HTTPException(status_code=401, detail="invalid a2a token")
+
+
+@app.get("/health")
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/metrics")
+async def metrics() -> Response:
+    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+
+@app.get("/.well-known/agent-card.json")
+async def agent_card() -> dict[str, Any]:
+    return AGENT_CARD
+
+
+async def _search_docs(question: str, token: str) -> Any:
+    payload = {
+        "jsonrpc": "2.0",
+        "id": "1",
+        "method": "tools/call",
+        "params": {"name": "search_documents", "arguments": {"query": question, "top_k": 4}},
+    }
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        resp = await client.post(
+            MCP_KNOWLEDGE_URL,
+            json=payload,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+                "Accept": "application/json, text/event-stream",
+            },
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+
+async def _summarize(question: str, hits: Any) -> str:
+    prompt = (
+        "Chỉ dùng các tài liệu sau. Trả lời tiếng Việt tối đa 5 câu. "
+        "Trích [DOC-...] khi nêu điều kiện/số. Không gọi hành động ghi.\n"
+        f"Câu hỏi: {question}\nTài liệu: {hits}"
+    )
+    async with httpx.AsyncClient(timeout=45.0) as client:
+        resp = await client.post(
+            LITELLM_BASE_URL.rstrip("/") + "/v1/chat/completions",
+            headers={"Authorization": f"Bearer {LITELLM_API_KEY}"},
+            json={
+                "model": "llm",
+                "temperature": 0,
+                "messages": [
+                    {"role": "system", "content": "Bạn là research agent. Chỉ dùng tài liệu được cung cấp."},
+                    {"role": "user", "content": prompt},
+                ],
+            },
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        return data["choices"][0]["message"]["content"]
+
+
+def _question_from_params(params: dict[str, Any]) -> str:
+    if params.get("question"):
+        return str(params["question"])
+    message = params.get("message") or {}
+    parts = message.get("parts") or []
+    texts = []
+    for part in parts:
+        if isinstance(part, dict):
+            texts.append(str(part.get("text") or part.get("content") or ""))
+    return " ".join(t for t in texts if t).strip()
+
+
+@app.post("/")
+async def jsonrpc(request: Request, authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    _require_a2a(authorization)
+    body = await request.json()
+    req_id = body.get("id")
+    method = body.get("method") or ""
+    params = body.get("params") or {}
+    if method not in {"message/send", "tasks/send", "execute"}:
+        return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"unknown method {method}"}}
+    question = _question_from_params(params)
+    if not question:
+        a2a_tasks_total.labels(outcome="error").inc()
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {"status": "failed", "message": "empty question"},
+        }
+    try:
+        token = _issue_research_jwt()
+        hits = await _search_docs(question, token)
+        answer = await _summarize(question, hits)
+        sources: list[str] = []
+        raw = str(hits)
+        for token_s in raw.replace(",", " ").split():
+            if token_s.startswith("DOC-"):
+                sources.append(token_s.strip("[]\"'"))
+        a2a_tasks_total.labels(outcome="ok").inc()
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "status": "completed",
+                "artifacts": [
+                    {"name": "answer", "parts": [{"kind": "text", "text": answer}]},
+                    {"name": "sources", "parts": [{"kind": "data", "data": {"doc_ids": sources}}]},
+                ],
+            },
+        }
+    except Exception as exc:
+        a2a_tasks_total.labels(outcome="error").inc()
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {"status": "failed", "message": str(exc)[:300]},
+        }
