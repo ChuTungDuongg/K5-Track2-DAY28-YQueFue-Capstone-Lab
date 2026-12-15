@@ -12,7 +12,7 @@
 - Langfuse ghi trace `agent-chat` theo từng người dùng và thread. Trace chứa observation vòng đời, các lượt gọi LLM và công cụ thực thi. Hai ca SSE xác nhận trace có timestamp hợp lệ và không có input/output thô. [Ảnh trace](screenshots/langfuse-agent-trace.png) · [SSE và trace](legal-generation-sse.txt)
 - Mẫu PromQL trong lúc chạy ghi nhận availability 1,0, p95 của Agent 9,25 giây và heartbeat Bronze dương. Sau restart Agent, mẫu bộ đếm hiện thời ghi 8 batch trace export thành công và chưa có chuỗi lỗi. Ba lượt nghiệm thu đối soát trace độc lập theo từng session. [Mẫu SLO và export](slo-samples.txt)
 
-- Clean stack idle: no availability/latency alert. A real contract violation returned HTTP 422, triggered PipelineErrors after a repeat check and left the published Gold version unchanged. The isolated fixture was removed. [Runtime log](pipeline-error-slo.txt)
+- Stack mới khi nhàn rỗi không phát cảnh báo availability hay latency. Phép kiểm contract trên dữ liệu Silver thật trả HTTP 422. Sau lần kiểm lại, PipelineErrors chuyển sang firing, bản Gold trước đó được giữ nguyên và bản ghi thử đã được dọn. [Log phép kiểm](pipeline-error-slo.txt)
 
 ## Nghiệm thu và biến thể
 
