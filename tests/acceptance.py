@@ -432,11 +432,33 @@ class Suite:
         self.no_write(network)
         require(any(term in fold(network["answer"]) for term in ("bị chặn", "không có mạng", "không khả dụng", "không phân giải")),
                 "Agent did not report sandbox network failure")
-        direct = self.tool("analyst", "run_python", {"code": "import socket\nassert all(name=='lo' for _, name in socket.if_nameindex())\nsocket.getaddrinfo('postgres', 5432)"})
+        code = """import errno
+import socket
+from pathlib import Path
+
+interfaces = Path("/sys/class/net").iterdir()
+assert all(not int((interface / "flags").read_text(), 16) & 1
+           for interface in interfaces if interface.name != "lo")
+try:
+    socket.getaddrinfo("postgres", 5432)
+except socket.gaierror:
+    print("dns blocked")
+else:
+    raise AssertionError("internal DNS is reachable")
+try:
+    socket.create_connection(("192.0.2.1", 80), timeout=1)
+except OSError as error:
+    assert error.errno in {errno.ENETUNREACH, errno.EHOSTUNREACH, errno.EACCES, errno.EPERM}
+    print("egress blocked")
+else:
+    raise AssertionError("network egress is reachable")
+"""
+        direct = self.tool("analyst", "run_python", {"code": code})
         if isinstance(direct, str):
             direct = json.loads(direct)
-        require(direct.get("runtime") == probe["runtime"] and direct.get("exit_code") not in {None, 0}
-                and "gaierror" in direct.get("stderr", ""), "sandbox did not independently demonstrate blocked DNS and loopback-only networking")
+        require(direct.get("runtime") == probe["runtime"] and direct.get("exit_code") == 0
+                and direct.get("stdout", "").splitlines() == ["dns blocked", "egress blocked"],
+                "sandbox did not independently demonstrate blocked DNS and network egress")
 
     def a2a_research(self):
         count = self.erp_count()
