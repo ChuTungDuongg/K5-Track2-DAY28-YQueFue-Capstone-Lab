@@ -23,10 +23,14 @@ def test_legal_search_and_lookup_use_versioned_alias_and_role_filter(monkeypatch
     store = QdrantClientStore("http://qdrant", collection="docs", legal_alias="law-alias")
     monkeypatch.setattr(store, "_get_client", lambda: client)
 
-    hit, = store.search([0.1], allowed_roles=("viewer",), top_k=1, category="legal")
+    hit, = store.search([0.1], allowed_roles=("viewer",), top_k=1, category="legal",
+                        query_text="Điều 7 khoản 1 văn bản 45/2019/qh14")
     query = client.query_points.call_args.kwargs
     assert query["collection_name"] == "law-alias"
     assert query["query_filter"].must[0].match.any == ["viewer"]
+    assert {condition.key: condition.match.value for condition in query["query_filter"].must[1:]} == {
+        "category": "legal", "document_no": "45/2019/QH14", "article": "7", "clause": "1",
+    }
 
     doc = store.get_by_doc_id(payload["doc_id"], allowed_roles=("viewer",))
     assert doc["citation"] == hit["citation"]
