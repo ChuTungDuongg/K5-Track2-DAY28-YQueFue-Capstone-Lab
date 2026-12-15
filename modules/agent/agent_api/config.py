@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     viewer_password: str = "viewer"
     agent_database_url: str = "postgresql://agent_state:agent@postgres:5432/agent"
     litellm_base_url: str = "http://litellm:4000"
-    litellm_api_key: str = "sk-agent"
+    litellm_api_key: str = ""
     mcp_data_url: str = "http://mcp-data:8000/mcp"
     mcp_knowledge_url: str = "http://mcp-knowledge:8000/mcp"
     mcp_actions_url: str = "http://mcp-actions:8000/mcp"

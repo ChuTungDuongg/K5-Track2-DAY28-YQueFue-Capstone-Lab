@@ -49,7 +49,7 @@ services:
       JWT_SECRET: "${JWT_SECRET:-}"
       JWT_ISSUER: "${JWT_ISSUER:-vin-day28}"
       LITELLM_URL: "${LITELLM_URL:-http://litellm:4000}"
-      LITELLM_API_KEY: "${MCP_LITELLM_API_KEY:-${LITELLM_API_KEY:-}}"
+      LITELLM_API_KEY: "${MCP_LITELLM_API_KEY:-}"
       EMBED_MODEL: "${EMBED_MODEL:-embed}"
       EMBED_DIM: "${EMBED_DIM:-384}"
       QDRANT_URL: "${QDRANT_URL:-http://qdrant:6333}"
