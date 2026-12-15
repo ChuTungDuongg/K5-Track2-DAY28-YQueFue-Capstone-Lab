@@ -117,6 +117,51 @@ class ProvisionTest(unittest.TestCase):
         self.assertEqual(len(self.api.generated), 4)
         self.assertEqual(self.path.read_bytes(), self.initial.encode())
 
+    def test_metrics_is_opt_in_and_uses_a_dedicated_read_only_policy(self):
+        self.run_provision()
+        self.assertNotIn(b"LITELLM_METRICS_KEY", self.path.read_bytes())
+        self.assertEqual(len(self.api.generated), 4)
+        with (
+            patch.object(provision, "REPO_ROOT", self.path.parent),
+            patch.object(sys, "argv", ["provision.py", "--metrics"]),
+        ):
+            self.assertEqual(provision.main(), 0)
+            content = self.path.read_bytes()
+            self.assertIn(b"LITELLM_METRICS_KEY=", content)
+            self.assertEqual(provision.main(), 0)
+            self.assertEqual(self.path.read_bytes(), content)
+        self.assertEqual(len(self.api.generated), 5)
+        self.assertEqual(
+            self.api.generated[-1],
+            {
+                "key_alias": "capstone-prometheus",
+                "models": ["no-default-models"],
+                "allowed_routes": ["/metrics", "/metrics/"],
+                "max_budget": 0.10,
+                "rpm_limit": 60,
+                "object_permission": {"mcp_servers": ["no-mcp-servers"]},
+            },
+        )
+
+    def test_metrics_fails_closed_when_model_denial_is_lost(self):
+        self.run_provision()
+        original_request = self.api.request
+
+        def drop_model_denial(endpoint, **kwargs):
+            result = original_request(endpoint, **kwargs)
+            if endpoint == "/key/generate":
+                self.api.rows[result["token"]]["models"] = []
+            return result
+
+        with patch.object(self.api, "request", side_effect=drop_model_denial):
+            with self.assertRaisesRegex(provision.ProvisionError, "capstone-prometheus: stored key policy differs"):
+                provision.provision(self.path, metrics=True)
+        self.assertNotIn(b"LITELLM_METRICS_KEY", self.path.read_bytes())
+        with self.assertRaisesRegex(provision.ProvisionError, "reconcile"):
+            provision.provision(self.path, metrics=True)
+        self.run_provision()
+        self.assertEqual(len(self.api.generated), 5)
+
     def test_policy_drift_including_empty_mcp_scope_stops(self):
         self.run_provision()
         digest = provision.token_hash("sk-test-service-placeholder-3")
