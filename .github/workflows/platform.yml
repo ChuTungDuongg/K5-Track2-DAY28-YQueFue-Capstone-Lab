@@ -29,3 +29,20 @@ jobs:
       - name: MCP tests
         working-directory: modules/mcp
         run: uv run --python 3.12 --extra dev python -B -m pytest -q -p no:cacheprovider
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.33"
+      - name: Verify fresh core, Data and Agent services
+        run: |
+          make test-core
+          make test-data-integration
+          make test-integration
+      - name: Verify checkpoints with pinned local embeddings
+        run: |
+          make models
+          make test-checkpoints
