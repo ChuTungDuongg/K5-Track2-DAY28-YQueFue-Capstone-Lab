@@ -52,7 +52,8 @@ Phụ trách bởi **Người A (MCP)** trên nhánh `feat/mcp`. Triển khai **
 ### `mcp-knowledge`
 6. `search_documents(query: str, top_k: int = 5, category?: str)` -> `{query, role, allowed_min_roles, count, results}`
    - Gọi `POST {LITELLM_URL}/v1/embeddings` với `model=EMBED_MODEL` (`embed`) và kiểm tra đúng `EMBED_DIM` (`384`).
-7. `get_document(doc_id: str)` -> `{document: {doc_id, title, category, min_role, content}}`
+   - Cả tìm kiếm và tra cứu theo ID giữ nguyên đối tượng `citation` nếu có trong payload Qdrant.
+7. `get_document(doc_id: str)` -> `{document: {doc_id, title, category, min_role, content, citation?}}`
    - Nếu không tồn tại hoặc vượt `min_role` của người gọi -> trả lỗi `NOT_FOUND`.
 
 ### `mcp-actions`
@@ -83,20 +84,10 @@ Xem mẫu đầy đủ tại [`.env.example`](./.env.example).
   - Qdrant collection `docs` (`QDRANT_URL`, `QDRANT_API_KEY`): payload có `doc_id` (hoặc `id`), `title`, `category`, `min_role`, `content`; vector 384 chiều cosine.
 - **Phụ thuộc từ Gateway/Models (Dương)**:
   - LiteLLM (`LITELLM_URL`, `LITELLM_API_KEY`) phục vụ `POST /v1/embeddings` với model alias `embed` (384 chiều).
-  - LiteLLM `/mcp` chuyển tiếp JWT tới 3 server (ví dụ `mcp-data`, `mcp-knowledge`, `mcp-actions`):
-    ```yaml
-    mcp_servers:
-      mcp_data:
-        url: "http://mcp-data:28112/mcp"
-        transport: "http"
-      mcp_knowledge:
-        url: "http://mcp-knowledge:28113/mcp"
-        transport: "http"
-      mcp_actions:
-        url: "http://mcp-actions:28114/mcp"
-        transport: "http"
-    ```
-  - Hỗ trợ cả `Authorization: Bearer <jwt>` lẫn `x-mcp-<server>-authorization`.
+  - LiteLLM định tuyến `/mcp/data`, `/mcp/knowledge`, `/mcp/actions` tới
+    `http://mcp-data:28112/mcp`, `http://mcp-knowledge:28113/mcp`,
+    `http://mcp-actions:28114/mcp`. Virtual key dùng `Authorization`;
+    JWT dùng `x-mcp-{alias}-authorization` và được gateway chuyển tiếp.
 - **Phụ thuộc từ Agent (Người C)**:
   - Ký JWT `HS256` (`iss="vin-day28"`, `sub`, `role`, `iat`, `exp`) dùng chung `JWT_SECRET`.
 - **Cung cấp cho Monitoring (Người E)**:
@@ -119,7 +110,7 @@ PYTHONPATH=modules/mcp/src .venv-mcp/bin/pytest modules/mcp/tests -v
 
 ### Kiểm tra Compose fragment từ thư mục gốc repo
 ```bash
-docker compose -f modules/mcp/compose.yaml config
+docker compose -f modules/mcp/compose.yaml config --quiet
 # Nếu chạy lẻ không kèm root compose.yaml, truyền --project-directory . để context ./modules/mcp trỏ đúng:
 JWT_SECRET=dev-only-jwt-secret docker compose --project-directory . -f modules/mcp/compose.yaml up --build -d
 ```
@@ -129,3 +120,6 @@ JWT_SECRET=dev-only-jwt-secret docker compose --project-directory . -f modules/m
 PYTHONPATH=modules/mcp/src JWT_SECRET=dev-secret-change-me MCP_PORT=28112 \
   .venv-mcp/bin/python -m mcp_services.mcp_data
 ```
+
+
+Compose supplies `MCP_LITELLM_API_KEY` to knowledge as its `LITELLM_API_KEY`; it must be an embed-only virtual key. There is no generic-key fallback.
