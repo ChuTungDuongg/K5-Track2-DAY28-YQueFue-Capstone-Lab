@@ -76,7 +76,11 @@ def test_gateway_and_consumers():
     assert models["llm"]["api_key"] == "os.environ/LLM_API_KEY"
     assert models["llm"]["model"] == "os.environ/LLM_MODEL"
     assert models["embed"]["model"] == "openai/embed"
-    assert models["embed"]["api_base"] == "http://vllm-embedding:8000/v1"
+    assert models["embed"]["api_base"] == "os.environ/EMBEDDING_API_BASE"
+    assert models["embed"]["api_key"] == "os.environ/EMBEDDING_API_KEY"
+    gateway_env = read_yaml(MODULE / "compose.yaml")["services"]["litellm"]["environment"]
+    assert gateway_env["EMBEDDING_API_BASE"] == "http://vllm-embedding:8000/v1"
+    assert gateway_env["EMBEDDING_API_KEY"] == "local-only"
     assert models["embed"]["input_cost_per_token"] == models["embed"]["output_cost_per_token"] == 0
     for port, name in enumerate(("data", "knowledge", "actions"), 28112):
         server = config["mcp_servers"][name]
