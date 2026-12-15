@@ -97,15 +97,27 @@ def legal_env(settings, lake, qdrant, tmp_path):
     return DocumentFlow(settings, lake, FakeEmbedder(), qdrant), c, src
 
 
-def test_legal_quarantine_missing_official_url(legal_env, lake):
+def test_legal_all_verified_chunks_served(legal_env):
     flow, c, _ = legal_env
     out = run(flow, c)
+    assert out["docs_contract"]["quarantined_ids"] == []
+    served = {r.payload["doc_id"] for r in flow.qdrant.scroll(c.collection, limit=200)[0]}
+    # Hai văn bản cùng có Điều 105 nhưng khác mã (ca L04)
+    assert {"LAW-10-2012-QH13-D105", "LAW-45-2019-QH14-D105-K2"} <= served
+    assert out["docs_embed"]["evaluation"]["passed"]
+
+
+def test_legal_quarantine_missing_official_url(legal_env, lake):
+    flow, c, src = legal_env
+    path = src / "blld-10-2012-qh13.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["source_url"] = ""
+    path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    out = run(flow, c)
     q = set(out["docs_contract"]["quarantined_ids"])
-    # Văn bản 2012 chưa có URL chính thức -> cách ly, không vào chỉ mục
     assert "LAW-10-2012-QH13-D104-K1" in q and "LAW-45-2019-QH14-D105-K1" not in q
     served = {r.payload["doc_id"] for r in flow.qdrant.scroll(c.collection, limit=200)[0]}
     assert "LAW-10-2012-QH13-D105" not in served and "LAW-45-2019-QH14-D105-K2" in served
-    assert out["docs_embed"]["evaluation"]["passed"]
     assert lake.list_keys("quarantine/documents/legal")
 
 
@@ -128,23 +140,41 @@ def test_legal_version_switch_withdraw_and_rollback(legal_env):
     assert alias_target(flow.qdrant, c.collection) == f"{c.collection}__{v1}"
     assert run(flow, c, "same")["docs_embed"]["changed"] is False   # nạp lại không đổi
 
-    # Rút Điều 111 khỏi kho
+    # Rút khoản 2, 3 Điều 111 khỏi kho (khoản 1 vẫn còn nên bộ câu hỏi chuẩn vẫn đạt)
     path = src / "blld-45-2019-qh14.json"
     doc = json.loads(path.read_text(encoding="utf-8"))
-    doc["articles"] = [a for a in doc["articles"] if a["article"] != "111"]
+    for a in doc["articles"]:
+        if a["article"] == "111":
+            a["clauses"] = [k for k in a["clauses"] if k["clause"] == "1"]
     path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     second = run(flow, c, "withdraw")["docs_embed"]
     assert second["changed"] and second["previous"] == f"{c.collection}__{v1}"
     served = {r.payload["doc_id"] for r in flow.qdrant.scroll(c.collection, limit=200)[0]}
-    assert not any(d.startswith("LAW-45-2019-QH14-D111") for d in served)
+    assert "LAW-45-2019-QH14-D111-K1" in served
+    assert not served & {"LAW-45-2019-QH14-D111-K2", "LAW-45-2019-QH14-D111-K3"}
 
-    # Quay lại bản trước: Điều 111 tái hiện; DAG kế tiếp không ghi đè vì đang ghim
+    # Quay lại bản trước: khoản 2 tái hiện; DAG kế tiếp không ghi đè vì đang ghim
     flow.rollback(c, v1)
     served = {r.payload["doc_id"] for r in flow.qdrant.scroll(c.collection, limit=200)[0]}
-    assert "LAW-45-2019-QH14-D111-K1" in served
+    assert "LAW-45-2019-QH14-D111-K2" in served
     assert run(flow, c, "after-rollback")["docs_embed"]["changed"] is False
     flow.unpin(c)
     assert run(flow, c, "unpinned")["docs_embed"]["index_version"] == second["index_version"]
+
+
+def test_legal_eval_blocks_bad_version(legal_env):
+    """Rút hẳn Điều 111 làm trượt câu hỏi chuẩn E06: phiên bản mới bị chặn, alias giữ bản cũ."""
+    flow, c, src = legal_env
+    v1 = run(flow, c)["docs_embed"]["index_version"]
+    path = src / "blld-45-2019-qh14.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["articles"] = [a for a in doc["articles"] if a["article"] != "111"]
+    path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ContractViolation, match="bộ câu hỏi chuẩn"):
+        run(flow, c, "bad")
+    assert alias_target(flow.qdrant, c.collection) == f"{c.collection}__{v1}"
+    served = {r.payload["doc_id"] for r in flow.qdrant.scroll(c.collection, limit=200)[0]}
+    assert "LAW-45-2019-QH14-D111-K1" in served
 
 
 def test_legal_test_corpus_is_separate(settings, lake, qdrant):
