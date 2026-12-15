@@ -19,10 +19,11 @@ from pydantic import BaseModel, Field, ValidationError
 from agent_api.auth import TOOL_ROLES, allowed, current_user, issue
 from agent_api.config import settings
 from agent_api.graph import ThreadNotFound, TurnConflict, build_agent, run_turn
-from agent_api.metrics import chat_seconds, chats_total, prometheus_body
+from agent_api.metrics import chat_seconds, chats_total, prometheus_body, tool_denied_total
 from agent_api import mcp_client
 from agent_api.sandbox import probe as sandbox_probe
 from agent_api.tools import build_tools, idempotency_key
+from agent_api.tracing import trace_turn
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
@@ -122,8 +123,11 @@ async def _run_chat(
     resume: dict | None,
 ) -> dict[str, Any]:
     try:
-        agent = build_agent(token, user["role"], thread_key, app.state.checkpointer, message)
-        out = await run_turn(agent, thread_key, message, resume)
+        async with trace_turn(thread_key, "resume" if resume is not None else "chat") as trace:
+            agent = build_agent(token, user["role"], thread_key, app.state.checkpointer, message)
+            out = await run_turn(agent, thread_key, message, resume)
+            if trace:
+                trace.outcome = out["status"]
     except ThreadNotFound:
         raise HTTPException(status_code=404, detail="thread not found") from None
     except TurnConflict as exc:
@@ -161,8 +165,6 @@ def _stream_chat(request, user, thread_id, message=None, resume=None):
             try:
                 token = _bearer_token(request)
                 thread_key = _thread_key(user["sub"], thread_id)
-                agent = build_agent(token, user["role"], thread_key, app.state.checkpointer, message)
-
                 async def invoke(graph_input, config):
                     state = {}
                     interrupts = ()
@@ -190,7 +192,11 @@ def _stream_chat(request, user, thread_id, message=None, resume=None):
                                     await queue.put(("delta", {"text": content}))
                     return {**state, "__interrupt__": interrupts or state.get("__interrupt__")}
 
-                out = await run_turn(agent, thread_key, message, resume, invoke=invoke)
+                async with trace_turn(thread_key, "resume" if resume is not None else "chat") as trace:
+                    agent = build_agent(token, user["role"], thread_key, app.state.checkpointer, message)
+                    out = await run_turn(agent, thread_key, message, resume, invoke=invoke)
+                    if trace:
+                        trace.outcome = out["status"]
                 chats_total.labels(outcome=out["status"]).inc()
                 await queue.put(("done", _turn_response(thread_id, out)))
             except ThreadNotFound:
@@ -315,6 +321,7 @@ async def tools_call(
     if body.tool not in TOOL_ROLES:
         raise HTTPException(status_code=404, detail="unknown tool")
     if not allowed(body.tool, user["role"]):
+        tool_denied_total.labels(tool=body.tool, role=user["role"]).inc()
         raise HTTPException(status_code=403, detail="forbidden")
     token = _bearer_token(request)
     args = dict(body.args)

@@ -15,14 +15,20 @@ until curl -fsS "$CONNECT_URL/connectors" >/dev/null 2>&1; do
   sleep 3
 done
 
-code=$(curl -sS -o /tmp/put.out -w '%{http_code}' -X PUT -H 'Content-Type: application/json' \
-  --data @"$CONFIG" "$CONNECT_URL/connectors/$NAME/config")
-if [[ "$code" != 200 && "$code" != 201 ]]; then
-  echo "register-cdc: PUT config trả HTTP $code" >&2
-  # Không in toàn bộ body phòng khi có cấu hình nhạy cảm; chỉ in thông điệp lỗi.
-  grep -o '"message":"[^"]*"' /tmp/put.out >&2 || true
-  exit 1
-fi
+while true; do
+  code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' -X PUT -H 'Content-Type: application/json' \
+    --data @"$CONFIG" "$CONNECT_URL/connectors/$NAME/config" || true)
+  case "$code" in
+    200|201) break ;;
+    000|409|429|500|502|503|504) ;;
+    *) echo "register-cdc: PUT config trả HTTP $code" >&2; exit 1 ;;
+  esac
+  if (( SECONDS >= deadline )); then
+    echo "register-cdc: quá hạn đăng ký, HTTP $code" >&2
+    exit 1
+  fi
+  sleep 3
+done
 
 while true; do
   status=$(curl -fsS "$CONNECT_URL/connectors/$NAME/status" || true)

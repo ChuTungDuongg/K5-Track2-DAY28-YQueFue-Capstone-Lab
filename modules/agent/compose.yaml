@@ -20,6 +20,7 @@ services:
       A2A_URL: http://research-agent:8000
       A2A_TOKEN: ${A2A_TOKEN}
       LANGFUSE_HOST: http://langfuse-web:3000
+      DAY28_TRACING_ENABLED: ${DAY28_TRACING_ENABLED:-false}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
     mem_limit: 512m

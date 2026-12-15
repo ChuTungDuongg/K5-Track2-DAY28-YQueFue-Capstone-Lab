@@ -4,7 +4,7 @@ services:
     environment:
       AGENT_API_URL: http://agent-api:8000
     ports:
-      - "127.0.0.1:28117:3000"
+      - "${FRONTEND_BIND:-127.0.0.1:28117:3000}"
     networks: [agents-net]
     mem_limit: 256m
     healthcheck:

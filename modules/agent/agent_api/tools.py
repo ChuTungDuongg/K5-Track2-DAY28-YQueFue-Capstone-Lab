@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from agent_api import a2a_client, mcp_client, sandbox
 from agent_api.auth import TOOL_ROLES, allowed
 from agent_api.metrics import tool_denied_total
+from agent_api.tracing import traced_tool
 
 ACCOUNT_RE = re.compile(r"^C-\d+$")
 AMOUNT_RE = re.compile(r"(?<![\w-])(\d+(?:[., ]\d+)*)(?:\s*(nghìn|ngàn|triệu|tỷ|tỉ))?(?!\w)")
@@ -268,7 +269,7 @@ def build_tools(
             continue
         tools.append(
             StructuredTool.from_function(
-                coroutine=fn,
+                coroutine=traced_tool(fn),
                 name=name,
                 description=desc,
                 args_schema=schema,

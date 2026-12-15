@@ -23,6 +23,9 @@ scrape_configs:
 
   - job_name: litellm
     metrics_path: /metrics/
+    authorization:
+      type: Bearer
+      credentials_file: /tmp/secrets/litellm_metrics_key
     static_configs:
       - targets: ["litellm:4000"]
 

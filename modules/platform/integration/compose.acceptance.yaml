@@ -5,8 +5,6 @@ services:
   research-agent:
     container_name: !reset null
     ports: !override ["127.0.0.1::8000"]
-  front-end:
-    ports: !override ["127.0.0.1::3000"]
   litellm:
     ports: !override ["127.0.0.1::4000"]
   airflow:

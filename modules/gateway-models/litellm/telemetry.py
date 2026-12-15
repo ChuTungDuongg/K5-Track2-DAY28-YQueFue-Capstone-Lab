@@ -46,6 +46,8 @@ def batch(payload, failed):
 
 class GatewayTelemetry(CustomLogger):
     async def emit(self, kwargs, failed):
+        if os.getenv("DAY28_TRACING_ENABLED", "").lower() not in {"true", "1"}:
+            return
         public = os.getenv("GATEWAY_LANGFUSE_PUBLIC_KEY")
         secret = os.getenv("GATEWAY_LANGFUSE_SECRET_KEY")
         if not public or not secret:

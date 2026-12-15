@@ -207,12 +207,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(litellm_input_tokens_metric[5m]))",
+          "expr": "sum(rate(litellm_input_tokens_metric_total[5m]))",
           "legendFormat": "tokens_in/s"
         },
         {
           "refId": "B",
-          "expr": "sum(rate(litellm_output_tokens_metric[5m]))",
+          "expr": "sum(rate(litellm_output_tokens_metric_total[5m]))",
           "legendFormat": "tokens_out/s"
         }
       ]
@@ -226,7 +226,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(litellm_spend_metric)",
+          "expr": "sum(litellm_spend_metric_total)",
           "legendFormat": "total_spend_usd"
         }
       ],

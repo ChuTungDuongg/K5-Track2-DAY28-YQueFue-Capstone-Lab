@@ -135,6 +135,7 @@ def test_langfuse_sends_only_numeric_usage_and_fixed_fields(monkeypatch, failed)
 
     monkeypatch.setattr(httpx.AsyncClient, "post", capture)
     monkeypatch.setenv("LLM_MODEL", "gpt-4.1-mini")
+    monkeypatch.setenv("DAY28_TRACING_ENABLED", "true")
     monkeypatch.delenv("GATEWAY_LANGFUSE_PUBLIC_KEY", raising=False)
     payload = dict(model_group="llm", startTime=100, endTime=101, response_cost=0.003,
                    prompt_tokens=23, completion_tokens=5, metadata={"jwt": "private"},

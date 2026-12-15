@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     a2a_token: str = "a2a"
     llm_timeout_seconds: float = 60.0
     langfuse_host: str = ""
+    day28_tracing_enabled: bool = False
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
 

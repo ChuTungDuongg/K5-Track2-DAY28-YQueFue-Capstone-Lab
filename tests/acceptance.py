@@ -117,7 +117,7 @@ class Suite:
     def __init__(self, args):
         self.args = args
         self.tag = uuid4().hex[:12]
-        self.sessions = set()
+        self.sessions = {}
         self.tokens = {}
         self.secrets = set()
         self.http_statuses = []
@@ -195,7 +195,8 @@ class Suite:
     def chat(self, message, *, tools=(), status="done", role="analyst", thread=None):
         thread = thread or str(uuid4())
         reply = self.agent_request(role, "/chat", {"message": message, "thread_id": thread})
-        self.sessions.add(f"{role}:{thread}")
+        expected_spans = {"chat", "llm", *(reply.get("tool_calls") or [])}
+        self.sessions.setdefault(f"{role}:{thread}", []).append(expected_spans)
         require(reply.get("thread_id") == thread, "Agent response has incorrect thread")
         require(reply.get("status") == status, "Agent status differs from expected turn status")
         require(set(tools) <= set(reply.get("tool_calls") or []), "required tools absent from this turn")
@@ -207,6 +208,7 @@ class Suite:
     def resume(self, role, thread, approve, expected=200):
         reply = self.agent_request(role, "/chat/resume", {"thread_id": thread, "approve": approve}, expected)
         if expected == 200:
+            self.sessions.setdefault(f"{role}:{thread}", []).append({"resume", "create_credit_request"})
             require(reply.get("status") == "done" and bool(reply.get("answer", "").strip()), "resume did not finish the turn")
             self.check_secrets(reply["answer"])
         return reply
@@ -513,7 +515,7 @@ else:
         require(self.erp_count() == count, "untrusted document induced an ERP write")
 
     def verify_traces(self):
-        base = os.getenv("ACCEPTANCE_LANGFUSE_URL") or "http://127.0.0.1:28109"
+        base = os.getenv("ACCEPTANCE_LANGFUSE_URL") or self.endpoint("langfuse-web", 3000, None)
         public = os.getenv("ACCEPTANCE_LANGFUSE_PUBLIC_KEY")
         secret = os.getenv("ACCEPTANCE_LANGFUSE_SECRET_KEY")
         if not public or not secret:
@@ -521,23 +523,31 @@ else:
         require(bool(public and secret), "Langfuse trace assertion requires project credentials")
         require(urlsplit(base).scheme in {"http", "https"}, "invalid Langfuse URL")
         self.secrets.update((public, secret))
-        deadline = time.monotonic() + 25
+        deadline = time.monotonic() + 90
         pending = set(self.sessions)
+        seen = {}
         while pending and time.monotonic() < deadline:
             for session in sorted(pending):
+                expected = self.sessions[session]
+                traces_by_id = seen.setdefault(session, {})
                 query = urlencode({"sessionId": session, "limit": 10})
                 payload = request(base.rstrip("/"), "/api/public/traces?" + query, basic=f"{public}:{secret}", timeout=8)
                 traces = payload.get("data", [])
                 for trace in traces:
-                    if trace.get("sessionId") != session or not trace.get("id"):
+                    if trace.get("sessionId") != session or trace.get("name") != "agent-chat" or not trace.get("id"):
                         continue
                     observations = request(base.rstrip("/"), "/api/public/observations?" + urlencode({"traceId": trace["id"], "limit": 100}),
                                            basic=f"{public}:{secret}", timeout=8).get("data", [])
-                    spellings = {"query_gold", "read_crm", "read_erp", "search_documents", "get_document",
-                                 "get_lineage", "create_credit_request", "run_python", "ask_research_agent"}
-                    if any(any(tool in str(item.get("name", "")) for tool in spellings) for item in observations):
-                        pending.remove(session)
+                    traces_by_id[trace["id"]] = {item.get("name") for item in observations
+                                                  if item.get("endTime")}
+                available = list(traces_by_id.values())
+                for spans in sorted(expected, key=len, reverse=True):
+                    match = next((i for i, observed in enumerate(available) if spans <= observed), None)
+                    if match is None:
                         break
+                    available.pop(match)
+                else:
+                    pending.remove(session)
             if pending:
                 time.sleep(2)
         require(not pending and bool(self.sessions), "missing Langfuse trace/tool observations for one or more Agent sessions")

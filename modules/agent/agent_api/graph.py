@@ -15,6 +15,7 @@ from langgraph.types import Command, Interrupt
 from agent_api.config import settings
 from agent_api.prompt import SYSTEM_PROMPT
 from agent_api.tools import build_tools, can_request_credit, short_name
+from agent_api.tracing import ModelTrace, active_trace
 
 _thread_locks: WeakValueDictionary[str, Lock] = WeakValueDictionary()
 _UNTRUSTED_DIRECTIVE = re.compile(
@@ -103,6 +104,8 @@ def interrupt_payload(result: dict[str, Any]) -> dict[str, Any] | None:
 
 async def run_turn(agent, thread_key: str, message: str | None, resume: dict | None = None, *, invoke=None) -> dict[str, Any]:
     config = {"configurable": {"thread_id": thread_key}}
+    if trace := active_trace.get():
+        config["callbacks"] = [ModelTrace(trace)]
     invoke = invoke or agent.ainvoke
     lock = _thread_locks.get(thread_key)
     if lock is None:
