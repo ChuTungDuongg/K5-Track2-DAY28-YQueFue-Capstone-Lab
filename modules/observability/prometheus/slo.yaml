@@ -1,0 +1,67 @@
+groups:
+  - name: day28-slo-recording
+    rules:
+      - record: day28:agent_availability_1h
+        expr: >
+          sum(increase(day28_agent_chats_total{outcome!="error"}[1h]))
+          / clamp_min(sum(increase(day28_agent_chats_total[1h])), 1)
+
+      - record: day28:agent_latency_p95_5m
+        expr: >
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(day28_agent_chat_seconds_bucket[5m]))
+          )
+
+  - name: day28-slo-alerts
+    rules:
+      - alert: Availability
+        expr: >
+          day28:agent_availability_1h < 0.99
+          and sum(increase(day28_agent_chats_total[1h])) >= 10
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Agent chat availability below 99% over 1h"
+          description: "1h availability is {{ $value | humanizePercentage }} with >= 10 chats."
+
+      - alert: Latency
+        expr: >
+          day28:agent_latency_p95_5m > 20
+          and sum(increase(day28_agent_chat_seconds_count[5m])) >= 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Agent chat p95 latency above 20s"
+          description: "5m p95 latency is {{ $value | humanizeDuration }} with >= 5 chats."
+
+      - alert: PipelineStalled
+        expr: >
+          (sum(increase(day28_pipeline_steps_total{step="bronze",outcome="ok"}[15m])) or vector(0)) == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pipeline bronze heartbeat missing for 15m"
+          description: "No successful bronze step recorded in the last 15 minutes."
+
+      - alert: PipelineErrors
+        expr: >
+          sum(increase(day28_pipeline_steps_total{outcome=~"error|failed"}[10m])) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pipeline step errors detected in last 10m"
+          description: "One or more pipeline steps entered error/failed state."
+
+      - alert: ScrapeDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus target {{ $labels.job }} ({{ $labels.instance }}) is down"
+          description: "Target has been unreachable for more than 1 minute."
