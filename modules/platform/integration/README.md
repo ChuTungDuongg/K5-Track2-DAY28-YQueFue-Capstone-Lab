@@ -13,6 +13,7 @@ không bổ sung giai đoạn thay thế.
 | P2 | `make sandbox-up`, `make test-sandbox` | [Sandbox](../../../evidence/cp5-sandbox.txt) |
 | P4 | `make test-integration` | [A/C/F trên dịch vụ thật](../../../evidence/p4-local.txt) |
 | P4 | `make test-data-integration` | [SQL, MinIO và key gateway](../../../evidence/platform-data.txt) |
+| P4 | `make test-checkpoints` | [CP1–CP5 không gọi provider](../../../evidence/cp1-cp5-local.txt) |
 
 Thay đổi vào main qua PR có review theo quy định nhóm.
 Tú review vận hành, Vũ Dũng review sandbox, Dương và các đầu kết nối
@@ -41,15 +42,21 @@ Không tạo dữ liệu CRM/ERP thay B, không dùng gateway hoặc kết quả
 Các phép kiểm này chưa nghiệm thu CDC, Gold, HITL, nhớ hội thoại sau restart,
 nghiên cứu có nguồn hay demo pháp luật.
 
+`make test-checkpoints` ghép thêm Data và Gateway/Models từ remote đã fetch.
+Chạy `make models` trước; cổng 28108 phải trống để provisioner của D cấp key
+cho gateway thử. Bộ kiểm dùng MinIO và embedding local thật, kiểm CDC,
+Airflow, Gold, tài liệu, JWT và sandbox trên project riêng. Các kịch bản contract
+chạy bằng `airflow dags test`; phép kiểm scheduler bật lịch lakehouse rồi
+đợi dữ liệu được công bố trong tối đa hai phút và tắt lịch khi kết thúc.
+Không gọi provider; chat, HITL, nhớ hội thoại và tổng hợp A2A được bỏ qua rõ ràng.
+
 ## Các điểm cần bàn giao để ghép tiếp
 
 | Đầu mối | Nội dung |
 |---|---|
-| A, F | DSN từ role agent_app và mật khẩu hiện có. A xác nhận schema, lỗi MCP và assertions tool. |
-| B, F | Migration/seed/publication, lệnh bootstrap, collection, mount nguồn luật. Sau migration F áp dụng grants.sql và kiểm quyền trên bảng thật. |
-| C, D, A | Sửa cổng MCP đang khác nhau, nối gateway và JWT forwarding. C bỏ fallback master key, kiểm lỗi MCP và A2A. |
-| D, F | Lệnh tải model/revision, LiteLLM, embedding, virtual key riêng và kiểm CP1/CP4. |
-| C, F | Kiểm HITL, checkpoint/restart và câu trả lời thật khi sandbox lỗi. |
+| A, B | Xác nhận nguồn luật, URL, hiệu lực và kết quả tìm kiếm chuẩn cho L01–L10. |
+| C, D | Kiểm chat/tool calling, ngân sách/spend bằng provider thật; cấu hình khóa riêng ngoài Git. |
+| C, F | Kiểm HITL, hội thoại qua restart và câu trả lời thật khi sandbox lỗi. |
 | E, F | Langfuse, ClickHouse, Redis, bucket/user S3, scrape bearer cho sandbox, dashboard, SLO, trace và alert/phục hồi. |
 | A, B, C | Metadata nguồn luật, URL, phiên bản và UI mở căn cứ. |
 | Cả nhóm | Assertions của 10 ca lab và L01–L10, cách đối chiếu dữ liệu và trace độc lập. |
@@ -106,10 +113,10 @@ kèm phần báo cáo của mình. Các đầu mối CP1–CP7 giữ theo phân 
 
 | Chặng | Đầu mối | Phần cần ghép và nghiệm thu |
 |---|---|---|
-| CP1 | F, D, B | Core đã kiểm riêng; bổ sung chat thật, embedding, virtual key và bootstrap nghiệp vụ |
-| CP2 | B, F | Connector, ba topic, checksum/số dòng và cập nhật CRM qua CDC |
-| CP3 | B, A | Replay, delete, contract fail giữ Gold, publish lại, lineage và tìm tài liệu |
-| CP4 | A, C, D | Tám tool qua gateway, JWT hai lớp, idempotency và A2A có nguồn |
+| CP1 | F, D, B | Core, embedding local và virtual key đã kiểm; còn chat thật và spend |
+| CP2 | B, F | Connector, ba topic, snapshot và cập nhật CRM qua CDC đã kiểm |
+| CP3 | B, A | Hai DAG, replay, delete, contract/quarantine, Gold, lineage và tìm tài liệu đã kiểm trên project riêng |
+| CP4 | A, C, D | Catalog tám tool, JWT và idempotency đã kiểm; còn tổng hợp A2A có nguồn |
 | CP5 | C, F | Sandbox đã kiểm riêng; bổ sung HITL, checkpoint qua restart và hội thoại thật |
 | CP6 | E, cả nhóm | SLO, alert bật/phục hồi, ít nhất 12 panel có dữ liệu và trace có span tool |
 | CP7 | F, cả nhóm | Clone sạch, khởi động lại an toàn, ba lượt lab và bộ luật riêng |
