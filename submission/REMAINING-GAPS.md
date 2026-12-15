@@ -15,7 +15,7 @@ khả năng khởi động, thu metrics, SLO, dashboard và tương quan trace t
 | B · Data | Evidence CP2–CP3 xác nhận CDC snapshot, cập nhật và xóa, replay, contract, quarantine, Gold, lineage và truy xuất. | Kiểm tại bản tích hợp hiện tại, ưu tiên đối chiếu SQL độc lập và biến thể. |
 | C · Gateway, MCP, A2A | Embedding 384 chiều, JWT và quyền MCP đã kiểm. A2A tổng hợp dùng provider và ngân sách thực tế còn thiếu evidence. | Chạy smoke Gateway và kiểm qua Agent. Giữ hạn mức trên từng khóa. |
 | D · Agent và an toàn | Sandbox đã có kiểm thử. Chưa có runner chính thức, HITL và checkpoint qua restart chưa kiểm bằng provider tại mốc ban đầu. | Đã có runner 10 ca với kiểm tra an toàn ở ca 04, 07 và 10. Lượt chạy thật quyết định mức xác nhận của từng ca. |
-| E · Quan sát | Chưa có fragment tại mốc ban đầu. | Fragment đã có qua PR #15. Trace là tiêu chí bắt buộc đối với nghiệm thu đầy đủ. Các lượt functional-only ghi trace ở trạng thái `SKIP`. |
+| E · Quan sát | Chưa có fragment tại mốc ban đầu. | PR #15 thêm fragment. PR #16 ghi nhận baseline 6/10 target up, Grafana có 14 panel và một trace smoke với 0 observation. Các lượt functional-only ghi trace ở trạng thái `SKIP`. |
 | F · Báo cáo | Có log checkpoint. Thiếu số liệu ba lượt chấm, chi phí và phân tích lỗi. | Bổ sung số đo từ lần chạy thực, phân biệt chi phí gateway ghi nhận và dữ liệu nhà cung cấp chưa có. |
 | G · Cộng tác | Có nhánh theo vai và lịch sử merge. | Duy trì PR review, giữ thông tin thành viên hiện có. |
 

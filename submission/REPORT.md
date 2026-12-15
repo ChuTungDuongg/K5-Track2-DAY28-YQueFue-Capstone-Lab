@@ -90,7 +90,7 @@
 
 10. **Phạm vi chưa kiểm chứng**
 
-    Mã Observability đã được merge từ PR #15. Vận hành đủ 22 dịch vụ, trace Langfuse có span công cụ và demo end-to-end có trace cần được xác nhận trên stack đầy đủ cùng người phụ trách Observability. Bảng đối chiếu phân biệt các tiêu chí có bằng chứng, các phần đã có mã và phần còn chờ kiểm thử. [Đối chiếu rubric](REMAINING-GAPS.md)
+    Hai PR #15 và #16 đã đưa module Observability và bằng chứng của người phụ trách vào `main`. Bản đo CP6/CP7 ghi nhận 6/10 target Prometheus ở trạng thái up, Grafana có 14 panel và Langfuse nhận một trace smoke với 0 observation. Cần kiểm lại đủ 22 dịch vụ và trace phiên Agent có span công cụ cùng người phụ trách Observability trước khi chốt nghiệm thu đầy đủ. [Bằng chứng CP6/CP7](../evidence/E-observability/cp6-observability-check.md) · [Đối chiếu rubric](REMAINING-GAPS.md)
 
 11. **Đóng góp từng thành viên**
 
