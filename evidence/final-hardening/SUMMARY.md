@@ -12,6 +12,8 @@
 - Langfuse ghi trace `agent-chat` theo từng người dùng và thread. Trace chứa observation vòng đời, các lượt gọi LLM và công cụ thực thi. Hai ca SSE xác nhận trace có timestamp hợp lệ và không có input/output thô. [Ảnh trace](screenshots/langfuse-agent-trace.png) · [SSE và trace](legal-generation-sse.txt)
 - Mẫu PromQL trong lúc chạy ghi nhận availability 1,0, p95 của Agent 9,25 giây và heartbeat Bronze dương. Sau restart Agent, mẫu bộ đếm hiện thời ghi 8 batch trace export thành công và chưa có chuỗi lỗi. Ba lượt nghiệm thu đối soát trace độc lập theo từng session. [Mẫu SLO và export](slo-samples.txt)
 
+- Stack mới khi nhàn rỗi không phát cảnh báo availability hay latency. Phép kiểm contract trên dữ liệu Silver thật trả HTTP 422. Sau lần kiểm lại, PipelineErrors chuyển sang firing, bản Gold trước đó được giữ nguyên và bản ghi thử đã được dọn. [Log phép kiểm](pipeline-error-slo.txt)
+
 ## Nghiệm thu và biến thể
 
 Trên `a4edc5a`, ba lượt có trace đạt **10/10, 9/10, 10/10**. Các ca 04, 07 và 10, kiểm tra trace và quét log Agent đều đạt cả ba lượt. Ca 08 ở lượt hai thất bại vì mã Python sinh ra chỉ tra tên dịch vụ TCP và nhận cổng 5432. Bản sửa yêu cầu gọi đúng `socket.getaddrinfo` để phân giải hostname, đồng thời giữ nguyên phép kiểm độc lập đối với DNS và kết nối ra ngoài. [Lượt 1](baseline-run-01.txt) · [Lượt 2](baseline-run-02.txt) · [Lượt 3](baseline-run-03.txt)
