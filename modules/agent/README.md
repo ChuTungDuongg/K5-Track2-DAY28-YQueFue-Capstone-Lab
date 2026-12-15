@@ -44,3 +44,6 @@ PYTHONPATH=. pytest tests -q
 ## A2A
 
 Agent card không cần token. `POST /` cần `Authorization: Bearer $A2A_TOKEN`. Research dùng JWT `role=research` ttl 120s để `search_documents`, rồi LLM alias `llm`.
+
+
+Gateway: Compose injects `LITELLM_AGENT_KEY` and `LITELLM_RESEARCH_KEY` as the respective service `LITELLM_API_KEY`; no master-key fallback. MCP calls use `/mcp/data`, `/mcp/knowledge`, `/mcp/actions`, the virtual key in Authorization, and the caller JWT in `x-mcp-{alias}-authorization`. Research issues its own 120-second research JWT after A2A authentication. Gateway catalog names are translated at the MCP boundary. Research sources include `doc_ids` and structured `documents`.

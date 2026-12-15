@@ -20,66 +20,62 @@ SERVERS = {
 }
 
 
-def _url(kind: str) -> str:
-    return {
-        "data": settings.mcp_data_url,
-        "knowledge": settings.mcp_knowledge_url,
-        "actions": settings.mcp_actions_url,
-    }[kind]
-
-
 def _parse_sse_or_json(text: str) -> Any:
     text = text.strip()
-    if not text:
-        return None
-    if text.startswith("{") or text.startswith("["):
+    if text.startswith("{"):
         return json.loads(text)
-    data_lines = []
-    for line in text.splitlines():
-        if line.startswith("data:"):
-            data_lines.append(line[5:].strip())
-    if data_lines:
-        return json.loads(data_lines[-1])
-    return json.loads(text)
+    return json.loads([line[5:].strip() for line in text.splitlines() if line.startswith("data:")][-1])
 
 
-async def mcp_call(tool: str, args: dict[str, Any], user_jwt: str) -> Any:
+def _unwrap(result: Any) -> Any:
+    if not isinstance(result, dict):
+        raise RuntimeError("invalid MCP response")
+    if result.get("isError") or result.get("is_error"):
+        if any(code in json.dumps(result).upper() for code in ("FORBIDDEN", "UNAUTHORIZED", "USER NOT ALLOWED TO CALL THIS TOOL")):
+            raise PermissionError("MCP permission denied")
+        raise RuntimeError("MCP tool failed")
+    if "structuredContent" in result:
+        return result["structuredContent"]
+    parts = result.get("content", [])
+    if isinstance(parts, list) and len(parts) == 1 and isinstance(parts[0], dict):
+        text = parts[0].get("text")
+        if isinstance(text, str):
+            try:
+                value = json.loads(text)
+            except json.JSONDecodeError:
+                return text
+            if isinstance(value, dict) and (value.get("isError") or value.get("is_error")):
+                return _unwrap(value)
+            return value
+    return result
+
+
+async def mcp_call(tool: str, args: dict[str, Any], user_jwt: str, *, base_url: str | None = None, api_key: str | None = None) -> Any:
     kind = SERVERS.get(tool)
     if kind is None:
-        raise ValueError(f"unknown mcp tool {tool}")
-    url = _url(kind)
-    req_id = str(uuid.uuid4())
-    payload = {
-        "jsonrpc": "2.0",
-        "id": req_id,
-        "method": "tools/call",
-        "params": {"name": tool, "arguments": args or {}},
-    }
-    headers = {
-        "Authorization": f"Bearer {user_jwt}",
-        "Content-Type": "application/json",
-        "Accept": "application/json, text/event-stream",
-    }
+        raise ValueError("unknown MCP tool")
+    key = settings.litellm_api_key if api_key is None else api_key
+    if not key or not user_jwt:
+        raise RuntimeError("MCP credentials missing")
+    url = (base_url or settings.litellm_base_url).rstrip("/") + "/mcp/" + kind
+    headers = {"Authorization": f"Bearer {key}", f"x-mcp-{kind}-authorization": f"Bearer {user_jwt}", "Accept": "application/json, text/event-stream"}
     async with httpx.AsyncClient(timeout=30.0) as client:
-        resp = await client.post(url, json=payload, headers=headers)
-        body = _parse_sse_or_json(resp.text) if resp.text else {}
-        if resp.status_code == 403:
-            raise PermissionError(str(body) or "forbidden")
-        if resp.status_code >= 400:
-            raise RuntimeError(f"mcp {tool} http {resp.status_code}: {resp.text[:500]}")
-        if isinstance(body, dict) and body.get("error"):
-            err = body["error"]
-            msg = err.get("message") if isinstance(err, dict) else str(err)
-            raise RuntimeError(msg)
-        if isinstance(body, dict) and "result" in body:
-            result = body["result"]
-            if isinstance(result, dict) and "content" in result:
-                parts = result["content"]
-                texts = []
-                for part in parts if isinstance(parts, list) else []:
-                    if isinstance(part, dict) and part.get("text"):
-                        texts.append(part["text"])
-                if texts:
-                    return "\n".join(texts)
-            return result
-        return body
+        async def request(method: str, params: dict[str, Any]) -> Any:
+            try:
+                resp = await client.post(url, json={"jsonrpc": "2.0", "id": str(uuid.uuid4()), "method": method, "params": params}, headers=headers)
+                if resp.status_code in (401, 403):
+                    raise PermissionError("MCP permission denied")
+                if resp.status_code >= 400:
+                    raise RuntimeError("MCP transport failed")
+                body = _parse_sse_or_json(resp.text)
+                if not isinstance(body, dict) or body.get("error") or "result" not in body:
+                    raise RuntimeError("MCP protocol failed")
+                return body["result"]
+            except (httpx.HTTPError, ValueError, KeyError, IndexError):
+                raise RuntimeError("MCP transport or protocol failed") from None
+        listing = await request("tools/list", {})
+        name = f"{kind}-{tool}"
+        tools = listing.get("tools", []) if isinstance(listing, dict) else []
+        if not any(isinstance(item, dict) and item.get("name") == name for item in tools):
+            raise RuntimeError("MCP tool unavailable")
+        return _unwrap(await request("tools/call", {"name": name, "arguments": args or {}}))

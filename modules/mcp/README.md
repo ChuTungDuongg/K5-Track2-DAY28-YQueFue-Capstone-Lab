@@ -129,3 +129,6 @@ JWT_SECRET=dev-only-jwt-secret docker compose --project-directory . -f modules/m
 PYTHONPATH=modules/mcp/src JWT_SECRET=dev-secret-change-me MCP_PORT=28112 \
   .venv-mcp/bin/python -m mcp_services.mcp_data
 ```
+
+
+Compose supplies `MCP_LITELLM_API_KEY` to knowledge as its `LITELLM_API_KEY`; it must be an embed-only virtual key. There is no generic-key fallback.
