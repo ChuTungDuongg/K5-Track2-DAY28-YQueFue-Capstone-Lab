@@ -19,7 +19,8 @@ def core(tmp_path_factory):
     for name in ("compose.yaml", ".env.example", "Makefile"):
         shutil.copy(ROOT / name, work)
     shutil.copytree(ROOT / "modules/platform", work / "modules/platform")
-    for ref, module in (("origin/main", "data"), ("origin/feat/gateway-models", "gateway-models")):
+    for module in ("data", "gateway-models"):
+        ref = "origin/main"
         subprocess.run(["tar", "xf", "-", "-C", str(work)], check=True,
                        input=subprocess.check_output(["git", "archive", ref, "modules/" + module], cwd=ROOT))
         print(module, subprocess.check_output(["git", "rev-parse", "--short", ref], cwd=ROOT, text=True).strip())

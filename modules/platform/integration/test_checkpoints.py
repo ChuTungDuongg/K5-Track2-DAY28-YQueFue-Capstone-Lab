@@ -25,7 +25,7 @@ def system(core):
         try:
             probe.bind(("127.0.0.1", 28108))
         except OSError:
-            pytest.skip("28108 đang được dùng; giữ gateway hiện có")
+            pytest.fail("Cần cổng 28108 trống để kiểm gateway riêng; giữ nguyên dịch vụ hiện có", pytrace=False)
     subprocess.run(["tar", "xf", "-", "-C", str(work)], check=True,
                    input=subprocess.check_output(["git", "archive", "origin/main", "modules/mcp", "modules/agent"], cwd=ROOT))
     (work / "models").symlink_to(ROOT / "models", target_is_directory=True)
@@ -89,7 +89,7 @@ def step(api, name, run_id):
 def run_dag(command, sql, name):
     date = datetime.now(timezone.utc).isoformat()
     command("exec", "-T", "airflow", "airflow", "dags", "test", name, date, check=False)
-    states = sql(f"SELECT task_id || '|' || state FROM task_instance WHERE dag_id='{name}' AND run_id=(SELECT run_id FROM dag_run WHERE dag_id='{name}' ORDER BY id DESC LIMIT 1) ORDER BY task_id", "airflow")
+    states = sql(f"SELECT task_id || '|' || state FROM task_instance WHERE dag_id='{name}' AND run_id=(SELECT run_id FROM dag_run WHERE dag_id='{name}' AND execution_date='{date}'::timestamptz) ORDER BY task_id", "airflow")
     print("Airflow", name, states.replace("\n", "; "))
     return dict(row.split("|", 1) for row in states.splitlines())
 
@@ -241,19 +241,27 @@ def test_cp3_scheduled_publication(system):
     _, _, command, sql, _, _, api = system
     command("up", "-d", "--no-deps", "register-cdc")
     command("wait", "register-cdc")
-    expected = int(sql("UPDATE crm.accounts SET credit_vnd=credit_vnd+1, updated_at=now() WHERE id='C-1001' RETURNING credit_vnd"))
-    started = time.monotonic()
+    deadline = time.monotonic() + 120
     command("exec", "-T", "airflow", "airflow", "dags", "unpause", "day28_lakehouse")
     try:
+        publication = api.get("/publication")
+        while publication.status_code != 200:
+            assert time.monotonic() < deadline, "Scheduled DAG did not publish the initial snapshot"
+            time.sleep(2)
+            publication = api.get("/publication")
+        before = publication.json()["gold_version"]
+        started = time.monotonic()
+        expected = int(sql("UPDATE crm.accounts SET credit_vnd=credit_vnd+1, updated_at=now() WHERE id='C-1001' RETURNING credit_vnd"))
         while True:
             facts = api.get("/facts/C-1001")
-            if facts.status_code == 200 and facts.json()["credit_vnd"] == expected:
+            if facts.status_code == 200 and facts.json()["credit_vnd"] == expected and facts.json()["gold_version"] > before:
+                seconds = time.monotonic() - started
                 break
             assert time.monotonic() - started < 120, "Scheduled DAG did not publish the source update within 120s"
             time.sleep(2)
     finally:
         command("exec", "-T", "airflow", "airflow", "dags", "pause", "day28_lakehouse")
-    print(f"PASS CP3 scheduler automatically publishes CDC update in {time.monotonic()-started:.1f}s; no manual pipeline step")
+    print(f"PASS CP3 scheduler updates facts and increases Gold version in {seconds:.1f}s; no manual pipeline step")
 
 
 def test_provider_chat_hitl_memory():

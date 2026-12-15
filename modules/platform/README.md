@@ -139,7 +139,7 @@ F nối lệnh đã bàn giao, không viết lại logic Data hoặc Gateway.
 
 Các lệnh thiếu fragment hoặc lệnh module sẽ báo dependency. Chưa có bằng
 chứng chạy toàn stack hoặc 10 ca lab. Các điểm cần phối hợp được ghi tại
-[contracts](../../contracts/README.md). CI kiểm env, Compose và sandbox trên
+[contracts](../../contracts/README.md). CI kiểm env, Compose, sandbox và MCP trên
 Docker riêng, không gọi dịch vụ trên máy tích hợp.
 
 ## P4 · Tích hợp local và bàn giao
@@ -151,7 +151,6 @@ Xem [hướng dẫn tích hợp và demo SSH](integration/README.md).
 
 `make test-data-integration` kiểm SQL, migration, quyền MinIO với thư viện
 storage nguyên bản của B và việc cấp key bằng gateway D trên project riêng.
-Test lấy Data từ `origin/main`, chỉ lấy module Gateway/Models từ
-`origin/feat/gateway-models`; không mang theo các sửa đổi A/C trên branch D.
+Test lấy hai module Data và Gateway/Models đã merge từ `origin/main`.
 Lệnh cần cổng 28108 trống cho provisioner của D. Không gọi provider hoặc model,
 không thay thế nghiệm thu CDC, Gold hay truy vấn pháp luật.
