@@ -101,9 +101,10 @@ Hai container gateway/model tắt thu log Docker. LiteLLM tắt log nội dung, 
 ```sh
 python modules/gateway-models/scripts/smoke.py
 python modules/gateway-models/scripts/smoke.py --legal-fixture .work/legal-fixture.json
+python modules/gateway-models/scripts/smoke.py --no-provider --legal-fixture .work/legal-fixture.json
 ```
 
-Cả hai lệnh gọi OpenAI có tính phí. Smoke đọc `.env` hoặc `--env-file`, ưu tiên biến shell, timeout HTTP 30 giây. Dùng fixture công khai đã phê duyệt. Truy vấn theo số hiệu, trích đoạn và citation được gửi cho model. Ví dụ hình dạng file UTF-8, thay bằng dữ liệu đã nạp thật:
+Hai lệnh đầu gọi OpenAI có tính phí. Lệnh có `--no-provider` kiểm truy vấn kho luật và đối chiếu citation qua MCP mà không gọi OpenAI. Smoke đọc `.env` hoặc `--env-file`, ưu tiên biến shell, timeout HTTP 30 giây. Dùng fixture công khai đã phê duyệt. Ví dụ hình dạng file UTF-8, thay bằng dữ liệu đã nạp thật:
 
 ```json
 {
