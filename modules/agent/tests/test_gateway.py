@@ -39,6 +39,10 @@ async def test_gateway_catalog_and_sdk_result(monkeypatch, sse):
 @pytest.mark.parametrize("error,exception", [
     ("FORBIDDEN: fixture", mcp_client.MCPForbidden),
     ("UNAUTHORIZED: fixture", mcp_client.MCPUnauthorized),
+    ("Error executing tool read_erp: FORBIDDEN: fixture", mcp_client.MCPForbidden),
+    ("Error: Error executing tool read_erp: FORBIDDEN: fixture", mcp_client.MCPForbidden),
+    ("Error executing tool read_erp: UNAUTHORIZED: fixture", mcp_client.MCPUnauthorized),
+    ("Error: Error executing tool read_erp: UNAUTHORIZED: fixture", mcp_client.MCPUnauthorized),
     ("Error: User not allowed to call this tool.", mcp_client.MCPForbidden),
     ("upstream secret", mcp_client.MCPFailure),
 ])
@@ -85,6 +89,8 @@ async def test_sse_nested_sdk_unauthorized(monkeypatch):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("wire_format", ["json", "sse"])
 @pytest.mark.parametrize("source,message,expected", [
+    ("result", "Error executing tool read_erp: FORBIDDEN: fixture", mcp_client.MCPForbidden),
+    ("result", "Error: Error executing tool read_erp: UNAUTHORIZED: fixture", mcp_client.MCPUnauthorized),
     ("result", "Error: upstream authentication required (HTTP 401)", mcp_client.MCPUnauthorized),
     ("result", "Error: upstream authentication required (HTTP 403)", mcp_client.MCPForbidden),
     ("rpc", "User not allowed to call this tool.", mcp_client.MCPForbidden),
@@ -122,4 +128,16 @@ async def test_precise_gateway_denials(monkeypatch, wire_format, source, message
 def test_error_metadata_does_not_turn_failure_into_denial():
     with pytest.raises(mcp_client.MCPFailure) as exc:
         mcp_client._unwrap({"isError": True, "content": [{"type": "text", "text": "internal failure"}], "metadata": {"note": "FORBIDDEN"}})
+    assert type(exc.value) is mcp_client.MCPFailure
+
+
+@pytest.mark.parametrize("message", [
+    "Error executing tool read_erp: upstream failed, FORBIDDEN data",
+    "Error executing tool read_erp: UNAUTHORIZEDNESS: fixture",
+    "Unrelated Error executing tool read_erp: FORBIDDEN: fixture",
+    "Error executing tool read erp: FORBIDDEN: fixture",
+])
+def test_sdk_wrapper_unrelated_errors_are_not_denials(message):
+    with pytest.raises(mcp_client.MCPFailure) as exc:
+        mcp_client._unwrap({"isError": True, "content": [{"type": "text", "text": message}]})
     assert type(exc.value) is mcp_client.MCPFailure
