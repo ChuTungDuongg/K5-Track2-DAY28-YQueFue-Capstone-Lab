@@ -120,3 +120,10 @@ Các lệnh thiếu fragment hoặc lệnh module sẽ báo dependency. Chưa c�
 chứng chạy toàn stack hoặc 10 ca lab. Các điểm cần phối hợp được ghi tại
 [contracts](../../contracts/README.md). CI kiểm env, Compose và sandbox trên
 Docker riêng, không gọi dịch vụ trên máy tích hợp.
+
+## P4 · Tích hợp local và bàn giao
+
+Chạy `make test-integration` để kiểm A/C/F trên Docker riêng.
+Bộ lab dùng `make test`, bộ pháp luật dùng `make test-legal` với
+`LEGAL_COMMAND` do các chủ module bàn giao.
+Xem [hướng dẫn tích hợp và demo SSH](integration/README.md).

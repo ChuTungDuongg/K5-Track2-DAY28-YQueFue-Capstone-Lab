@@ -4,12 +4,13 @@ AVAILABLE := $(wildcard $(FRAGMENTS))
 COMPOSE := docker compose -p vin-day28 -f compose.yaml
 FULL := $(COMPOSE) $(addprefix -f ,$(FRAGMENTS))
 
-export MODELS_COMMAND BOOTSTRAP_COMMAND VERIFY_COMMAND ACCEPTANCE_COMMAND
+export MODELS_COMMAND BOOTSTRAP_COMMAND VERIFY_COMMAND ACCEPTANCE_COMMAND LEGAL_COMMAND
 
 CORE := $(COMPOSE) -f modules/platform/compose.yaml
 
 .PHONY: help init-env config config-all core-up test-core
 help:
+	@echo "make test-integration  Kiểm A/C/F trên project riêng"
 	@echo "make sandbox-up / test-sandbox  Dựng hoặc kiểm sandbox độc lập"
 	@echo "make models / up / verify / test  Cần lệnh module ghi trong README"
 	@echo "make status / stop  Xem trạng thái hoặc dừng, giữ dữ liệu"
@@ -65,3 +66,12 @@ verify: config-all
 
 test:
 	@bash modules/platform/scripts/run-acceptance.sh
+
+.PHONY: test-integration
+test-integration:
+	bash modules/platform/scripts/prepare-sandbox.sh
+	uv run --no-project --python 3.12 --with-requirements modules/platform/integration/requirements.txt python -B -m pytest modules/platform/integration/test_local.py -v -s --tb=short -p no:cacheprovider
+
+.PHONY: test-legal
+test-legal:
+	@bash modules/platform/scripts/run-acceptance.sh legal

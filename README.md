@@ -1,14 +1,17 @@
-# Capstone Day 28 · Trợ lý dữ liệu nội bộ (repo học viên)
+# Capstone Day 28 · Trợ lý pháp luật và nền tảng dữ liệu nội bộ
 
-Nhóm 3–6 người dựng lại **toàn bộ** một nền tảng "trợ lý dữ liệu nội bộ" chạy bằng Docker Compose trên laptop, rồi nộp **link repo công khai** lên LMS.
+Nhóm triển khai bằng Docker Compose local trên PC, vận hành qua SSH vào WSL2.
+Giữ bài kiểm CRM/ERP của lab, bổ sung tra cứu pháp luật vào luồng tài liệu.
+Thiết kế dùng OpenAI qua LiteLLM và embedding local 384 chiều. Không sử dụng Modal Cloud.
 
-> Repo này **không chứa code chạy được**. Chỉ có đặc tả, pseudo code, hướng dẫn, bộ test chấp nhận (mô tả) và rubric. Compose, Dockerfile, SQL, Python, YAML cấu hình: nhóm tự viết.
+Phần Platform hiện chạy được riêng. Toàn hệ thống cần đủ module Data,
+Gateway/Models và Observability trước khi nghiệm thu.
 
 ## Bài toán
 
 Một nhà phân phối thiết bị văn phòng cần trợ lý trả lời bằng tiếng Việt về khách hàng, đơn hàng, hạn mức tín dụng và chính sách nội bộ; được phép đề xuất **nâng hạn mức** nhưng chỉ ghi vào ERP sau khi người có quyền duyệt. Mọi câu trả lời phải đi qua dữ liệu thật của hệ thống (CRM/ERP -> CDC -> lakehouse Gold), có phân quyền, có vết (trace) và đo được (metrics).
 
-## Hệ thống cần dựng (22 container, ~9 GiB RAM đo thực tế)
+## Kiến trúc theo đặc tả (22 container)
 
 ```
 Postgres(CRM,ERP) --Debezium--> Kafka --> Bronze -> Silver -> [contract] -> Gold -> publish   (Delta trên MinIO, Airflow điều phối)
@@ -20,6 +23,32 @@ Prometheus + Grafana (SLO) ; Langfuse (+ClickHouse, Redis) trace
 ```
 
 ![Tổng quan kiến trúc](assets/diagrams/overview.png)
+
+## Chạy và kiểm tra
+
+Dùng Linux, Docker Compose, Python 3.12, uv, Make, curl và jq. Từ root repo:
+
+```sh
+make core-up
+make sandbox-up
+make test-core
+make test-sandbox
+git fetch origin
+make test-integration
+```
+
+Các test dùng project và volume riêng, không restart dịch vụ đang sử dụng.
+`test-integration` đọc nguyên source A/C từ `origin/main` để kiểm điểm nối,
+không thay thế bộ acceptance 10 ca.
+
+Khi đủ sáu module và lệnh bootstrap do các chủ module bàn giao, dùng
+`make models`, `make up`, `make status`, `make verify`, `make test` và
+`make stop`. Chi tiết các lệnh module tại [Platform](modules/platform/README.md).
+Chỉ LiteLLM đọc khóa nhà cung cấp từ `.llm.env`, không commit secret.
+
+- [Bàn giao và kế hoạch tích hợp local](modules/platform/integration/README.md)
+- [Cổng, network và hợp đồng](contracts/README.md)
+- [Thành viên](TEAM.md)
 
 ## Đọc theo thứ tự
 

@@ -5,6 +5,9 @@ và [image, cổng, RAM, healthcheck](../docs/SERVICES.md). Thay đổi hợp đ
 Dương và hai đầu kết nối review. Mỗi người viết Compose, migration và test của
 module mình. Không import mã giữa các module.
 
+Nhóm đã chốt triển khai local trên PC qua SSH vào WSL2, bỏ Modal Cloud.
+Giữ nguyên các API, dữ liệu và yêu cầu nghiệm thu của lab.
+
 ## Ghép Compose từ root
 
 ```sh
@@ -127,7 +130,6 @@ và cách ghép, không xác nhận kết nối hay quyền.
 | E (Tú) | Cả nhóm | Chốt DNS, cổng nội bộ, healthcheck, quyền scrape, danh sách target, truyền trace và che bí mật. Mỗi chủ module xác nhận metric và span của mình. |
 | F (Khương Lam) | B, E | B chốt đường mount volume `legal-source`, phiên bản index trong Qdrant và thời điểm cấp quyền sau migration. B và E xác nhận quyền S3 cho từng bucket. E kiểm DB và bucket Langfuse. Không cấp tài khoản root cho ứng dụng. |
 | F | C, D | C kiểm checkpoint bằng `agent_state` trên DB `agent`. D kiểm DB `litellm`, chat, vector 384 chiều, virtual key và spend để hoàn tất CP1. |
-| F | B, D và chủ image | Đề xuất thử chuẩn hóa trích đoạn công khai của B trên Modal. Chủ image cung cấp tag, lệnh chạy, phụ thuộc, dữ liệu được phép gửi và mẫu kết quả local. F cùng D chốt SDK, CPU/RAM, timeout, số container, cách gọi từ máy demo và quay về local. UI, DB, Qdrant và sandbox ở local. |
 
 ## Bàn giao P2 của F
 

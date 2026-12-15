@@ -23,5 +23,6 @@ jobs:
           make init-env
           make config
           python3 -B -m unittest discover -s modules/platform/tests -p 'test_init_env.py'
+          python3 -B -m unittest discover -s modules/platform/tests -p 'test_acceptance_runner.py'
       - name: Sandbox Docker tests
         run: make test-sandbox
