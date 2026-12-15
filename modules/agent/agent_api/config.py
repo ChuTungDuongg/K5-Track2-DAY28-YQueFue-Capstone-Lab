@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     analyst_password: str = "analyst"
     viewer_password: str = "viewer"
     agent_database_url: str = "postgresql://agent_state:agent@postgres:5432/agent"
+    agent_allow_verification_writes: bool = False
     litellm_base_url: str = "http://litellm:4000"
     litellm_api_key: str = ""
     sandbox_url: str = "http://sandbox-runner:8000"

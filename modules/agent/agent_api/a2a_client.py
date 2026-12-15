@@ -33,8 +33,19 @@ async def ask_research(question: str) -> dict[str, Any]:
             a2a_tasks_total.labels(outcome="error").inc()
             raise RuntimeError("a2a service unavailable")
         data = resp.json()
-        if isinstance(data, dict) and data.get("error"):
+        result = data.get("result") if isinstance(data, dict) else None
+        if (
+            not isinstance(result, dict)
+            or data.get("jsonrpc") != "2.0"
+            or data.get("id") != payload["id"]
+            or result.get("status") != "completed"
+            or not isinstance(result.get("artifacts"), list)
+            or not {"answer", "sources"} <= {
+                artifact.get("name") for artifact in result["artifacts"]
+                if isinstance(artifact, dict) and isinstance(artifact.get("name"), str)
+            }
+        ):
             a2a_tasks_total.labels(outcome="error").inc()
             raise RuntimeError("a2a service failed")
         a2a_tasks_total.labels(outcome="ok").inc()
-        return data.get("result", data)
+        return result
