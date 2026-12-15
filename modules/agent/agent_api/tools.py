@@ -95,8 +95,8 @@ def build_tools(user_jwt: str, role: str, thread_key: str) -> list[StructuredToo
             result = await mcp_client.mcp_call(name, args, user_jwt)
         except PermissionError:
             return _denied(name, role)
-        except Exception as exc:
-            return f"LỖI CÔNG CỤ {name}: {exc}"
+        except Exception:
+            return f"LỖI CÔNG CỤ {name}: dịch vụ không khả dụng"
         if isinstance(result, str):
             return result
         return json.dumps(result, ensure_ascii=False)
@@ -186,8 +186,8 @@ def build_tools(user_jwt: str, role: str, thread_key: str) -> list[StructuredToo
             return _denied("run_python", role)
         try:
             result = await sandbox.run_python(code)
-        except Exception as exc:
-            return f"LỖI SANDBOX: {exc}"
+        except Exception:
+            return "LỖI SANDBOX: dịch vụ không khả dụng"
         return json.dumps(result, ensure_ascii=False)
 
     async def ask_research_agent(question: str) -> str:
@@ -195,8 +195,8 @@ def build_tools(user_jwt: str, role: str, thread_key: str) -> list[StructuredToo
             return _denied("ask_research_agent", role)
         try:
             result = await a2a_client.ask_research(question)
-        except Exception as exc:
-            return f"LỖI A2A: {exc}"
+        except Exception:
+            return "LỖI A2A: dịch vụ không khả dụng"
         return json.dumps(result, ensure_ascii=False)
 
     specs: list[tuple[str, Callable, type[BaseModel], str]] = [

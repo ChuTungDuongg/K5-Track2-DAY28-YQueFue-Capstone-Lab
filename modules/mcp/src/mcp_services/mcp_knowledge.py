@@ -11,6 +11,7 @@ import httpx
 import uvicorn
 from mcp.server.mcpserver import MCPServer
 from qdrant_client import QdrantClient, models
+from qdrant_client.http.exceptions import UnexpectedResponse
 from starlette.applications import Starlette
 
 from mcp_services.auth import allowed_doc_roles
@@ -27,8 +28,13 @@ logger = logging.getLogger(__name__)
 SERVER_NAME = "mcp-knowledge"
 DOC_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{1,99}$")
 VALID_CATEGORIES = frozenset(
-    {"credit", "order", "data", "ops", "privacy", "agent", "vendor"}
+    {"credit", "order", "data", "ops", "privacy", "agent", "vendor", "legal"}
 )
+LEGAL_REFERENCES = {
+    "document_no": re.compile(r"\b\d+/\d{4}/[A-ZĐ][A-ZĐ0-9-]*\b", re.IGNORECASE),
+    "article": re.compile(r"\bđiều\s+(\d+[a-z]?)\b", re.IGNORECASE),
+    "clause": re.compile(r"\bkhoản\s+(\d+[a-z]?)\b", re.IGNORECASE),
+}
 
 
 class EmbeddingClient(Protocol):
@@ -51,6 +57,7 @@ class QdrantKnowledgeStore(Protocol):
         allowed_roles: Sequence[str],
         top_k: int,
         category: str | None = None,
+        query_text: str = "",
     ) -> list[dict[str, Any]]: ...
 
     def get_by_doc_id(
@@ -138,6 +145,17 @@ def _normalize_doc_payload(
         "min_role": raw.get("min_role", ""),
         "content": raw.get("content", ""),
     }
+    if isinstance(raw.get("citation"), dict):
+        item["citation"] = raw["citation"]
+    elif item["category"] == "legal" and raw.get("document_no"):
+        item["citation"] = {
+            "doc_id": doc_id,
+            "document_number": raw["document_no"],
+            "article": raw.get("article"),
+            "clause": raw.get("clause"),
+            "source_url": raw.get("source_url"),
+            "index_version": raw.get("index_version"),
+        }
     if score is not None:
         item["score"] = round(float(score), 6)
     return item
@@ -152,11 +170,13 @@ class QdrantClientStore:
         *,
         api_key: str = "",
         collection: str = "docs",
+        legal_alias: str = "legal_vn",
         timeout_seconds: float = 15.0,
     ) -> None:
         self._url = url
         self._api_key = api_key or None
         self._collection = collection
+        self._legal_alias = legal_alias
         self._timeout = max(1, int(timeout_seconds))
         self._client: QdrantClient | None = None
 
@@ -181,6 +201,7 @@ class QdrantClientStore:
         allowed_roles: Sequence[str],
         top_k: int,
         category: str | None = None,
+        query_text: str = "",
     ) -> list[dict[str, Any]]:
         must_conditions: list[models.Condition] = [
             models.FieldCondition(
@@ -195,11 +216,22 @@ class QdrantClientStore:
                     match=models.MatchValue(value=category),
                 )
             )
+        if category == "legal":
+            has_single_article = len(set(LEGAL_REFERENCES["article"].findall(query_text.casefold()))) == 1
+            for field, pattern in LEGAL_REFERENCES.items():
+                if field == "clause" and not has_single_article:
+                    continue
+                matches = {match.upper() if field == "document_no" else match.lower()
+                           for match in pattern.findall(query_text)}
+                if len(matches) == 1:
+                    must_conditions.append(
+                        models.FieldCondition(key=field, match=models.MatchValue(value=matches.pop()))
+                    )
 
         query_filter = models.Filter(must=must_conditions)
         try:
             response = self._get_client().query_points(
-                collection_name=self._collection,
+                collection_name=self._legal_alias if category == "legal" else self._collection,
                 query=list(vector),
                 query_filter=query_filter,
                 limit=top_k,
@@ -244,20 +276,23 @@ class QdrantClientStore:
                 ),
             ]
         )
-        try:
-            records, _ = self._get_client().scroll(
-                collection_name=self._collection,
-                scroll_filter=scroll_filter,
-                limit=1,
-                with_payload=True,
-            )
-        except Exception as exc:
-            logger.exception("Qdrant scroll failed for doc_id=%s", doc_id)
-            raise UpstreamError("Failed to retrieve document from Qdrant") from exc
-
-        if not records:
-            return None
-        return _normalize_doc_payload(getattr(records[0], "payload", None))
+        for collection in dict.fromkeys((self._collection, self._legal_alias)):
+            try:
+                records, _ = self._get_client().scroll(
+                    collection_name=collection,
+                    scroll_filter=scroll_filter,
+                    limit=1,
+                    with_payload=True,
+                )
+            except UnexpectedResponse as exc:
+                if exc.status_code == 404:
+                    continue
+                raise UpstreamError("Failed to retrieve document from Qdrant") from exc
+            except Exception as exc:
+                raise UpstreamError("Failed to retrieve document from Qdrant") from exc
+            if records:
+                return _normalize_doc_payload(getattr(records[0], "payload", None))
+        return None
 
 
 def build_mcp_knowledge_server(
@@ -280,6 +315,7 @@ def build_mcp_knowledge_server(
         settings.qdrant_url,
         api_key=settings.qdrant_api_key,
         collection=settings.qdrant_collection,
+        legal_alias=settings.legal_alias,
         timeout_seconds=settings.request_timeout_seconds,
     )
 
@@ -306,7 +342,7 @@ def build_mcp_knowledge_server(
             query: Natural-language search query (1..1000 characters).
             top_k: Number of top matching documents to return (1..20, default 5).
             category: Optional category filter (`credit`, `order`, `data`, `ops`,
-                `privacy`, `agent`, or `vendor`).
+                `privacy`, `agent`, `vendor`, or `legal` for Vietnamese law).
         Returns:
             Matching documents with `doc_id`, `title`, `category`, `min_role`, `content`, `score`.
         """
@@ -341,6 +377,7 @@ def build_mcp_knowledge_server(
                 allowed_roles=allowed_roles,
                 top_k=top_k,
                 category=clean_category,
+                query_text=clean_query,
             )
             return {
                 "query": clean_query,

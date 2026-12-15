@@ -13,10 +13,7 @@ services:
       VIEWER_PASSWORD: ${VIEWER_PASSWORD}
       AGENT_DATABASE_URL: postgresql://agent_state:${AGENT_DB_PASSWORD}@postgres:5432/agent
       LITELLM_BASE_URL: http://litellm:4000
-      LITELLM_API_KEY: ${LITELLM_AGENT_KEY:-${LITELLM_MASTER_KEY}}
-      MCP_DATA_URL: http://mcp-data:8000/mcp
-      MCP_KNOWLEDGE_URL: http://mcp-knowledge:8000/mcp
-      MCP_ACTIONS_URL: http://mcp-actions:8000/mcp
+      LITELLM_API_KEY: ${LITELLM_AGENT_KEY:-}
       SANDBOX_URL: http://sandbox-runner:8000
       SANDBOX_TOKEN: ${SANDBOX_TOKEN}
       A2A_URL: http://research-agent:8000
@@ -34,6 +31,7 @@ services:
     networks:
       - agents-net
       - core-net
+      - obs-net
 
   research-agent:
     build:
@@ -47,8 +45,7 @@ services:
       JWT_ISS: vin-day28
       A2A_TOKEN: ${A2A_TOKEN}
       LITELLM_BASE_URL: http://litellm:4000
-      LITELLM_API_KEY: ${LITELLM_RESEARCH_KEY:-${LITELLM_MASTER_KEY}}
-      MCP_KNOWLEDGE_URL: http://mcp-knowledge:8000/mcp
+      LITELLM_API_KEY: ${LITELLM_RESEARCH_KEY:-}
     mem_limit: 384m
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]

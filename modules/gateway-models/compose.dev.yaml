@@ -1,0 +1,31 @@
+# Only for a workstation without the Platform module's postgres service.
+services:
+  gateway-db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: litellm
+      POSTGRES_USER: litellm
+      POSTGRES_PASSWORD: ${LITELLM_DB_PASSWORD:?run make init-env}
+    volumes:
+      - gateway-pg:/var/lib/postgresql/data
+    networks: [gateway-db]
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "litellm", "-d", "litellm", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  litellm:
+    environment:
+      DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:?run make init-env}@gateway-db:5432/litellm
+    networks: [gateway-db]
+    depends_on:
+      gateway-db:
+        condition: service_healthy
+
+networks:
+  gateway-db:
+    internal: true
+volumes:
+  gateway-pg: {}
