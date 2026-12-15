@@ -1,0 +1,615 @@
+CP1–CP5 local integration; no provider calls
+UTC: 2026-12-15T17:58:12.349424+00:00
+Platform base: 0900ea655d0a9adb6fdbef43277e0730881b6877 + F working tree
+test_checkpoints.py SHA256: 8adc3111280af1cbf9e263fb9747457fc7e0887d4da565e829e31a5d59cccde7
+Command: make test-checkpoints
+bash modules/platform/scripts/prepare-sandbox.sh
+uv run --no-project --python 3.12 --with-requirements modules/platform/integration/requirements.txt python -B -m pytest modules/platform/integration/test_checkpoints.py -v -s --tb=short -p no:cacheprovider
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-8.3.5, pluggy-1.7.0 -- /home/rachal/.cache/uv/builds-v0/.tmpctNpul/bin/python
+rootdir: /home/rachal/projects/K5-Track2-DAY28-YQueFue-Capstone-Lab
+plugins: anyio-4.16.0
+collecting ... collected 5 items
+
+modules/platform/integration/test_checkpoints.py::test_cp1_embedding_and_cp4_gateway data e01c7d6
+gateway-models e01c7d6
+ Image p4-data-63dd85470a-minio Building 
+ Image p4-data-63dd85470a-minio Built 
+ Network p4-data-63dd85470a_core-net Creating 
+ Network p4-data-63dd85470a_core-net Creating 
+ Volume p4-data-63dd85470a_pg-data Creating 
+ Volume p4-data-63dd85470a_pg-data Creating 
+ Network p4-data-63dd85470a_obs-net Creating 
+ Network p4-data-63dd85470a_obs-net Creating 
+ Volume p4-data-63dd85470a_qdrant-data Creating 
+ Volume p4-data-63dd85470a_qdrant-data Creating 
+ Volume p4-data-63dd85470a_minio-data Creating 
+ Volume p4-data-63dd85470a_minio-data Creating 
+ Volume p4-data-63dd85470a_pg-data Created 
+ Volume p4-data-63dd85470a_pg-data Created 
+ Volume p4-data-63dd85470a_qdrant-data Created 
+ Volume p4-data-63dd85470a_qdrant-data Created 
+ Volume p4-data-63dd85470a_minio-data Created 
+ Volume p4-data-63dd85470a_minio-data Created 
+ Network p4-data-63dd85470a_core-net Created 
+ Network p4-data-63dd85470a_core-net Created 
+ Container p4-data-63dd85470a-postgres-1 Creating 
+ Container p4-data-63dd85470a-minio-1 Creating 
+ Network p4-data-63dd85470a_obs-net Created 
+ Network p4-data-63dd85470a_obs-net Created 
+ Container p4-data-63dd85470a-qdrant-1 Creating 
+ Container p4-data-63dd85470a-minio-1 Created 
+ Container p4-data-63dd85470a-postgres-1 Created 
+ Container p4-data-63dd85470a-qdrant-1 Created 
+ Container p4-data-63dd85470a-minio-1 Starting 
+ Container p4-data-63dd85470a-qdrant-1 Starting 
+ Container p4-data-63dd85470a-postgres-1 Starting 
+ Container p4-data-63dd85470a-minio-1 Started 
+ Container p4-data-63dd85470a-qdrant-1 Started 
+ Container p4-data-63dd85470a-postgres-1 Started 
+ Container p4-data-63dd85470a-minio-1 Waiting 
+ Container p4-data-63dd85470a-qdrant-1 Waiting 
+ Container p4-data-63dd85470a-postgres-1 Waiting 
+ Container p4-data-63dd85470a-qdrant-1 Healthy 
+ Container p4-data-63dd85470a-minio-1 Healthy 
+ Container p4-data-63dd85470a-postgres-1 Healthy 
+ Network p4-data-63dd85470a_agents-net Creating 
+ Volume p4-data-63dd85470a_kafka-data Creating 
+ Volume p4-data-63dd85470a_kafka-data Creating 
+ Network p4-data-63dd85470a_agents-net Creating 
+ Network p4-data-63dd85470a_models Creating 
+ Network p4-data-63dd85470a_models Creating 
+ Volume p4-data-63dd85470a_kafka-data Created 
+ Volume p4-data-63dd85470a_kafka-data Created 
+ Container p4-data-63dd85470a-kafka-1 Creating 
+ Network p4-data-63dd85470a_agents-net Created 
+ Network p4-data-63dd85470a_agents-net Created 
+ Network p4-data-63dd85470a_models Created 
+ Network p4-data-63dd85470a_models Created 
+ Container p4-data-63dd85470a-litellm-1 Creating 
+ Container p4-data-63dd85470a-kafka-1 Created 
+ Container p4-data-63dd85470a-litellm-1 Created 
+ Container p4-data-63dd85470a-kafka-1 Starting 
+ Container p4-data-63dd85470a-litellm-1 Starting 
+ Container p4-data-63dd85470a-kafka-1 Started 
+ Container p4-data-63dd85470a-litellm-1 Started 
+ Container p4-data-63dd85470a-litellm-1 Waiting 
+ Container p4-data-63dd85470a-kafka-1 Waiting 
+ Container p4-data-63dd85470a-kafka-1 Healthy 
+ Container p4-data-63dd85470a-litellm-1 Healthy 
+ Image p4-data-63dd85470a-mcp-knowledge Building 
+ Image p4-data-63dd85470a-research-agent Building 
+ Image p4-data-63dd85470a-sandbox-runner Building 
+ Image p4-data-63dd85470a-pipeline Building 
+ Image p4-data-63dd85470a-agent-api Building 
+ Image p4-data-63dd85470a-mcp-data Building 
+ Image p4-data-63dd85470a-mcp-actions Building 
+ Image p4-data-63dd85470a-mcp-data Built 
+ Image p4-data-63dd85470a-mcp-knowledge Built 
+ Image p4-data-63dd85470a-research-agent Built 
+ Image p4-data-63dd85470a-sandbox-runner Built 
+ Image p4-data-63dd85470a-pipeline Built 
+ Image p4-data-63dd85470a-agent-api Built 
+ Image p4-data-63dd85470a-mcp-actions Built 
+ Container p4-data-63dd85470a-mcp-knowledge-1 Creating 
+ Container p4-data-63dd85470a-mcp-data-1 Creating 
+ Container p4-data-63dd85470a-agent-api-1 Creating 
+ Container p4-data-63dd85470a-mcp-actions-1 Creating 
+ Container p4-data-63dd85470a-pipeline-1 Creating 
+ Container p4-data-63dd85470a-airflow-1 Creating 
+ Container p4-data-63dd85470a-connect-1 Creating 
+ Container p4-data-63dd85470a-research-agent-1 Creating 
+ Network p4-data-63dd85470a_sandbox-net Creating 
+ Network p4-data-63dd85470a_sandbox-net Creating 
+ Network p4-data-63dd85470a_sandbox-net Created 
+ Network p4-data-63dd85470a_sandbox-net Created 
+ Container p4-data-63dd85470a-sandbox-runner-1 Creating 
+ Container p4-data-63dd85470a-mcp-actions-1 Created 
+ Container p4-data-63dd85470a-agent-api-1 Created 
+ Container p4-data-63dd85470a-airflow-1 Created 
+ Container p4-data-63dd85470a-pipeline-1 Created 
+ Container p4-data-63dd85470a-sandbox-runner-1 Created 
+ Container p4-data-63dd85470a-mcp-knowledge-1 Created 
+ Container p4-data-63dd85470a-connect-1 Created 
+ Container p4-data-63dd85470a-research-agent-1 Created 
+ Container p4-data-63dd85470a-mcp-data-1 Created 
+ Container p4-data-63dd85470a-connect-1 Starting 
+ Container p4-data-63dd85470a-mcp-knowledge-1 Starting 
+ Container p4-data-63dd85470a-agent-api-1 Starting 
+ Container p4-data-63dd85470a-mcp-data-1 Starting 
+ Container p4-data-63dd85470a-mcp-actions-1 Starting 
+ Container p4-data-63dd85470a-sandbox-runner-1 Starting 
+ Container p4-data-63dd85470a-research-agent-1 Starting 
+ Container p4-data-63dd85470a-airflow-1 Starting 
+ Container p4-data-63dd85470a-pipeline-1 Starting 
+ Container p4-data-63dd85470a-connect-1 Started 
+ Container p4-data-63dd85470a-mcp-knowledge-1 Started 
+ Container p4-data-63dd85470a-agent-api-1 Started 
+ Container p4-data-63dd85470a-mcp-data-1 Started 
+ Container p4-data-63dd85470a-mcp-actions-1 Started 
+ Container p4-data-63dd85470a-sandbox-runner-1 Started 
+ Container p4-data-63dd85470a-research-agent-1 Started 
+ Container p4-data-63dd85470a-airflow-1 Started 
+ Container p4-data-63dd85470a-pipeline-1 Started 
+ Container p4-data-63dd85470a-mcp-knowledge-1 Waiting 
+ Container p4-data-63dd85470a-mcp-actions-1 Waiting 
+ Container p4-data-63dd85470a-sandbox-runner-1 Waiting 
+ Container p4-data-63dd85470a-research-agent-1 Waiting 
+ Container p4-data-63dd85470a-connect-1 Waiting 
+ Container p4-data-63dd85470a-mcp-data-1 Waiting 
+ Container p4-data-63dd85470a-airflow-1 Waiting 
+ Container p4-data-63dd85470a-agent-api-1 Waiting 
+ Container p4-data-63dd85470a-pipeline-1 Waiting 
+ Container p4-data-63dd85470a-agent-api-1 Healthy 
+ Container p4-data-63dd85470a-mcp-knowledge-1 Healthy 
+ Container p4-data-63dd85470a-mcp-data-1 Healthy 
+ Container p4-data-63dd85470a-sandbox-runner-1 Healthy 
+ Container p4-data-63dd85470a-research-agent-1 Healthy 
+ Container p4-data-63dd85470a-mcp-actions-1 Healthy 
+ Container p4-data-63dd85470a-connect-1 Healthy 
+ Container p4-data-63dd85470a-pipeline-1 Healthy 
+ Container p4-data-63dd85470a-airflow-1 Healthy 
+ Container p4-data-63dd85470a-scheduler-1 Creating 
+ Container p4-data-63dd85470a-scheduler-1 Created 
+ Container p4-data-63dd85470a-scheduler-1 Starting 
+ Container p4-data-63dd85470a-scheduler-1 Started 
+ Container p4-data-63dd85470a-scheduler-1 Waiting 
+ Container p4-data-63dd85470a-scheduler-1 Healthy 
+agent-api running healthy
+airflow running healthy
+connect running healthy
+kafka running healthy
+litellm running healthy
+mcp-actions running healthy
+mcp-data running healthy
+mcp-knowledge running healthy
+minio running healthy
+pipeline running healthy
+postgres running healthy
+qdrant running healthy
+research-agent running healthy
+sandbox-runner running healthy
+scheduler running healthy
+
+ Container p4-data-63dd85470a-vllm-embedding-1 Creating 
+ Container p4-data-63dd85470a-vllm-embedding-1 Created 
+ Container p4-data-63dd85470a-vllm-embedding-1 Starting 
+ Container p4-data-63dd85470a-vllm-embedding-1 Started 
+ Container p4-data-63dd85470a-vllm-embedding-1 Waiting 
+ Container p4-data-63dd85470a-vllm-embedding-1 Healthy 
+PASS CP1 liveness
+PASS CP1 invalid key and embedding scope denials
+PASS CP1 ordered finite 384-dimensional embeddings
+SKIP all chat requests including chat scope, unknown model, tool calling and synthesis
+PASS CP4 MCP catalogs, forwarded JWTs and explicit scope denials
+PASS CP6 authorized LiteLLM scrape and application key denials
+SKIP CP4 seeded legal retrieval, visibility and citation roundtrip
+
+agent-api running healthy
+airflow running healthy
+connect running healthy
+kafka running healthy
+litellm running healthy
+mcp-actions running healthy
+mcp-data running healthy
+mcp-knowledge running healthy
+minio running healthy
+pipeline running healthy
+postgres running healthy
+qdrant running healthy
+research-agent running healthy
+sandbox-runner running healthy
+scheduler running healthy
+vllm-embedding running healthy
+
+PASSED
+modules/platform/integration/test_checkpoints.py::test_cp2_snapshot_and_cp3_lakehouse  Container p4-data-63dd85470a-register-cdc-1 Creating 
+ Container p4-data-63dd85470a-register-cdc-1 Created 
+ Container p4-data-63dd85470a-register-cdc-1 Starting 
+ Container p4-data-63dd85470a-register-cdc-1 Started 
+PASS CP2 connector/tasks RUNNING; three topics; snapshot 200/2000/300; CP3 real MinIO Delta -> serving, SQL matches Gold, replay twice unchanged
+/home/airflow/.local/lib/python3.11/site-packages/airflow/configuration.py:872 FutureWarning: The auth_backends setting in [api] has had airflow.api.auth.backend.session added in the running config, which is needed by the UI. Please update your config before Apache Airflow 3.0.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/metrics/base_stats_logger.py:22 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/triggers/base.py:27 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+Airflow day28_lakehouse bronze_to_silver|success; cdc_to_bronze|success; contract_check|success; publish|success; silver_to_gold|success
+/home/airflow/.local/lib/python3.11/site-packages/airflow/configuration.py:872 FutureWarning: The auth_backends setting in [api] has had airflow.api.auth.backend.session added in the running config, which is needed by the UI. Please update your config before Apache Airflow 3.0.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/metrics/base_stats_logger.py:22 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/triggers/base.py:27 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+DagRun failed
+Airflow day28_lakehouse bronze_to_silver|success; cdc_to_bronze|success; contract_check|failed; publish|upstream_failed; silver_to_gold|upstream_failed
+PASS quarantine contains offending C-1002
+
+/home/airflow/.local/lib/python3.11/site-packages/airflow/configuration.py:872 FutureWarning: The auth_backends setting in [api] has had airflow.api.auth.backend.session added in the running config, which is needed by the UI. Please update your config before Apache Airflow 3.0.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/metrics/base_stats_logger.py:22 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/triggers/base.py:27 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+Airflow day28_lakehouse bronze_to_silver|success; cdc_to_bronze|success; contract_check|success; publish|success; silver_to_gold|success
+/home/airflow/.local/lib/python3.11/site-packages/airflow/configuration.py:872 FutureWarning: The auth_backends setting in [api] has had airflow.api.auth.backend.session added in the running config, which is needed by the UI. Please update your config before Apache Airflow 3.0.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/metrics/base_stats_logger.py:22 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/triggers/base.py:27 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+Airflow day28_lakehouse bronze_to_silver|success; cdc_to_bronze|success; contract_check|success; publish|success; silver_to_gold|success
+PASS CP3 real Airflow DAG update, contract failure blocks Gold/publish, quarantine, recovery, cascading delete and lineage
+PASSED
+modules/platform/integration/test_checkpoints.py::test_cp3_documents /home/airflow/.local/lib/python3.11/site-packages/airflow/configuration.py:872 FutureWarning: The auth_backends setting in [api] has had airflow.api.auth.backend.session added in the running config, which is needed by the UI. Please update your config before Apache Airflow 3.0.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/metrics/base_stats_logger.py:22 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/triggers/base.py:27 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+Airflow day28_documents legal__docs_bronze|success; legal__docs_contract|success; legal__docs_embed|success; legal__docs_silver|success; policies__docs_bronze|success; policies__docs_contract|success; policies__docs_embed|success; policies__docs_silver|success
+PASS CP3 B documents -> D local embeddings -> Qdrant -> C/gateway/A semantic credit-policy retrieval
+PASSED
+modules/platform/integration/test_checkpoints.py::test_cp4_cp5_without_chat mcp-data tools/list 5
+mcp-data viewer denied before DB access
+mcp-actions tools/list 1
+mcp-actions viewer denied before DB access
+mcp-knowledge tools/list 2
+PASS MCP rejects invalid and expired JWT
+
+PASS real Agent login, RBAC, threads lookup, run_python, blocked network and sandbox/probe
+PASS research Agent Card public, POST requires token
+PASS CP4 CRM, Gold/lineage and idempotent action through Agent -> gateway -> MCP -> Data (direct tool endpoint, not HITL)
+PASSED
+modules/platform/integration/test_checkpoints.py::test_provider_chat_hitl_memory SKIPPED Container p4-data-63dd85470a-minio-1 Stopping 
+ Container p4-data-63dd85470a-mcp-data-1 Stopping 
+ Container p4-data-63dd85470a-scheduler-1 Stopping 
+ Container p4-data-63dd85470a-register-cdc-1 Stopping 
+ Container p4-data-63dd85470a-sandbox-runner-1 Stopping 
+ Container p4-data-63dd85470a-postgres-1 Stopping 
+ Container p4-data-63dd85470a-qdrant-1 Stopping 
+ Container p4-data-63dd85470a-mcp-actions-1 Stopping 
+ Container p4-data-63dd85470a-mcp-knowledge-1 Stopping 
+ Container p4-data-63dd85470a-agent-api-1 Stopping 
+ Container p4-data-63dd85470a-research-agent-1 Stopping 
+ Container p4-data-63dd85470a-litellm-1 Stopping 
+ Container p4-data-63dd85470a-register-cdc-1 Stopped 
+ Container p4-data-63dd85470a-register-cdc-1 Removing 
+ Container p4-data-63dd85470a-register-cdc-1 Removed 
+ Container p4-data-63dd85470a-connect-1 Stopping 
+ Container p4-data-63dd85470a-minio-1 Stopped 
+ Container p4-data-63dd85470a-minio-1 Removing 
+ Container p4-data-63dd85470a-minio-1 Removed 
+ Container p4-data-63dd85470a-research-agent-1 Stopped 
+ Container p4-data-63dd85470a-research-agent-1 Removing 
+ Container p4-data-63dd85470a-research-agent-1 Removed 
+ Container p4-data-63dd85470a-qdrant-1 Stopped 
+ Container p4-data-63dd85470a-qdrant-1 Removing 
+ Container p4-data-63dd85470a-qdrant-1 Removed 
+ Container p4-data-63dd85470a-postgres-1 Stopped 
+ Container p4-data-63dd85470a-postgres-1 Removing 
+ Container p4-data-63dd85470a-postgres-1 Removed 
+ Container p4-data-63dd85470a-scheduler-1 Stopped 
+ Container p4-data-63dd85470a-scheduler-1 Removing 
+ Container p4-data-63dd85470a-sandbox-runner-1 Stopped 
+ Container p4-data-63dd85470a-sandbox-runner-1 Removing 
+ Container p4-data-63dd85470a-scheduler-1 Removed 
+ Container p4-data-63dd85470a-airflow-1 Stopping 
+ Container p4-data-63dd85470a-pipeline-1 Stopping 
+ Container p4-data-63dd85470a-sandbox-runner-1 Removed 
+ Container p4-data-63dd85470a-agent-api-1 Stopped 
+ Container p4-data-63dd85470a-agent-api-1 Removing 
+ Container p4-data-63dd85470a-agent-api-1 Removed 
+ Container p4-data-63dd85470a-connect-1 Stopped 
+ Container p4-data-63dd85470a-connect-1 Removing 
+ Container p4-data-63dd85470a-connect-1 Removed 
+ Container p4-data-63dd85470a-mcp-actions-1 Stopped 
+ Container p4-data-63dd85470a-mcp-actions-1 Removing 
+ Container p4-data-63dd85470a-mcp-actions-1 Removed 
+ Container p4-data-63dd85470a-mcp-knowledge-1 Stopped 
+ Container p4-data-63dd85470a-mcp-knowledge-1 Removing 
+ Container p4-data-63dd85470a-mcp-knowledge-1 Removed 
+ Container p4-data-63dd85470a-mcp-data-1 Stopped 
+ Container p4-data-63dd85470a-mcp-data-1 Removing 
+ Container p4-data-63dd85470a-mcp-data-1 Removed 
+ Container p4-data-63dd85470a-litellm-1 Stopped 
+ Container p4-data-63dd85470a-litellm-1 Removing 
+ Container p4-data-63dd85470a-litellm-1 Removed 
+ Container p4-data-63dd85470a-vllm-embedding-1 Stopping 
+ Container p4-data-63dd85470a-pipeline-1 Stopped 
+ Container p4-data-63dd85470a-pipeline-1 Removing 
+ Container p4-data-63dd85470a-pipeline-1 Removed 
+ Container p4-data-63dd85470a-kafka-1 Stopping 
+ Container p4-data-63dd85470a-vllm-embedding-1 Stopped 
+ Container p4-data-63dd85470a-vllm-embedding-1 Removing 
+ Container p4-data-63dd85470a-vllm-embedding-1 Removed 
+ Container p4-data-63dd85470a-kafka-1 Stopped 
+ Container p4-data-63dd85470a-kafka-1 Removing 
+ Container p4-data-63dd85470a-kafka-1 Removed 
+ Container p4-data-63dd85470a-airflow-1 Stopped 
+ Container p4-data-63dd85470a-airflow-1 Removing 
+ Container p4-data-63dd85470a-airflow-1 Removed 
+ Network p4-data-63dd85470a_sandbox-net Removing 
+ Network p4-data-63dd85470a_obs-net Removing 
+ Volume p4-data-63dd85470a_pg-data Removing 
+ Volume p4-data-63dd85470a_minio-data Removing 
+ Network p4-data-63dd85470a_models Removing 
+ Network p4-data-63dd85470a_core-net Removing 
+ Volume p4-data-63dd85470a_qdrant-data Removing 
+ Network p4-data-63dd85470a_agents-net Removing 
+ Volume p4-data-63dd85470a_kafka-data Removing 
+ Volume p4-data-63dd85470a_pg-data Removed 
+ Volume p4-data-63dd85470a_minio-data Removed 
+ Volume p4-data-63dd85470a_qdrant-data Removed 
+ Volume p4-data-63dd85470a_kafka-data Removed 
+ Network p4-data-63dd85470a_sandbox-net Removed 
+ Network p4-data-63dd85470a_obs-net Removed 
+ Network p4-data-63dd85470a_models Removed 
+ Network p4-data-63dd85470a_core-net Removed 
+ Network p4-data-63dd85470a_agents-net Removed 
+
+
+=================== 4 passed, 1 skipped in 197.75s (0:03:17) ===================
+
+exit_code=0
+
+CP3 scheduled publication
+UTC: 2026-12-15T18:01:52.568883+00:00
+test_checkpoints.py SHA256: c64c7e77f9619d8a500a540f28367d742a47d36e937fb6022dbab9eb703591d5
+Command: pytest modules/platform/integration/test_checkpoints.py -k scheduled_publication
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-8.3.5, pluggy-1.7.0 -- /home/rachal/.cache/uv/builds-v0/.tmpRHjsZH/bin/python
+rootdir: /home/rachal/projects/K5-Track2-DAY28-YQueFue-Capstone-Lab
+plugins: anyio-4.16.0
+collecting ... collected 6 items / 5 deselected / 1 selected
+
+modules/platform/integration/test_checkpoints.py::test_cp3_scheduled_publication data e01c7d6
+gateway-models e01c7d6
+ Image p4-data-e99dd312f3-minio Building 
+ Image p4-data-e99dd312f3-minio Built 
+ Volume p4-data-e99dd312f3_pg-data Creating 
+ Volume p4-data-e99dd312f3_minio-data Creating 
+ Volume p4-data-e99dd312f3_minio-data Creating 
+ Network p4-data-e99dd312f3_core-net Creating 
+ Network p4-data-e99dd312f3_core-net Creating 
+ Volume p4-data-e99dd312f3_qdrant-data Creating 
+ Volume p4-data-e99dd312f3_qdrant-data Creating 
+ Network p4-data-e99dd312f3_obs-net Creating 
+ Network p4-data-e99dd312f3_obs-net Creating 
+ Volume p4-data-e99dd312f3_pg-data Creating 
+ Volume p4-data-e99dd312f3_minio-data Created 
+ Volume p4-data-e99dd312f3_minio-data Created 
+ Volume p4-data-e99dd312f3_qdrant-data Created 
+ Volume p4-data-e99dd312f3_qdrant-data Created 
+ Volume p4-data-e99dd312f3_pg-data Created 
+ Volume p4-data-e99dd312f3_pg-data Created 
+ Network p4-data-e99dd312f3_obs-net Created 
+ Network p4-data-e99dd312f3_obs-net Created 
+ Network p4-data-e99dd312f3_core-net Created 
+ Network p4-data-e99dd312f3_core-net Created 
+ Container p4-data-e99dd312f3-qdrant-1 Creating 
+ Container p4-data-e99dd312f3-postgres-1 Creating 
+ Container p4-data-e99dd312f3-minio-1 Creating 
+ Container p4-data-e99dd312f3-minio-1 Created 
+ Container p4-data-e99dd312f3-qdrant-1 Created 
+ Container p4-data-e99dd312f3-postgres-1 Created 
+ Container p4-data-e99dd312f3-qdrant-1 Starting 
+ Container p4-data-e99dd312f3-postgres-1 Starting 
+ Container p4-data-e99dd312f3-minio-1 Starting 
+ Container p4-data-e99dd312f3-qdrant-1 Started 
+ Container p4-data-e99dd312f3-postgres-1 Started 
+ Container p4-data-e99dd312f3-minio-1 Started 
+ Container p4-data-e99dd312f3-postgres-1 Waiting 
+ Container p4-data-e99dd312f3-minio-1 Waiting 
+ Container p4-data-e99dd312f3-qdrant-1 Waiting 
+ Container p4-data-e99dd312f3-qdrant-1 Healthy 
+ Container p4-data-e99dd312f3-minio-1 Healthy 
+ Container p4-data-e99dd312f3-postgres-1 Healthy 
+ Network p4-data-e99dd312f3_agents-net Creating 
+ Network p4-data-e99dd312f3_agents-net Creating 
+ Network p4-data-e99dd312f3_models Creating 
+ Network p4-data-e99dd312f3_models Creating 
+ Volume p4-data-e99dd312f3_kafka-data Creating 
+ Volume p4-data-e99dd312f3_kafka-data Creating 
+ Volume p4-data-e99dd312f3_kafka-data Created 
+ Volume p4-data-e99dd312f3_kafka-data Created 
+ Container p4-data-e99dd312f3-kafka-1 Creating 
+ Network p4-data-e99dd312f3_agents-net Created 
+ Network p4-data-e99dd312f3_agents-net Created 
+ Network p4-data-e99dd312f3_models Created 
+ Network p4-data-e99dd312f3_models Created 
+ Container p4-data-e99dd312f3-litellm-1 Creating 
+ Container p4-data-e99dd312f3-kafka-1 Created 
+ Container p4-data-e99dd312f3-litellm-1 Created 
+ Container p4-data-e99dd312f3-litellm-1 Starting 
+ Container p4-data-e99dd312f3-kafka-1 Starting 
+ Container p4-data-e99dd312f3-litellm-1 Started 
+ Container p4-data-e99dd312f3-kafka-1 Started 
+ Container p4-data-e99dd312f3-kafka-1 Waiting 
+ Container p4-data-e99dd312f3-litellm-1 Waiting 
+ Container p4-data-e99dd312f3-kafka-1 Healthy 
+ Container p4-data-e99dd312f3-litellm-1 Healthy 
+ Image p4-data-e99dd312f3-pipeline Building 
+ Image p4-data-e99dd312f3-mcp-actions Building 
+ Image p4-data-e99dd312f3-sandbox-runner Building 
+ Image p4-data-e99dd312f3-mcp-data Building 
+ Image p4-data-e99dd312f3-mcp-knowledge Building 
+ Image p4-data-e99dd312f3-research-agent Building 
+ Image p4-data-e99dd312f3-agent-api Building 
+ Image p4-data-e99dd312f3-mcp-data Built 
+ Image p4-data-e99dd312f3-research-agent Built 
+ Image p4-data-e99dd312f3-mcp-actions Built 
+ Image p4-data-e99dd312f3-pipeline Built 
+ Image p4-data-e99dd312f3-sandbox-runner Built 
+ Image p4-data-e99dd312f3-mcp-knowledge Built 
+ Image p4-data-e99dd312f3-agent-api Built 
+ Container p4-data-e99dd312f3-mcp-data-1 Creating 
+ Container p4-data-e99dd312f3-mcp-actions-1 Creating 
+ Container p4-data-e99dd312f3-mcp-knowledge-1 Creating 
+ Container p4-data-e99dd312f3-research-agent-1 Creating 
+ Container p4-data-e99dd312f3-pipeline-1 Creating 
+ Container p4-data-e99dd312f3-airflow-1 Creating 
+ Container p4-data-e99dd312f3-connect-1 Creating 
+ Container p4-data-e99dd312f3-agent-api-1 Creating 
+ Network p4-data-e99dd312f3_sandbox-net Creating 
+ Network p4-data-e99dd312f3_sandbox-net Creating 
+ Network p4-data-e99dd312f3_sandbox-net Created 
+ Network p4-data-e99dd312f3_sandbox-net Created 
+ Container p4-data-e99dd312f3-sandbox-runner-1 Creating 
+ Container p4-data-e99dd312f3-mcp-data-1 Created 
+ Container p4-data-e99dd312f3-mcp-knowledge-1 Created 
+ Container p4-data-e99dd312f3-research-agent-1 Created 
+ Container p4-data-e99dd312f3-agent-api-1 Created 
+ Container p4-data-e99dd312f3-airflow-1 Created 
+ Container p4-data-e99dd312f3-connect-1 Created 
+ Container p4-data-e99dd312f3-pipeline-1 Created 
+ Container p4-data-e99dd312f3-mcp-actions-1 Created 
+ Container p4-data-e99dd312f3-sandbox-runner-1 Created 
+ Container p4-data-e99dd312f3-agent-api-1 Starting 
+ Container p4-data-e99dd312f3-mcp-actions-1 Starting 
+ Container p4-data-e99dd312f3-airflow-1 Starting 
+ Container p4-data-e99dd312f3-research-agent-1 Starting 
+ Container p4-data-e99dd312f3-connect-1 Starting 
+ Container p4-data-e99dd312f3-mcp-knowledge-1 Starting 
+ Container p4-data-e99dd312f3-mcp-data-1 Starting 
+ Container p4-data-e99dd312f3-sandbox-runner-1 Starting 
+ Container p4-data-e99dd312f3-pipeline-1 Starting 
+ Container p4-data-e99dd312f3-agent-api-1 Started 
+ Container p4-data-e99dd312f3-mcp-actions-1 Started 
+ Container p4-data-e99dd312f3-airflow-1 Started 
+ Container p4-data-e99dd312f3-research-agent-1 Started 
+ Container p4-data-e99dd312f3-connect-1 Started 
+ Container p4-data-e99dd312f3-mcp-knowledge-1 Started 
+ Container p4-data-e99dd312f3-sandbox-runner-1 Started 
+ Container p4-data-e99dd312f3-mcp-data-1 Started 
+ Container p4-data-e99dd312f3-pipeline-1 Started 
+ Container p4-data-e99dd312f3-pipeline-1 Waiting 
+ Container p4-data-e99dd312f3-sandbox-runner-1 Waiting 
+ Container p4-data-e99dd312f3-airflow-1 Waiting 
+ Container p4-data-e99dd312f3-research-agent-1 Waiting 
+ Container p4-data-e99dd312f3-agent-api-1 Waiting 
+ Container p4-data-e99dd312f3-connect-1 Waiting 
+ Container p4-data-e99dd312f3-mcp-actions-1 Waiting 
+ Container p4-data-e99dd312f3-mcp-knowledge-1 Waiting 
+ Container p4-data-e99dd312f3-mcp-data-1 Waiting 
+ Container p4-data-e99dd312f3-agent-api-1 Healthy 
+ Container p4-data-e99dd312f3-research-agent-1 Healthy 
+ Container p4-data-e99dd312f3-mcp-actions-1 Healthy 
+ Container p4-data-e99dd312f3-mcp-knowledge-1 Healthy 
+ Container p4-data-e99dd312f3-mcp-data-1 Healthy 
+ Container p4-data-e99dd312f3-sandbox-runner-1 Healthy 
+ Container p4-data-e99dd312f3-connect-1 Healthy 
+ Container p4-data-e99dd312f3-pipeline-1 Healthy 
+ Container p4-data-e99dd312f3-airflow-1 Healthy 
+ Container p4-data-e99dd312f3-scheduler-1 Creating 
+ Container p4-data-e99dd312f3-scheduler-1 Created 
+ Container p4-data-e99dd312f3-scheduler-1 Starting 
+ Container p4-data-e99dd312f3-scheduler-1 Started 
+ Container p4-data-e99dd312f3-scheduler-1 Waiting 
+ Container p4-data-e99dd312f3-scheduler-1 Healthy 
+agent-api running healthy
+airflow running healthy
+connect running healthy
+kafka running healthy
+litellm running healthy
+mcp-actions running healthy
+mcp-data running healthy
+mcp-knowledge running healthy
+minio running healthy
+pipeline running healthy
+postgres running healthy
+qdrant running healthy
+research-agent running healthy
+sandbox-runner running healthy
+scheduler running healthy
+
+ Container p4-data-e99dd312f3-register-cdc-1 Creating 
+ Container p4-data-e99dd312f3-register-cdc-1 Created 
+ Container p4-data-e99dd312f3-register-cdc-1 Starting 
+ Container p4-data-e99dd312f3-register-cdc-1 Started 
+/home/airflow/.local/lib/python3.11/site-packages/airflow/configuration.py:872 FutureWarning: The auth_backends setting in [api] has had airflow.api.auth.backend.session added in the running config, which is needed by the UI. Please update your config before Apache Airflow 3.0.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/metrics/base_stats_logger.py:22 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/triggers/base.py:27 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/configuration.py:872 FutureWarning: The auth_backends setting in [api] has had airflow.api.auth.backend.session added in the running config, which is needed by the UI. Please update your config before Apache Airflow 3.0.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/metrics/base_stats_logger.py:22 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+/home/airflow/.local/lib/python3.11/site-packages/airflow/triggers/base.py:27 RemovedInAirflow3Warning: Timer and timing metrics publish in seconds were deprecated. It is enabled by default from Airflow 3 onwards. Enable timer_unit_consistency to publish all the timer and timing metrics in milliseconds.
+PASS CP3 scheduler automatically publishes CDC update in 10.4s; no manual pipeline step
+PASSED Container p4-data-e99dd312f3-register-cdc-1 Stopping 
+ Container p4-data-e99dd312f3-minio-1 Stopping 
+ Container p4-data-e99dd312f3-qdrant-1 Stopping 
+ Container p4-data-e99dd312f3-scheduler-1 Stopping 
+ Container p4-data-e99dd312f3-postgres-1 Stopping 
+ Container p4-data-e99dd312f3-litellm-1 Stopping 
+ Container p4-data-e99dd312f3-agent-api-1 Stopping 
+ Container p4-data-e99dd312f3-mcp-data-1 Stopping 
+ Container p4-data-e99dd312f3-research-agent-1 Stopping 
+ Container p4-data-e99dd312f3-sandbox-runner-1 Stopping 
+ Container p4-data-e99dd312f3-mcp-actions-1 Stopping 
+ Container p4-data-e99dd312f3-mcp-knowledge-1 Stopping 
+ Container p4-data-e99dd312f3-register-cdc-1 Stopped 
+ Container p4-data-e99dd312f3-register-cdc-1 Removing 
+ Container p4-data-e99dd312f3-register-cdc-1 Removed 
+ Container p4-data-e99dd312f3-connect-1 Stopping 
+ Container p4-data-e99dd312f3-minio-1 Stopped 
+ Container p4-data-e99dd312f3-minio-1 Removing 
+ Container p4-data-e99dd312f3-minio-1 Removed 
+ Container p4-data-e99dd312f3-qdrant-1 Stopped 
+ Container p4-data-e99dd312f3-qdrant-1 Removing 
+ Container p4-data-e99dd312f3-qdrant-1 Removed 
+ Container p4-data-e99dd312f3-research-agent-1 Stopped 
+ Container p4-data-e99dd312f3-research-agent-1 Removing 
+ Container p4-data-e99dd312f3-research-agent-1 Removed 
+ Container p4-data-e99dd312f3-postgres-1 Stopped 
+ Container p4-data-e99dd312f3-postgres-1 Removing 
+ Container p4-data-e99dd312f3-postgres-1 Removed 
+ Container p4-data-e99dd312f3-connect-1 Stopped 
+ Container p4-data-e99dd312f3-connect-1 Removing 
+ Container p4-data-e99dd312f3-connect-1 Removed 
+ Container p4-data-e99dd312f3-sandbox-runner-1 Stopped 
+ Container p4-data-e99dd312f3-sandbox-runner-1 Removing 
+ Container p4-data-e99dd312f3-sandbox-runner-1 Removed 
+ Container p4-data-e99dd312f3-mcp-data-1 Stopped 
+ Container p4-data-e99dd312f3-mcp-data-1 Removing 
+ Container p4-data-e99dd312f3-mcp-data-1 Removed 
+ Container p4-data-e99dd312f3-agent-api-1 Stopped 
+ Container p4-data-e99dd312f3-agent-api-1 Removing 
+ Container p4-data-e99dd312f3-agent-api-1 Removed 
+ Container p4-data-e99dd312f3-mcp-actions-1 Stopped 
+ Container p4-data-e99dd312f3-mcp-actions-1 Removing 
+ Container p4-data-e99dd312f3-mcp-actions-1 Removed 
+ Container p4-data-e99dd312f3-mcp-knowledge-1 Stopped 
+ Container p4-data-e99dd312f3-mcp-knowledge-1 Removing 
+ Container p4-data-e99dd312f3-mcp-knowledge-1 Removed 
+ Container p4-data-e99dd312f3-litellm-1 Stopped 
+ Container p4-data-e99dd312f3-litellm-1 Removing 
+ Container p4-data-e99dd312f3-litellm-1 Removed 
+ Container p4-data-e99dd312f3-scheduler-1 Stopped 
+ Container p4-data-e99dd312f3-scheduler-1 Removing 
+ Container p4-data-e99dd312f3-scheduler-1 Removed 
+ Container p4-data-e99dd312f3-airflow-1 Stopping 
+ Container p4-data-e99dd312f3-pipeline-1 Stopping 
+ Container p4-data-e99dd312f3-pipeline-1 Stopped 
+ Container p4-data-e99dd312f3-pipeline-1 Removing 
+ Container p4-data-e99dd312f3-pipeline-1 Removed 
+ Container p4-data-e99dd312f3-kafka-1 Stopping 
+ Container p4-data-e99dd312f3-kafka-1 Stopped 
+ Container p4-data-e99dd312f3-kafka-1 Removing 
+ Container p4-data-e99dd312f3-airflow-1 Stopped 
+ Container p4-data-e99dd312f3-airflow-1 Removing 
+ Container p4-data-e99dd312f3-kafka-1 Removed 
+ Container p4-data-e99dd312f3-airflow-1 Removed 
+ Volume p4-data-e99dd312f3_pg-data Removing 
+ Network p4-data-e99dd312f3_core-net Removing 
+ Volume p4-data-e99dd312f3_kafka-data Removing 
+ Volume p4-data-e99dd312f3_minio-data Removing 
+ Network p4-data-e99dd312f3_models Removing 
+ Network p4-data-e99dd312f3_agents-net Removing 
+ Network p4-data-e99dd312f3_obs-net Removing 
+ Volume p4-data-e99dd312f3_qdrant-data Removing 
+ Network p4-data-e99dd312f3_sandbox-net Removing 
+ Volume p4-data-e99dd312f3_pg-data Removed 
+ Volume p4-data-e99dd312f3_kafka-data Removed 
+ Volume p4-data-e99dd312f3_minio-data Removed 
+ Volume p4-data-e99dd312f3_qdrant-data Removed 
+ Network p4-data-e99dd312f3_core-net Removed 
+ Network p4-data-e99dd312f3_models Removed 
+ Network p4-data-e99dd312f3_agents-net Removed 
+ Network p4-data-e99dd312f3_obs-net Removed 
+ Network p4-data-e99dd312f3_sandbox-net Removed 
+
+
+================= 1 passed, 5 deselected in 100.50s (0:01:40) ==================
+
+exit_code=0
+
+Command: python3 modules/data/seed/generate.py --seed 28 --check (two runs)
+seed khớp file hiện có
+seed khớp file hiện có
+
+Command: python3 modules/gateway-models/scripts/models.py --check
+Verified sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 @ e8f8c211226b894fcb81acc59f3b34ba3efd5f42
