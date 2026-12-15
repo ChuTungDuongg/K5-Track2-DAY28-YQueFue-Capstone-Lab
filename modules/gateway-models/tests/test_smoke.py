@@ -29,6 +29,13 @@ ADMIN = CREDS["LITELLM_MASTER_KEY"]
 SECRET = CREDS["JWT_SECRET"]
 FIXED_NOW = 1_800_000_000
 
+
+def route_denial(path):
+    return httpx.Response(403, json={
+        "detail": "Virtual key is not allowed to call this route. Only allowed to call routes: "
+                  f"['/other']. Tried to call route: {path}",
+    })
+
 LEGAL = {
     "public_doc_id": "DOC-PUBLIC",
     "restricted_doc_id": "DOC-RESTRICTED",
@@ -86,10 +93,10 @@ class FixtureGateway:
     def model(self, path, body, key):
         if key == smoke.INVALID_KEY:
             return httpx.Response(401)
-        if key == self.metrics_key:
-            return httpx.Response(403)
-        if (path == smoke.CHAT_PATH and (key in (PIPELINE, KNOWLEDGE) or body["model"] != "llm")
+        if (key == self.metrics_key or path == smoke.CHAT_PATH and key in (PIPELINE, KNOWLEDGE)
                 or path == smoke.EMBED_PATH and key in (AGENT, RESEARCH)):
+            return route_denial(path)
+        if path == smoke.CHAT_PATH and body["model"] != "llm":
             return httpx.Response(403, json={"error": {"type": smoke.MODEL_DENIAL}})
         if path == smoke.EMBED_PATH:
             phrases = body["input"] if isinstance(body["input"], list) else [body["input"]]
@@ -121,7 +128,8 @@ class FixtureGateway:
         def envelope(result, *, sse=False):
             message = {"jsonrpc": "2.0", "id": body["id"], "result": result}
             if not sse:
-                return httpx.Response(200, json=message)
+                return httpx.Response(200, headers={"content-type": "application/json"},
+                                      stream=httpx.ByteStream(json.dumps(message).encode()))
             packed = json.dumps(message, ensure_ascii=False)
             return httpx.Response(200, headers={"content-type": "text/event-stream; charset=utf-8"},
                                   text=f": comment\nevent: message\ndata: {packed}\n\n")
@@ -205,6 +213,42 @@ def test_smoke_through_http_boundary(monkeypatch, capsys, fixture, dedicated):
     assert not any(value in output for value in CREDS.values())
     assert "protected fixture context" not in output
     assert (("GET", "/key/list") in gateway.calls) == dedicated
+
+
+def test_no_provider_skips_all_chat(monkeypatch, capsys):
+    monkeypatch.setattr(smoke.time, "time", lambda: FIXED_NOW)
+    gateway = FixtureGateway()
+    with http_client(gateway) as http:
+        smoke.run(http, CREDS, no_provider=True)
+    assert ("POST", smoke.CHAT_PATH) not in gateway.calls
+    assert "SKIP all chat requests" in capsys.readouterr().out
+
+
+def test_route_denial_does_not_prove_unknown_model_rejection():
+    gateway = FixtureGateway()
+
+    def handler(request):
+        return route_denial(request.url.path) if request.url.path == smoke.CHAT_PATH else gateway(request)
+
+    with http_client(handler) as http, pytest.raises(smoke.SmokeError, match="unexpected rejection category"):
+        smoke.run(http, CREDS)
+
+
+def test_unrelated_403_is_not_a_model_or_route_denial():
+    with http_client(lambda _: httpx.Response(403, json={"error": {"message": "unrelated"}})) as http:
+        with pytest.raises(smoke.SmokeError, match="unexpected rejection category"):
+            smoke.expect_rejection(lambda: smoke.embeddings(http, AGENT, "fixture", 1),
+                                   smoke.MODEL_DENIAL, smoke.ROUTE_DENIAL)
+
+
+def test_scrape_checks_every_sample_for_private_labels():
+    def handler(request):
+        if request.headers.get("authorization") == f"Bearer {METRICS}":
+            return httpx.Response(200, text='litellm_ok 1\nlitellm_tokens{user_agent="private"} 2\n')
+        return httpx.Response(401)
+
+    with http_client(handler) as http, pytest.raises(smoke.SmokeError, match="sensitive label"):
+        smoke.check_metrics(http, CREDS, SECRET)
 
 
 @pytest.mark.parametrize("error_text", [

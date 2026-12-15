@@ -40,6 +40,7 @@ def test_network_and_model_lock():
     vllm = services["vllm-embedding"]
     assert vllm["image"] == "vllm/vllm-openai-cpu:v0.35.0"
     assert vllm["networks"] == ["models"] and "ports" not in vllm
+    assert vllm["shm_size"] == "512m"
     assert vllm["volumes"][0]["read_only"]
     assert vllm["volumes"][0]["source"] == f"./models/{REVISION}"
     assert vllm["environment"]["HF_HUB_OFFLINE"] == "1"
@@ -65,6 +66,12 @@ def test_gateway_and_consumers():
     assert config["litellm_settings"]["turn_off_message_logging"]
     assert config["litellm_settings"]["require_auth_for_metrics_endpoint"]
     assert config["litellm_settings"]["callbacks"] == ["prometheus", "telemetry.handler"]
+    settings = config["litellm_settings"]
+    assert list(settings).index("prometheus_exclude_labels") < list(settings).index("callbacks")
+    excluded = set(settings["prometheus_exclude_labels"])
+    assert {"user", "end_user", "user_email", "user_alias", "hashed_api_key", "client_ip", "user_agent",
+            "requested_model", "tag", "route", "mcp_tool_name", "mcp_server_name", "api_base"} <= excluded
+    assert excluded.isdisjoint({"model_group", "api_key_alias", "status_code", "exception_status"})
     models = {item["model_name"]: item["litellm_params"] for item in config["model_list"]}
     assert models["llm"]["api_key"] == "os.environ/LLM_API_KEY"
     assert models["llm"]["model"] == "os.environ/LLM_MODEL"

@@ -52,7 +52,8 @@ Phụ trách bởi **Người A (MCP)** trên nhánh `feat/mcp`. Triển khai **
 ### `mcp-knowledge`
 6. `search_documents(query: str, top_k: int = 5, category?: str)` -> `{query, role, allowed_min_roles, count, results}`
    - Gọi `POST {LITELLM_URL}/v1/embeddings` với `model=EMBED_MODEL` (`embed`) và kiểm tra đúng `EMBED_DIM` (`384`).
-7. `get_document(doc_id: str)` -> `{document: {doc_id, title, category, min_role, content}}`
+   - Cả tìm kiếm và tra cứu theo ID giữ nguyên đối tượng `citation` nếu có trong payload Qdrant.
+7. `get_document(doc_id: str)` -> `{document: {doc_id, title, category, min_role, content, citation?}}`
    - Nếu không tồn tại hoặc vượt `min_role` của người gọi -> trả lỗi `NOT_FOUND`.
 
 ### `mcp-actions`
