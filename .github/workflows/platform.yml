@@ -1,10 +1,10 @@
 name: Platform
 on:
   pull_request:
-    paths: ["modules/platform/**", "compose.yaml", "Makefile", ".env.example", ".github/workflows/platform.yml"]
+    paths: ["modules/platform/**", "modules/mcp/**", "modules/*/compose.yaml", "compose.yaml", "Makefile", ".env.example", ".github/workflows/platform.yml"]
   push:
-    branches: [main]
-    paths: ["modules/platform/**", "compose.yaml", "Makefile", ".env.example", ".github/workflows/platform.yml"]
+    branches: [main, "feat/**"]
+    paths: ["modules/platform/**", "modules/mcp/**", "modules/*/compose.yaml", "compose.yaml", "Makefile", ".env.example", ".github/workflows/platform.yml"]
 permissions:
   contents: read
 jobs:
@@ -26,3 +26,6 @@ jobs:
           python3 -B -m unittest discover -s modules/platform/tests -p 'test_acceptance_runner.py'
       - name: Sandbox Docker tests
         run: make test-sandbox
+      - name: MCP tests
+        working-directory: modules/mcp
+        run: uv run --python 3.12 --extra dev python -B -m pytest -q -p no:cacheprovider

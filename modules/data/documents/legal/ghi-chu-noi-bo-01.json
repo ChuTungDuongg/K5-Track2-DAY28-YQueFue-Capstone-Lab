@@ -1,0 +1,24 @@
+{
+  "document_key": "NOTE-NOIBO-01",
+  "source_type": "internal",
+  "title": "Ghi chú nội bộ nhóm: lưu ý khi tư vấn thời giờ làm việc (dữ liệu thử, hư cấu)",
+  "document_no": "NOIBO-01/2026",
+  "issuer": "Nhóm YQueFue (nội bộ)",
+  "issued_date": "2026-12-15",
+  "effective_from": null,
+  "effective_to": null,
+  "effective_status": "noi_bo",
+  "version": "2026-12-15",
+  "source_url": "",
+  "checked_at": "2026-12-15",
+  "checked_by": "B",
+  "verification_note": "Ghi chú hạn chế do nhóm tự tạo để thử phân quyền (L07). Không phải văn bản pháp luật.",
+  "min_role": "analyst",
+  "articles": [
+    {
+      "article": "1",
+      "title": "Lưu ý nội bộ",
+      "text": "MẬT-NỘI-BỘ: Khi khách hỏi về tuần làm việc theo tuần, luôn mở lại Điều 105 Bộ luật Lao động 2019 và kiểm khoản 2 trước khi trả lời. Danh sách khách đang được tư vấn: KH-THU-01, KH-THU-02 (mã giả lập)."
+    }
+  ]
+}

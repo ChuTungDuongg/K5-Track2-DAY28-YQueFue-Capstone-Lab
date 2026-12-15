@@ -13,6 +13,8 @@ from agent_api.tools import build_tools, short_name
 
 
 def _llm() -> ChatOpenAI:
+    if not settings.litellm_api_key or not settings.litellm_api_key.strip():
+        raise RuntimeError("LiteLLM key missing")
     return ChatOpenAI(
         model="llm",
         api_key=settings.litellm_api_key,

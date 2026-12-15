@@ -1,0 +1,73 @@
+# Merge from repo root. Platform supplies postgres unless compose.dev.yaml is added.
+services:
+  vllm-embedding:
+    image: vllm/vllm-openai-cpu:v0.35.0
+    command:
+      - /models/embed
+      - --runner
+      - pooling
+      - --served-model-name
+      - embed
+      - --max-model-len
+      - "512"
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      VLLM_NO_USAGE_STATS: "1"
+      # Sentence Transformers defaults to 128. This pinned BERT has 512 positions.
+      VLLM_ALLOW_LONG_MAX_MODEL_LEN: "1"
+      VLLM_CPU_KVCACHE_SPACE: "1"
+    volumes:
+      - type: bind
+        source: ./models/e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+        target: /models/embed
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [models]
+    shm_size: 512m
+    mem_limit: 5g
+    logging:
+      driver: none
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      start_period: 90s
+      interval: 10s
+      timeout: 5s
+      retries: 24
+
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.111.0
+    command: ["--config", "/gateway/config.yaml", "--host", "0.0.0.0", "--port", "4000"]
+    env_file:
+      - ./.llm.env
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?run make init-env}
+      DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:?run make init-env}@postgres:5432/litellm
+      LITELLM_LOG: ERROR
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      LITELLM_MCP_CLIENT_TIMEOUT: "25"
+      LITELLM_MCP_TOOL_LISTING_TIMEOUT: "10"
+      GATEWAY_LANGFUSE_PUBLIC_KEY: ${GATEWAY_LANGFUSE_PUBLIC_KEY:-}
+      GATEWAY_LANGFUSE_SECRET_KEY: ${GATEWAY_LANGFUSE_SECRET_KEY:-}
+    volumes:
+      - ./modules/gateway-models/litellm:/gateway:ro
+    ports:
+      - "127.0.0.1:28108:4000"
+    networks: [core-net, agents-net, obs-net, models]
+    mem_limit: 2g
+    logging:
+      driver: none
+    depends_on:
+      vllm-embedding:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=4)"]
+      start_period: 60s
+      interval: 10s
+      timeout: 5s
+      retries: 12

@@ -11,13 +11,13 @@ from fastapi.responses import Response
 from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
 
 from agent_api.metrics import a2a_tasks_total
+from agent_api.mcp_client import mcp_call
 
 JWT_SECRET = os.environ.get("JWT_SECRET", "dev-only-change-me-24chars")
 JWT_ISS = os.environ.get("JWT_ISS", "vin-day28")
 A2A_TOKEN = os.environ.get("A2A_TOKEN", "a2a")
 LITELLM_BASE_URL = os.environ.get("LITELLM_BASE_URL", "http://litellm:4000")
-LITELLM_API_KEY = os.environ.get("LITELLM_API_KEY", "sk-research")
-MCP_KNOWLEDGE_URL = os.environ.get("MCP_KNOWLEDGE_URL", "http://mcp-knowledge:8000/mcp")
+LITELLM_API_KEY = os.environ.get("LITELLM_API_KEY", "")
 PUBLIC_URL = os.environ.get("A2A_PUBLIC_URL", "http://research-agent:8000/")
 
 app = FastAPI(title="research-agent")
@@ -77,24 +77,13 @@ async def agent_card() -> dict[str, Any]:
 
 
 async def _search_docs(question: str, token: str) -> Any:
-    payload = {
-        "jsonrpc": "2.0",
-        "id": "1",
-        "method": "tools/call",
-        "params": {"name": "search_documents", "arguments": {"query": question, "top_k": 4}},
-    }
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        resp = await client.post(
-            MCP_KNOWLEDGE_URL,
-            json=payload,
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
-            },
-        )
-        resp.raise_for_status()
-        return resp.json()
+    return await mcp_call(
+        "search_documents",
+        {"query": question, "top_k": 4},
+        token,
+        base_url=LITELLM_BASE_URL,
+        api_key=LITELLM_API_KEY,
+    )
 
 
 async def _summarize(question: str, hits: Any) -> str:
@@ -153,12 +142,18 @@ async def jsonrpc(request: Request, authorization: str | None = Header(default=N
     try:
         token = _issue_research_jwt()
         hits = await _search_docs(question, token)
-        answer = await _summarize(question, hits)
-        sources: list[str] = []
-        raw = str(hits)
-        for token_s in raw.replace(",", " ").split():
-            if token_s.startswith("DOC-"):
-                sources.append(token_s.strip("[]\"'"))
+        if not isinstance(hits, dict) or not isinstance(hits.get("results"), list):
+            raise RuntimeError("invalid search result")
+        documents = hits["results"]
+        if any(
+            not isinstance(doc, dict)
+            or not isinstance(doc.get("doc_id"), str)
+            or not doc["doc_id"].strip()
+            for doc in documents
+        ):
+            raise RuntimeError("invalid search document")
+        sources = [doc["doc_id"] for doc in documents]
+        answer = await _summarize(question, hits) if documents else "Không tìm thấy tài liệu phù hợp."
         a2a_tasks_total.labels(outcome="ok").inc()
         return {
             "jsonrpc": "2.0",
@@ -167,14 +162,14 @@ async def jsonrpc(request: Request, authorization: str | None = Header(default=N
                 "status": "completed",
                 "artifacts": [
                     {"name": "answer", "parts": [{"kind": "text", "text": answer}]},
-                    {"name": "sources", "parts": [{"kind": "data", "data": {"doc_ids": sources}}]},
+                    {"name": "sources", "parts": [{"kind": "data", "data": {"doc_ids": sources, "documents": documents}}]},
                 ],
             },
         }
-    except Exception as exc:
+    except Exception:
         a2a_tasks_total.labels(outcome="error").inc()
         return {
             "jsonrpc": "2.0",
             "id": req_id,
-            "result": {"status": "failed", "message": str(exc)[:300]},
+            "result": {"status": "failed", "message": "research service failed"},
         }
