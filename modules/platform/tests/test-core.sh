@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Chỉ dùng project tạm cho cả khởi tạo, restart và dọn volume.
 set -euo pipefail
-project="p1-$(cat /proc/sys/kernel/random/uuid)"
+project="p1-$(python3 -c 'from uuid import uuid4; print(uuid4().hex)')"
 tmp=$(mktemp -d)
 platform=modules/platform
 dc=(docker compose -p "$project" --env-file "$tmp/.env" -f compose.yaml
