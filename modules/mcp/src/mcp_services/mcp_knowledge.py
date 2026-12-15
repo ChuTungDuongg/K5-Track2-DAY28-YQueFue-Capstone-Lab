@@ -30,6 +30,11 @@ DOC_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{1,99}$")
 VALID_CATEGORIES = frozenset(
     {"credit", "order", "data", "ops", "privacy", "agent", "vendor", "legal"}
 )
+LEGAL_REFERENCES = {
+    "document_no": re.compile(r"\b\d+/\d{4}/[A-ZĐ][A-ZĐ0-9-]*\b", re.IGNORECASE),
+    "article": re.compile(r"\bđiều\s+(\d+[a-z]?)\b", re.IGNORECASE),
+    "clause": re.compile(r"\bkhoản\s+(\d+[a-z]?)\b", re.IGNORECASE),
+}
 
 
 class EmbeddingClient(Protocol):
@@ -52,6 +57,7 @@ class QdrantKnowledgeStore(Protocol):
         allowed_roles: Sequence[str],
         top_k: int,
         category: str | None = None,
+        query_text: str = "",
     ) -> list[dict[str, Any]]: ...
 
     def get_by_doc_id(
@@ -195,6 +201,7 @@ class QdrantClientStore:
         allowed_roles: Sequence[str],
         top_k: int,
         category: str | None = None,
+        query_text: str = "",
     ) -> list[dict[str, Any]]:
         must_conditions: list[models.Condition] = [
             models.FieldCondition(
@@ -209,6 +216,17 @@ class QdrantClientStore:
                     match=models.MatchValue(value=category),
                 )
             )
+        if category == "legal":
+            has_single_article = len(set(LEGAL_REFERENCES["article"].findall(query_text.casefold()))) == 1
+            for field, pattern in LEGAL_REFERENCES.items():
+                if field == "clause" and not has_single_article:
+                    continue
+                matches = {match.upper() if field == "document_no" else match.lower()
+                           for match in pattern.findall(query_text)}
+                if len(matches) == 1:
+                    must_conditions.append(
+                        models.FieldCondition(key=field, match=models.MatchValue(value=matches.pop()))
+                    )
 
         query_filter = models.Filter(must=must_conditions)
         try:
@@ -359,6 +377,7 @@ def build_mcp_knowledge_server(
                 allowed_roles=allowed_roles,
                 top_k=top_k,
                 category=clean_category,
+                query_text=clean_query,
             )
             return {
                 "query": clean_query,
