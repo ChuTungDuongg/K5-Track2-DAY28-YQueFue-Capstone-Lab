@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from typing import Any
 
@@ -58,10 +59,29 @@ def _parse_sse_or_json(text: str) -> Any:
 
 
 def _error_from_text(text: str) -> MCPFailure:
-    upper = text.upper()
-    if "UNAUTHORIZED" in upper:
+    # Match only known gateway and upstream error messages, not incidental
+    # words in protocol errors, serialized payloads, or private context.
+    message = text.strip()
+    if re.match(r"^(?:Error: )?UNAUTHORIZED(?:\s*:|$)", message, re.IGNORECASE):
         return MCPUnauthorized()
-    if "FORBIDDEN" in upper or "USER NOT ALLOWED TO CALL THIS TOOL" in upper:
+    if re.match(r"^(?:Error: )?FORBIDDEN(?:\s*:|$)", message, re.IGNORECASE):
+        return MCPForbidden()
+    if re.fullmatch(r"Error: upstream authentication required \(HTTP 401\)", message, re.IGNORECASE):
+        return MCPUnauthorized()
+    if re.fullmatch(r"Error: upstream authentication required \(HTTP 403\)", message, re.IGNORECASE):
+        return MCPForbidden()
+    if message.casefold() in {
+        "user not allowed to call this tool.",
+        "error: user not allowed to call this tool.",
+        "access denied",
+        "permission denied",
+    }:
+        return MCPForbidden()
+    if re.match(
+        r"^(?:Error: )?The key is not allowed to access the requested MCP servers:",
+        message,
+        re.IGNORECASE,
+    ):
         return MCPForbidden()
     return MCPFailure()
 
@@ -70,7 +90,14 @@ def _unwrap(result: Any) -> Any:
     if not isinstance(result, dict):
         raise MCPFailure()
     if result.get("isError") is True or result.get("is_error") is True:
-        raise _error_from_text(json.dumps(result, ensure_ascii=False))
+        content = result.get("content")
+        if isinstance(content, list):
+            for part in content:
+                if isinstance(part, dict) and isinstance(part.get("text"), str):
+                    error = _error_from_text(part["text"])
+                    if type(error) is not MCPFailure:
+                        raise error
+        raise MCPFailure()
     structured = result.get("structuredContent", result.get("structured_content"))
     if structured is not None:
         if isinstance(structured, dict) and (structured.get("isError") is True or structured.get("is_error") is True):
@@ -102,7 +129,7 @@ async def mcp_call(
     if kind is None:
         raise ValueError("unknown MCP tool")
     key = settings.litellm_api_key if api_key is None else api_key
-    if not key or not user_jwt:
+    if not key or not key.strip() or not user_jwt:
         raise MCPUnauthorized()
     url = (base_url or settings.litellm_base_url).rstrip("/") + "/mcp/" + kind
     headers = {
@@ -129,8 +156,13 @@ async def mcp_call(
                     raise MCPFailure()
                 body = _parse_sse_or_json(response.text)
                 if (not isinstance(body, dict) or body.get("jsonrpc") != "2.0"
-                        or body.get("id") != request_id or body.get("error") is not None
-                        or "result" not in body):
+                        or body.get("id") != request_id):
+                    raise MCPFailure()
+                if body.get("error") is not None:
+                    error = body["error"]
+                    message = error.get("message") if isinstance(error, dict) else None
+                    raise _error_from_text(message) if isinstance(message, str) else MCPFailure()
+                if "result" not in body:
                     raise MCPFailure()
                 return body["result"]
             except httpx.TimeoutException:

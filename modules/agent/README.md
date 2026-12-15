@@ -26,7 +26,7 @@ Xem [.env.example](.env.example). Compose đọc `JWT_SECRET`, mật khẩu logi
 Từ root (F ghép `-f`):
 
 ```bash
-docker compose -f compose.yaml -f modules/agent/compose.yaml config
+docker compose -f compose.yaml -f modules/agent/compose.yaml config --quiet
 ```
 
 Module test (không cần stack):

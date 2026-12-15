@@ -83,3 +83,25 @@ async def test_research_empty_results_do_not_call_model(monkeypatch):
     result = response.json()["result"]
     assert result["status"] == "completed"
     assert result["artifacts"][1]["parts"][0]["data"] == {"doc_ids": [], "documents": []}
+
+
+def test_chat_rejects_missing_litellm_key_even_with_provider_env(monkeypatch):
+    from agent_api import graph
+    monkeypatch.setenv("OPENAI_API_KEY", "provider-fixture")
+    monkeypatch.setattr(graph.settings, "litellm_api_key", "")
+    def unexpected(**kwargs):
+        pytest.fail("ChatOpenAI must not receive a missing virtual key")
+    monkeypatch.setattr(graph, "ChatOpenAI", unexpected)
+    with pytest.raises(RuntimeError, match="LiteLLM key missing"):
+        graph._llm()
+
+@pytest.mark.asyncio
+async def test_chat_endpoint_rejects_empty_virtual_key(monkeypatch):
+    from agent_api import graph
+    monkeypatch.setenv("OPENAI_API_KEY", "provider-fixture")
+    monkeypatch.setattr(graph.settings, "litellm_api_key", "")
+    monkeypatch.setattr(main.app.state, "checkpointer", None, raising=False)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://test") as client:
+        response = await client.post("/chat", headers={"Authorization": "Bearer " + issue("analyst", "analyst")}, json={"message": "fixture"})
+    assert response.status_code == 502
+    assert response.json()["detail"] == "agent service unavailable"

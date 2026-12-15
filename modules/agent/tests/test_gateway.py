@@ -81,3 +81,45 @@ async def test_sse_nested_sdk_unauthorized(monkeypatch):
     monkeypatch.setattr(mcp_client.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     with pytest.raises(mcp_client.MCPUnauthorized):
         await mcp_client.mcp_call("search_documents", {}, "jwt", base_url="http://gateway", api_key="key")
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("wire_format", ["json", "sse"])
+@pytest.mark.parametrize("source,message,expected", [
+    ("result", "Error: upstream authentication required (HTTP 401)", mcp_client.MCPUnauthorized),
+    ("result", "Error: upstream authentication required (HTTP 403)", mcp_client.MCPForbidden),
+    ("rpc", "User not allowed to call this tool.", mcp_client.MCPForbidden),
+    ("rpc", "UNAUTHORIZED: expired", mcp_client.MCPUnauthorized),
+    ("rpc", "FORBIDDEN: denied", mcp_client.MCPForbidden),
+    ("rpc", "The key is not allowed to access the requested MCP servers: knowledge", mcp_client.MCPForbidden),
+    ("rpc", "Permission denied", mcp_client.MCPForbidden),
+    ("rpc", "protocol failed while handling FORBIDDEN data", mcp_client.MCPFailure),
+    ("result", "upstream says HTTP 403 but transport failed", mcp_client.MCPFailure),
+    ("result", "Error: upstream authentication required (HTTP 503)", mcp_client.MCPFailure),
+])
+async def test_precise_gateway_denials(monkeypatch, wire_format, source, message, expected):
+    calls = []
+    async def handler(request):
+        body = json.loads(request.content)
+        calls.append(body["method"])
+        if body["method"] == "tools/list":
+            wire = {"jsonrpc": "2.0", "id": body["id"], "result": {"tools": [{"name": "knowledge-search_documents"}]}}
+        elif source == "rpc":
+            wire = {"jsonrpc": "2.0", "id": body["id"], "error": {"code": -32603, "message": message, "data": "sensitive fixture"}}
+        else:
+            wire = {"jsonrpc": "2.0", "id": body["id"], "result": {"isError": True, "content": [{"type": "text", "text": message}]}}
+        if wire_format == "sse":
+            return httpx.Response(200, text="event: message\ndata: " + json.dumps(wire) + "\n\n")
+        return httpx.Response(200, json=wire)
+    real = httpx.AsyncClient
+    monkeypatch.setattr(mcp_client.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    with pytest.raises(expected) as exc:
+        await mcp_client.mcp_call("search_documents", {}, "jwt", base_url="http://gateway", api_key="key")
+    assert type(exc.value) is expected
+    assert "sensitive fixture" not in str(exc.value)
+    assert calls == ["tools/list", "tools/call"]
+
+
+def test_error_metadata_does_not_turn_failure_into_denial():
+    with pytest.raises(mcp_client.MCPFailure) as exc:
+        mcp_client._unwrap({"isError": True, "content": [{"type": "text", "text": "internal failure"}], "metadata": {"note": "FORBIDDEN"}})
+    assert type(exc.value) is mcp_client.MCPFailure
