@@ -6,7 +6,7 @@ Chạy từ root bằng Python 3.11+, Make và Docker Compose v2 trở lên. Xem
 ```sh
 make init-env
 make config
-python3 -m unittest discover -s modules/platform/tests
+python3 -m unittest discover -s modules/platform/tests -p test_init_env.py
 ```
 
 `init-env` sinh 16 byte ngẫu nhiên cho mỗi secret nội bộ thiếu hoặc trống.
@@ -61,3 +61,62 @@ Dừng riêng ba dịch vụ và giữ các volume:
 ```sh
 docker compose -p vin-day28 -f compose.yaml -f modules/platform/compose.yaml stop postgres minio qdrant
 ```
+
+## P2 · Sandbox
+
+```sh
+make sandbox-up
+make test-sandbox
+```
+
+Runner nội bộ tại `http://sandbox-runner:8000`, không publish cổng host.
+`/run`, `/probe` và `/metrics` dùng bearer `SANDBOX_TOKEN`, `/health` công khai.
+C dùng token trong adapter, E cấu hình bearer token khi scrape.
+
+Runner chạy FastAPI và Docker SDK. Mỗi lượt tạo container Python riêng,
+image ghim digest, user 65534, không mạng, filesystem chỉ đọc, bỏ capabilities
+và bật `no-new-privileges`. Giới hạn 128 MiB RAM/swap, 0,5 CPU, 64 PID,
+tmpfs 16 MiB noexec, timeout 10 giây. Đầu ra giữ tối đa 4.000 ký tự stdout
+và 2.000 ký tự stderr. `/probe` chạy container thật và trả kernel, runtime.
+Runtime dùng runsc nếu Docker đã có, còn lại dùng runc.
+
+Runner mount Docker socket để tạo container. Đây là rủi ro của cách làm lab
+đơn người dùng. Container chạy mã không nhận socket, secret hoặc volume host.
+Người gọi chỉ được gửi code, không chọn image hoặc cấu hình container.
+
+`make test-sandbox` dùng uv và Python 3.12, tự tạo project Docker, cổng và
+file môi trường và token riêng, không cần .env sẵn có. Suite kiểm bảo mật, tính toán, timeout, OOM, cấu hình container,
+cleanup và adapter nguyên bản của C. Source C được đọc từ workspace nếu có,
+hoặc từ `origin/main`. Cần `git fetch origin` trước khi kiểm tích hợp.
+Tài nguyên thử được dọn sau suite, dịch vụ P1 đang chạy giữ nguyên.
+
+## Điều phối toàn hệ thống
+
+Các lệnh lab đã có đầu vào để nối lệnh module thực tế. Trước khi chạy toàn
+stack, cần đủ sáu fragment và các lệnh do chủ module cung cấp.
+
+| Biến truyền cho Make | Người bàn giao | Công việc |
+|---|---|---|
+| `MODELS_COMMAND` | D | Tải model/revision embedding vào models, chạy lại an toàn |
+| `BOOTSTRAP_COMMAND` | B, D phối hợp F | Migration, seed, publication và virtual key, chạy lại an toàn |
+| `VERIFY_COMMAND` | A–E | Kiểm CP1–CP6 theo phạm vi từng module |
+| `ACCEPTANCE_COMMAND` | Các chủ module, F ghép | Assertions của 10 ca lab, lỗi trả exit code khác 0 |
+
+Đây là biến đầu vào của Makefile F, không buộc module khác đổi cách tổ chức.
+F nối lệnh đã bàn giao, không viết lại logic Data hoặc Gateway.
+
+- `make models` gọi lệnh tải model của D.
+- `make up` kiểm đủ cấu hình, tải model và image Python, build, chờ nhóm
+  core/model/gateway, bootstrap rồi khởi động các service còn lại.
+  Job register-cdc được chờ riêng theo exit code 0.
+- `make status` xem cả service đang chạy và đã dừng.
+- `make verify` kiểm 22 service healthy và register-cdc thoát 0, rồi chạy
+  phép kiểm các chặng của chủ module.
+- `make test` gọi bộ assertions, lưu thời gian và exit code trong
+  `evidence/test-lab-*.txt`. Không đặt secret trong câu lệnh hoặc đầu ra test.
+- `make stop` dừng service, giữ volume.
+
+Các lệnh thiếu fragment hoặc lệnh module sẽ báo dependency. Chưa có bằng
+chứng chạy toàn stack hoặc 10 ca lab. Các điểm cần phối hợp được ghi tại
+[contracts](../../contracts/README.md). CI kiểm env, Compose và sandbox trên
+Docker riêng, không gọi dịch vụ trên máy tích hợp.

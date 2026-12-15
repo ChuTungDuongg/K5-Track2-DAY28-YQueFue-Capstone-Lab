@@ -34,7 +34,7 @@ services:
 YAML
 
 start_core() {
-    "${dc[@]}" up -d --wait --wait-timeout 120 >&2
+    "${dc[@]}" up -d --wait --wait-timeout 120 postgres minio qdrant >&2
     "${dc[@]}" exec -T minio sh -e < "$platform/scripts/init-buckets.sh" >/dev/null
     "${dc[@]}" ps --format '{{.Service}} {{.Health}} {{.Ports}}'
 }
@@ -153,6 +153,6 @@ echo "PASS secret files unchanged"
 start_core
 verify_data bootstrap
 "${dc[@]}" restart postgres minio qdrant
-"${dc[@]}" up -d --wait --wait-timeout 120 >&2
+"${dc[@]}" up -d --wait --wait-timeout 120 postgres minio qdrant >&2
 "${dc[@]}" ps --format '{{.Service}} {{.Health}} {{.Ports}}'
 verify_data restart

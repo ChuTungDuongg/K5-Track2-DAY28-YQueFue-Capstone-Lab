@@ -128,3 +128,18 @@ và cách ghép, không xác nhận kết nối hay quyền.
 | F (Khương Lam) | B, E | B chốt đường mount volume `legal-source`, phiên bản index trong Qdrant và thời điểm cấp quyền sau migration. B và E xác nhận quyền S3 cho từng bucket. E kiểm DB và bucket Langfuse. Không cấp tài khoản root cho ứng dụng. |
 | F | C, D | C kiểm checkpoint bằng `agent_state` trên DB `agent`. D kiểm DB `litellm`, chat, vector 384 chiều, virtual key và spend để hoàn tất CP1. |
 | F | B, D và chủ image | Đề xuất thử chuẩn hóa trích đoạn công khai của B trên Modal. Chủ image cung cấp tag, lệnh chạy, phụ thuộc, dữ liệu được phép gửi và mẫu kết quả local. F cùng D chốt SDK, CPU/RAM, timeout, số container, cách gọi từ máy demo và quay về local. UI, DB, Qdrant và sandbox ở local. |
+
+## Bàn giao P2 của F
+
+- C nối `http://sandbox-runner:8000/run` và `/probe`, bearer `SANDBOX_TOKEN`.
+  Adapter hiện tại của C dùng timeout 20 s cho run và 5 s cho probe.
+  F kiểm trực tiếp adapter với runner thật. C kiểm tiếp đường `run_python`
+  qua Agent và cách trình bày lỗi mạng, timeout, runtime.
+- E scrape `http://sandbox-runner:8000/metrics` bằng bearer `SANDBOX_TOKEN`.
+  Metric giữ tên `day28_sandbox_runs_total{outcome="ok|error|timeout"}`.
+  E xác nhận cấu hình scrape, C/E xác nhận trace phiên có span tool.
+- B và D bàn giao lệnh bootstrap, tải model để F nối vào
+  [lệnh vận hành](../modules/platform/README.md). A–E bàn giao assertions
+  kiểm chặng và test lab. F ghép runner, không sửa logic module.
+- Chưa có B/D/E trên remote ở lần kiểm gần nhất. Full stack, virtual key,
+  gateway chuyển JWT và demo luật còn các dependency trong bảng trên.

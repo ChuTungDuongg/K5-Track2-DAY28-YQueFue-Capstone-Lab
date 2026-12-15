@@ -72,6 +72,20 @@ services:
       timeout: 3s
       retries: 12
 
+  sandbox-runner:
+    build: ./modules/platform/sandbox
+    environment:
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:?run make init-env}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [agents-net, sandbox-net, obs-net]
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
 volumes:
   pg-data:
   minio-data:

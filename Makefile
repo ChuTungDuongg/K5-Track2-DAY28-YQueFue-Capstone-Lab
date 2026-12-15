@@ -2,11 +2,17 @@ MODULES := platform data gateway-models mcp agent observability
 FRAGMENTS := $(foreach module,$(MODULES),modules/$(module)/compose.yaml)
 AVAILABLE := $(wildcard $(FRAGMENTS))
 COMPOSE := docker compose -p vin-day28 -f compose.yaml
+FULL := $(COMPOSE) $(addprefix -f ,$(FRAGMENTS))
+
+export MODELS_COMMAND BOOTSTRAP_COMMAND VERIFY_COMMAND ACCEPTANCE_COMMAND
 
 CORE := $(COMPOSE) -f modules/platform/compose.yaml
 
 .PHONY: help init-env config config-all core-up test-core
 help:
+	@echo "make sandbox-up / test-sandbox  Dựng hoặc kiểm sandbox độc lập"
+	@echo "make models / up / verify / test  Cần lệnh module ghi trong README"
+	@echo "make status / stop  Xem trạng thái hoặc dừng, giữ dữ liệu"
 	@echo "make core-up     Khởi động Postgres, MinIO và Qdrant"
 	@echo "make test-core   Kiểm tra P1 trên project tạm"
 	@echo "make init-env    Tạo hoặc bổ sung secret cục bộ"
@@ -29,3 +35,33 @@ core-up: init-env
 
 test-core:
 	@bash modules/platform/tests/test-core.sh
+
+.PHONY: sandbox-up test-sandbox models up status stop verify test
+sandbox-up: init-env
+	bash modules/platform/scripts/prepare-sandbox.sh
+	$(CORE) up -d --build --wait --wait-timeout 90 sandbox-runner
+
+test-sandbox:
+	bash modules/platform/scripts/prepare-sandbox.sh
+	uv run --no-project --python 3.12 --with-requirements modules/platform/sandbox/requirements.txt --with-requirements modules/platform/tests/requirements.txt python -B -m pytest modules/platform/tests/test_sandbox.py -v -p no:cacheprovider
+
+models:
+	@test -n "$$MODELS_COMMAND" || { echo "D cần bàn giao MODELS_COMMAND"; exit 2; }
+	@bash -euo pipefail -c "$$MODELS_COMMAND"
+
+up: init-env config-all
+	@bash modules/platform/scripts/up.sh
+
+status:
+	$(COMPOSE) $(addprefix -f ,$(AVAILABLE)) ps --all
+
+stop:
+	$(COMPOSE) $(addprefix -f ,$(AVAILABLE)) stop
+
+verify: config-all
+	@test -n "$$VERIFY_COMMAND" || { echo "Cần VERIFY_COMMAND kiểm CP1–CP6 của các module"; exit 2; }
+	bash modules/platform/scripts/verify.sh $(FULL)
+	@bash -euo pipefail -c "$$VERIFY_COMMAND"
+
+test:
+	@bash modules/platform/scripts/run-acceptance.sh
