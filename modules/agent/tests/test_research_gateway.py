@@ -29,7 +29,7 @@ async def test_research_a2a_jwt_and_citations(monkeypatch):
         return {"results": [document]}
     async def summarize(question, hits):
         assert hits["results"] == [document]
-        return "Answer"
+        return "Answer [law.2024/12]"
     monkeypatch.setattr(research, "_search_docs", search)
     monkeypatch.setattr(research, "_summarize", summarize)
     transport = httpx.ASGITransport(app=research.app)
@@ -83,6 +83,28 @@ async def test_research_empty_results_do_not_call_model(monkeypatch):
     result = response.json()["result"]
     assert result["status"] == "completed"
     assert result["artifacts"][1]["parts"][0]["data"] == {"doc_ids": [], "documents": []}
+
+
+@pytest.mark.asyncio
+async def test_research_reports_malformed_rpc_and_unknown_citation(monkeypatch):
+    async def search(*args):
+        return {"results": [{"doc_id": "DOC-SOURCE-01"}]}
+
+    async def summarize(*args):
+        return "Kết luận [DOC-UNKNOWN-01]"
+
+    monkeypatch.setattr(research, "_search_docs", search)
+    monkeypatch.setattr(research, "_summarize", summarize)
+    headers = {"Authorization": "Bearer " + research.A2A_TOKEN}
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=research.app), base_url="http://test",
+    ) as client:
+        invalid = await client.post("/", headers=headers, json=["request"])
+        failed = await client.post("/", headers=headers, json={
+            "jsonrpc": "2.0", "id": "1", "method": "execute", "params": {"question": "q"},
+        })
+    assert invalid.json()["error"]["code"] == -32600
+    assert failed.json()["result"]["status"] == "failed"
 
 
 def test_chat_rejects_missing_litellm_key_even_with_provider_env(monkeypatch):
