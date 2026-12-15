@@ -20,9 +20,8 @@ review thay đổi hợp đồng. Secret truyền riêng ngoài Git.
 
 ## Kiểm tra với module đã có
 
-`make test-integration` cần uv, Python 3.12, Docker, git và tar.
-Bộ test đọc A/C từ `origin/main`, ghi mã nguồn vào thư mục tạm, ghép cùng
-Platform hiện tại. Chạy `git fetch origin` trước để dùng source mới.
+`make test-integration` cần uv, Python 3.12, Docker và Git.
+Bộ test sao chép MCP, Agent và Platform của checkout hiện tại vào thư mục tạm.
 
 Bài kiểm dùng project, network, volume, cổng loopback và secret riêng.
 Tên container/network cố định của C chỉ được đổi trong cấu hình thử
@@ -41,9 +40,9 @@ Không tạo dữ liệu CRM/ERP thay B, không dùng gateway hoặc kết quả
 Các phép kiểm này chưa nghiệm thu CDC, Gold, HITL, nhớ hội thoại sau restart,
 nghiên cứu có nguồn hay demo pháp luật.
 
-`make test-checkpoints` ghép Data, Gateway/Models, MCP và Agent từ `origin/main` đã fetch.
-Chạy `make models` trước; cổng 28108 phải trống để provisioner của D cấp key
-cho gateway thử. Bộ kiểm dùng MinIO và embedding local thật, kiểm CDC,
+`make test-checkpoints` ghép các module từ checkout hiện tại.
+Chạy `make models` trước. Docker cấp cổng loopback động cho gateway thử.
+Bộ kiểm dùng MinIO và embedding local thật, kiểm CDC,
 Airflow, Gold, tài liệu, JWT và sandbox trên project riêng. Các kịch bản contract
 chạy bằng `airflow dags test`; phép kiểm scheduler bật lịch lakehouse rồi
 đợi dữ liệu đổi cùng phiên bản Gold tăng trong tối đa hai phút, rồi tắt lịch khi kết thúc.
@@ -51,10 +50,10 @@ Không gọi provider; chat, HITL, nhớ hội thoại và tổng hợp A2A đư
 
 ## Bộ chạy kiểm thử và nghiệm thu
 
-`make test` nhận `ACCEPTANCE_COMMAND`, `make test-legal` nhận `LEGAL_COMMAND`.
-Đây là lệnh do các chủ module bàn giao, F nối vào bộ chạy.
-Hai bộ lưu log riêng theo thời gian, revision và exit code.
-Lệnh thiếu hoặc assertion thất bại phải trả mã khác 0. Bộ kiểm kết nối không thay thế mười ca lab.
+`make test` mặc định chạy `python3 tests/acceptance.py` trên stack đầy đủ.
+`ACCEPTANCE_COMMAND` cho phép ghi đè lệnh. `make test-legal` nhận `LEGAL_COMMAND`.
+`make acceptance-up` và `make test-functional` chạy phần chức năng trên project
+riêng. Các lượt nghiệm thu lưu thời điểm, revision và mã thoát.
 
 Chạy theo [10 ca lab](../../../tests/ACCEPTANCE.md), mục tiêu ba lượt 10/10;
 các ca 4, 7, 10 phải đạt cả ba lượt. Chạy L01–L10 riêng. Mỗi lượt lưu

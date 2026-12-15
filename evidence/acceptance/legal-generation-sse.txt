@@ -1,0 +1,4 @@
+Legal SSE smoke retest | 2026-12-15T19:37:51Z | revision 8377999
+H02 PASS source number/article/URL and one day per five years, SSE deltas=114
+H08 PASS abstention on missing clause, SSE deltas=51
+Exit code: 0

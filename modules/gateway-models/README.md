@@ -23,7 +23,7 @@ Lệnh `init-env.py` tương đương `make init-env` và dùng Compose để ki
 Chỉ LiteLLM đọc **`.llm.env`**. Điền hai dòng sau bằng trình soạn thảo riêng, thay giá trị mẫu bằng khóa OpenAI của nhóm trước khi gọi chat.
 
 ```dotenv
-LLM_MODEL=gpt-4.1-mini
+LLM_MODEL=openai/gpt-4.1-mini
 LLM_API_KEY=replace-locally
 ```
 
@@ -49,6 +49,10 @@ Lần chạy thứ hai phải chỉ báo `Verified` cho từng alias. Tạo lạ
 ## Phân quyền và API
 
 `provision.py` dùng `LITELLM_MASTER_KEY` từ `.env` cho quản trị cục bộ. Bỏ `--metrics` nếu chỉ cần bốn key ứng dụng. Script xác minh registry trước, tra cứu alias, so SHA-256 với key cục bộ và đọc lại chính sách bằng quyền admin. LiteLLM sinh key không thuộc team/project. Script ghi nguyên tử từng key vào `.env` đã gitignore, không in giá trị. Nếu alias trùng, mất key cục bộ, request tạo key bị gián đoạn, sai policy hoặc có biến shell ghi đè, dừng và đối chiếu alias với quản trị viên. Khôi phục đúng bản sao bí mật hoặc thu hồi key cũ theo quy trình của nhóm trước khi cấp lại. Script không tự xoay key hay xóa spend.
+
+Với project Compose cô lập, truyền `--env-file` và `--port` của gateway
+trên loopback. Cấu hình provider trong `LLM_MODEL` theo định dạng LiteLLM,
+ví dụ `openai/gpt-6-luna`. Agent luôn dùng alias `llm`.
 
 | Service | Biến ở root | Alias model | MCP | USD / key | RPM |
 |---|---|---|---|---:|---:|

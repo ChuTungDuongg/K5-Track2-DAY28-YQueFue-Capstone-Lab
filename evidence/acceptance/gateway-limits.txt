@@ -1,0 +1,4 @@
+Gateway limits | 2026-12-15T19:33:53Z | revision 39da469
+rpm: first HTTP 200, second HTTP 429
+budget: first HTTP 200, second HTTP 422
+Exit code: 0
