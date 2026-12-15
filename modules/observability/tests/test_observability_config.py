@@ -37,12 +37,10 @@ class TestObservabilityConfig(unittest.TestCase):
             else:
                 self.assertNotIn("ports", svc, f"{name} should not publish host ports")
 
-        # Verify 64-char hex default ENCRYPTION_KEY for Langfuse v3
+        # Bootstrap supplies a per-project 64-character hex key.
         for lf_svc in ("langfuse-web", "langfuse-worker"):
             enc = services[lf_svc]["environment"]["ENCRYPTION_KEY"]
-            default_hex = enc.split(":-", 1)[1].rstrip("}")
-            self.assertEqual(len(default_hex), 64)
-            int(default_hex, 16)
+            self.assertEqual(enc, "${LANGFUSE_ENCRYPTION_KEY:?run make init-env}")
 
     def test_prometheus_targets_and_litellm_path(self) -> None:
         prom = yaml.safe_load(
@@ -66,6 +64,8 @@ class TestObservabilityConfig(unittest.TestCase):
         }
         self.assertEqual(set(jobs.keys()), expected_jobs)
         self.assertEqual(jobs["litellm"]["metrics_path"], "/metrics/")
+        self.assertEqual(jobs["litellm"]["authorization"]["credentials_file"],
+                         "/tmp/secrets/litellm_metrics_key")
         self.assertEqual(
             jobs["sandbox-runner"]["authorization"]["credentials_file"],
             "/tmp/secrets/sandbox_token",

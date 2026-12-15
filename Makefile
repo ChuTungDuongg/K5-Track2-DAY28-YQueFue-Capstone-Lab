@@ -8,14 +8,20 @@ ifeq ($(EMBEDDING_BACKEND),modal)
 LOCAL += modules/gateway-models/compose.modal.yaml
 endif
 export EMBEDDING_BACKEND
-COMPOSE := docker compose -p vin-day28 -f compose.yaml
+PROJECT ?= vin-day28
+COMPOSE := docker compose -p $(PROJECT) -f compose.yaml
 FULL := $(COMPOSE) $(addprefix -f ,$(FRAGMENTS))
+ifneq ($(PROJECT),vin-day28)
+export COMPOSE_ENV_FILES := .env.$(PROJECT)
+ISOLATED := -f modules/platform/integration/compose.acceptance.yaml -f modules/platform/integration/compose.observability.yaml
+FULL += $(ISOLATED)
+endif
 
 CORE := $(COMPOSE) -f modules/platform/compose.yaml $(addprefix -f ,$(wildcard modules/data/compose.yaml))
 
 ifneq ($(wildcard modules/gateway-models/scripts/models.py),)
 MODELS_COMMAND ?= python3 modules/gateway-models/scripts/models.py
-BOOTSTRAP_COMMAND ?= bash modules/platform/scripts/bootstrap-data.sh && python3 modules/gateway-models/scripts/provision.py --metrics
+BOOTSTRAP_COMMAND ?= bash modules/platform/scripts/bootstrap-data.sh
 endif
 
 export MODELS_COMMAND BOOTSTRAP_COMMAND VERIFY_COMMAND ACCEPTANCE_COMMAND LEGAL_COMMAND
@@ -45,7 +51,7 @@ help:
 	@echo "make config-all  Kiểm tra đủ sáu fragment"
 
 init-env:
-	python3 modules/platform/scripts/init-env.py
+	python3 modules/platform/scripts/init-env.py --env-file "$${COMPOSE_ENV_FILES:-.env}"
 
 demo: init-env
 	bash modules/platform/scripts/demo.sh
@@ -65,7 +71,7 @@ config:
 	$(COMPOSE) $(addprefix -f ,$(LOCAL)) config --quiet
 
 config-all:
-	$(COMPOSE) $(addprefix -f ,$(FRAGMENTS)) config --quiet
+	$(FULL) config --quiet
 
 core-up: init-env
 	$(CORE) up -d --build --wait --wait-timeout 120 postgres minio qdrant
@@ -88,21 +94,27 @@ models:
 	@bash -euo pipefail -c "$$MODELS_COMMAND"
 
 up: init-env config-all
-	@bash modules/platform/scripts/up.sh
+	@COMPOSE_PROJECT_NAME="$(PROJECT)" bash modules/platform/scripts/up.sh $(FULL)
+
+ifeq ($(PROJECT),vin-day28)
+STATUS_COMPOSE := $(COMPOSE) $(addprefix -f ,$(LOCAL))
+else
+STATUS_COMPOSE := $(FULL)
+endif
 
 status:
-	$(COMPOSE) $(addprefix -f ,$(LOCAL)) ps --all
+	$(STATUS_COMPOSE) ps --all
 
 stop:
-	$(COMPOSE) $(addprefix -f ,$(LOCAL)) stop
+	$(STATUS_COMPOSE) stop
 
 verify: config-all
-	@test -n "$$VERIFY_COMMAND" || { echo "Cần VERIFY_COMMAND kiểm CP1–CP6 của các module"; exit 2; }
 	bash modules/platform/scripts/verify.sh $(FULL)
-	@bash -euo pipefail -c "$$VERIFY_COMMAND"
+	python3 modules/platform/scripts/verify-runtime.py $(FULL)
+	@if test -n "$$VERIFY_COMMAND"; then bash -euo pipefail -c "$$VERIFY_COMMAND"; fi
 
 test:
-	@bash modules/platform/scripts/run-acceptance.sh
+	@ACCEPTANCE_PROJECT="$${ACCEPTANCE_PROJECT:-$(PROJECT)}" bash modules/platform/scripts/run-acceptance.sh
 
 .PHONY: test-integration test-checkpoints
 test-checkpoints:

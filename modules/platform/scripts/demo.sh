@@ -2,6 +2,7 @@
 set -euo pipefail
 
 if [[ ${1:-} == --isolated ]]; then
+    export FRONTEND_BIND=127.0.0.1::3000
     export COMPOSE_PROJECT_NAME=${ACCEPTANCE_PROJECT:-day28-acceptance}
     [[ $COMPOSE_PROJECT_NAME =~ ^day28-acceptance(-[a-z0-9]+)*$ ]] || {
         echo 'Project nghiệm thu phải bắt đầu bằng day28-acceptance' >&2; exit 2;
@@ -59,6 +60,7 @@ if [[ ${1:-} == --isolated ]]; then
     python3 modules/gateway-models/scripts/provision.py --env-file "$COMPOSE_ENV_FILES" --port "${bind##*:}" --metrics
 else
     bash -euo pipefail -c "$BOOTSTRAP_COMMAND"
+    python3 modules/gateway-models/scripts/provision.py --metrics
 fi
 "${dc[@]}" up -d --build --wait --wait-timeout 600 pipeline connect
 "${dc[@]}" up -d register-cdc
@@ -67,21 +69,7 @@ if [[ "$(timeout 180 docker wait "$id")" != 0 ]]; then
     echo 'register-cdc failed or did not finish in 180 seconds' >&2
     exit 1
 fi
-"${dc[@]}" exec -T pipeline python - <<'PY'
-import json
-import os
-from urllib.request import Request, urlopen
-
-for corpus in ("policies", "legal"):
-    for step in ("docs_bronze", "docs_silver", "docs_contract", "docs_embed"):
-        body = json.dumps({"airflow_run_id": "demo-" + corpus, "corpus": corpus}).encode()
-        req = Request(f"http://127.0.0.1:28116/steps/{step}", data=body, headers={
-            "Authorization": "Bearer " + os.environ["PIPELINE_TOKEN"],
-            "Content-Type": "application/json",
-        })
-        with urlopen(req, timeout=180):
-            print(f"{corpus}: {step} done")
-PY
+"${dc[@]}" exec -T pipeline python - < modules/platform/scripts/init-documents.py
 "${dc[@]}" up -d --build --wait --wait-timeout 600 \
     airflow scheduler sandbox-runner mcp-data mcp-knowledge mcp-actions agent-api research-agent front-end
 printf '\nLuật Việt: http://%s\n' "$("${dc[@]}" port front-end 3000)"

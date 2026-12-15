@@ -84,6 +84,13 @@ def execute(code):
             container.wait(timeout=5)
         container.reload()
         state = container.attrs["State"]
+        # Docker may deliver the cgroup OOM event after reporting process exit.
+        if not timed_out and state["ExitCode"] == 137:
+            deadline = time.monotonic() + 1
+            while not state["OOMKilled"] and time.monotonic() < deadline:
+                time.sleep(0.05)
+                container.reload()
+                state = container.attrs["State"]
         result = {
             "exit_code": 137 if timed_out else state["ExitCode"],
             "timed_out": timed_out,

@@ -11,8 +11,9 @@ from tempfile import NamedTemporaryFile
 
 
 def generate(name):
-    prefix = "sk-" if name == "LITELLM_MASTER_KEY" else ""
-    return f"{name}={prefix}{secrets.token_hex(16)}"
+    prefix = {"LITELLM_MASTER_KEY": "sk-", "LANGFUSE_PUBLIC_KEY": "pk-lf-",
+              "LANGFUSE_SECRET_KEY": "sk-lf-"}.get(name, "")
+    return f"{name}={prefix}{secrets.token_hex(32 if name == 'LANGFUSE_ENCRYPTION_KEY' else 16)}"
 
 
 def validate(path, names):
@@ -30,6 +31,8 @@ def validate(path, names):
         value = values.get(name) or ""
         if len(value.strip()) < 24 or len(os.getenv(name, value).strip()) < 24:
             raise SystemExit(f"{name} cần ít nhất 24 ký tự. Kiểm tra .env và biến shell.")
+        if name == "LANGFUSE_ENCRYPTION_KEY" and not re.fullmatch(r"[0-9a-fA-F]{64}", os.getenv(name, value)):
+            raise SystemExit("LANGFUSE_ENCRYPTION_KEY cần đúng 64 ký tự hex.")
 
 
 parser = argparse.ArgumentParser(description=__doc__)

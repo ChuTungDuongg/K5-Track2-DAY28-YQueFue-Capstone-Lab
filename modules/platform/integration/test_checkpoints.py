@@ -62,6 +62,12 @@ def system(core):
         command("up", "-d", "--no-deps", "--build", "--wait", "--wait-timeout", "240",
                 "connect", "pipeline", "airflow", "sandbox-runner", "mcp-data", "mcp-knowledge",
                 "mcp-actions", "agent-api", "research-agent")
+        command("up", "-d", "--no-deps", "register-cdc")
+        try:
+            command("wait", "register-cdc")
+        except subprocess.CalledProcessError:
+            print(command("logs", "--tail", "30", "register-cdc"))
+            raise
         command("up", "-d", "--no-deps", "--wait", "--wait-timeout", "120", "scheduler")
         print(command("ps", "--all", "--format", "{{.Service}} {{.State}} {{.Health}}"))
         with httpx.Client(base_url=url("pipeline", 28116), timeout=90,
@@ -106,8 +112,6 @@ def test_cp1_embedding_and_cp4_gateway(system):
 
 def test_cp2_snapshot_and_cp3_lakehouse(system):
     _, _, command, sql, _, _, api = system
-    command("up", "-d", "--no-deps", "register-cdc")
-    command("wait", "register-cdc")
     job = json.loads(command("ps", "--all", "--format", "json", "register-cdc"))
     assert job["State"] == "exited" and job["ExitCode"] == 0
     status = json.loads(command("exec", "-T", "connect", "curl", "-fsS", "http://localhost:8083/connectors/day28-postgres/status"))
@@ -236,8 +240,6 @@ def test_cp4_cp5_without_chat(system):
 
 def test_cp3_scheduled_publication(system):
     _, _, command, sql, _, _, api = system
-    command("up", "-d", "--no-deps", "register-cdc")
-    command("wait", "register-cdc")
     deadline = time.monotonic() + 120
     command("exec", "-T", "airflow", "airflow", "dags", "unpause", "day28_lakehouse")
     try:
