@@ -1,6 +1,11 @@
 MODULES := platform data gateway-models mcp agent observability
 FRAGMENTS := $(foreach module,$(MODULES),modules/$(module)/compose.yaml)
 AVAILABLE := $(wildcard $(FRAGMENTS))
+LOCAL := $(AVAILABLE) $(wildcard modules/front-end/compose.yaml)
+ifeq ($(EMBEDDING_BACKEND),modal)
+LOCAL += modules/gateway-models/compose.modal.yaml
+endif
+export EMBEDDING_BACKEND
 COMPOSE := docker compose -p vin-day28 -f compose.yaml
 FULL := $(COMPOSE) $(addprefix -f ,$(FRAGMENTS))
 
@@ -20,8 +25,9 @@ bootstrap-data: init-env
 test-data-integration:
 	uv run --no-project --python 3.12 --with-requirements modules/platform/tests/requirements.txt python -B -m pytest modules/platform/tests/test_data_integration.py -v -s --tb=short -p no:cacheprovider
 
-.PHONY: help init-env config config-all core-up test-core
+.PHONY: help init-env config config-all core-up test-core demo
 help:
+	@echo "make demo       Dựng Agent, dữ liệu và giao diện web"
 	@echo "make bootstrap-data  Áp schema/quyền, không seed lại dữ liệu"
 	@echo "make test-data-integration  Kiểm điểm nối Data/Platform/Gateway"
 	@echo "make test-checkpoints  Kiểm CP1–CP5 phần không cần provider"
@@ -38,9 +44,12 @@ help:
 init-env:
 	python3 modules/platform/scripts/init-env.py
 
+demo: init-env
+	bash modules/platform/scripts/demo.sh
+
 config:
 	@echo "Fragment còn thiếu: $(filter-out $(AVAILABLE),$(FRAGMENTS))"
-	$(COMPOSE) $(addprefix -f ,$(AVAILABLE)) config --quiet
+	$(COMPOSE) $(addprefix -f ,$(LOCAL)) config --quiet
 
 config-all:
 	$(COMPOSE) $(addprefix -f ,$(FRAGMENTS)) config --quiet
@@ -69,10 +78,10 @@ up: init-env config-all
 	@bash modules/platform/scripts/up.sh
 
 status:
-	$(COMPOSE) $(addprefix -f ,$(AVAILABLE)) ps --all
+	$(COMPOSE) $(addprefix -f ,$(LOCAL)) ps --all
 
 stop:
-	$(COMPOSE) $(addprefix -f ,$(AVAILABLE)) stop
+	$(COMPOSE) $(addprefix -f ,$(LOCAL)) stop
 
 verify: config-all
 	@test -n "$$VERIFY_COMMAND" || { echo "Cần VERIFY_COMMAND kiểm CP1–CP6 của các module"; exit 2; }

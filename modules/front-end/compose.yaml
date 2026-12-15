@@ -1,0 +1,14 @@
+services:
+  front-end:
+    build: ./modules/front-end
+    environment:
+      AGENT_API_URL: http://agent-api:8000
+    ports:
+      - "127.0.0.1:28117:3000"
+    networks: [agents-net]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
