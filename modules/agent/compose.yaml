@@ -31,6 +31,7 @@ services:
     networks:
       - agents-net
       - core-net
+      - obs-net
 
   research-agent:
     build:

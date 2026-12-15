@@ -14,7 +14,7 @@ services:
       AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:?run make init-env}
     volumes:
       - pg-data:/var/lib/postgresql/data
-      - ./modules/platform/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./modules/platform/postgres/init.sql:/docker-entrypoint-initdb.d/00-platform.sql:ro
     networks: [core-net]
     mem_limit: 1g
     healthcheck:
