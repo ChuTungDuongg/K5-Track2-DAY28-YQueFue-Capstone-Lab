@@ -122,7 +122,9 @@ Cả hai lệnh gọi OpenAI có tính phí. Smoke đọc `.env` hoặc `--env-f
 - **CP4** kiểm catalog, JWT, vai trò và quyền từng key trên cả ba server. Probe ghi dùng số tiền 0, bị chặn trước khi ghi DB. Smoke mặc định kiểm citation giả lập và từ chối trả lời khi bằng chứng giả lập rỗng. Fixture bổ sung kiểm thứ hạng, quyền viewer/analyst, tra cứu research và giữ nguyên citation khi tổng hợp. Bỏ `outside_query` cho tới khi Data/MCP thống nhất ngưỡng liên quan. Top-k hiện có thể trả hàng xóm cho câu ngoài kho. Khi có ngưỡng, thêm trường này để yêu cầu kết quả rỗng.
 - **CP6** kiểm scrape có mẫu `litellm_*`, loại nhãn nhạy cảm và từ chối anonymous/key ứng dụng. Nếu thiếu key scrape, smoke dùng master cục bộ và báo `SKIP` cho kiểm tra quyền riêng của Prometheus.
 
-**Tình trạng khi tích hợp.** Đã kiểm hash snapshot, Compose và test offline. Daily Partner báo trên bản trung gian đã kiểm được catalog, phân quyền MCP, scrape có xác thực và loại nhãn nhạy cảm. Cần chạy lại trên SHA bàn giao. Chưa có số đo chat/chi phí OpenAI, kết quả truy vấn kho luật thật, thử tải RPM, kiểm cắt đoạn dài hoặc trace Langfuse đầu cuối. Ghi SHA, model/revision, phiên bản index, hạng kết quả, số đo và các mục `SKIP` khi chạy. Chỉ lưu bằng chứng đã loại bí mật và nội dung yêu cầu.
+**Bằng chứng cho bản chức năng `0ed26b8`.** Đã kiểm 10 hash snapshot và cấu hình Compose. QA độc lập xác nhận 48 test Gateway, 67 test Agent và 26 test MCP đạt, bỏ qua một test quyền POSIX trên Windows. Daily Partner dùng DB thử nghiệm riêng, build lại cả ba MCP và xác minh chính sách của cả năm key hai lần. Smoke `--no-provider` đạt, gồm liveness, key sai, vector 384 chiều đúng thứ tự, catalog, JWT, phân quyền MCP và scrape. Client Agent stateless thực qua gateway đã qua cả trường hợp cho phép và từ chối. Scrape thực có `model_group=embed` trên latency và không có các nhãn đã loại.
+
+**Còn chờ.** Chưa có số đo chat/chi phí OpenAI, kết quả truy vấn kho luật thật, thử tải RPM, kiểm cắt đoạn dài hoặc trace Langfuse đầu cuối. Ghi SHA, model/revision, phiên bản index, hạng kết quả, số đo và các mục `SKIP` khi chạy. Chỉ lưu bằng chứng đã loại bí mật và nội dung yêu cầu.
 
 ### Căn cứ LiteLLM v1.111.0
 
