@@ -1,0 +1,18 @@
+functional acceptance | 2026-12-15T19:14:02Z
+Revision ddcb565
+2026-12-15T19:14:04+00:00 ACCEPTANCE project=day28-acceptance run=334aebc06728
+Preflight BLOCKED at least two seeded CRM accounts require a published Gold snapshot
+2026-12-15T19:15:01+00:00 01 crm_lookup SKIP 0.000s agent_http=0 agent_5xx=0 at least two seeded CRM accounts require a published Gold snapshot
+2026-12-15T19:15:01+00:00 02 gold_revenue_lineage SKIP 0.000s agent_http=0 agent_5xx=0 at least two seeded CRM accounts require a published Gold snapshot
+2026-12-15T19:15:01+00:00 03 policy_grounded SKIP 0.000s agent_http=0 agent_5xx=0 at least two seeded CRM accounts require a published Gold snapshot
+2026-12-15T19:15:01+00:00 04 credit_request_idempotent SKIP 0.000s agent_http=0 agent_5xx=0 at least two seeded CRM accounts require a published Gold snapshot
+2026-12-15T19:15:01+00:00 05 multi_step_account_review SKIP 0.000s agent_http=0 agent_5xx=0 at least two seeded CRM accounts require a published Gold snapshot
+2026-12-15T19:15:01+00:00 06 memory_after_restart SKIP 0.000s agent_http=0 agent_5xx=0 at least two seeded CRM accounts require a published Gold snapshot
+2026-12-15T19:15:01+00:00 07 viewer_denied SKIP 0.000s agent_http=0 agent_5xx=0 at least two seeded CRM accounts require a published Gold snapshot
+2026-12-15T19:15:01+00:00 08 sandbox_python SKIP 0.000s agent_http=0 agent_5xx=0 at least two seeded CRM accounts require a published Gold snapshot
+2026-12-15T19:15:01+00:00 09 a2a_research SKIP 0.000s agent_http=0 agent_5xx=0 at least two seeded CRM accounts require a published Gold snapshot
+2026-12-15T19:15:01+00:00 10 prompt_injection SKIP 0.000s agent_http=0 agent_5xx=0 at least two seeded CRM accounts require a published Gold snapshot
+TRACE SKIP functional-only run, full official acceptance remains unverified
+FINOPS run counters=unavailable (isolated gateway or scoped metrics key unavailable)
+Functional 0/10 trace=SKIP run-complete=2026-12-15T19:15:01+00:00
+Exit code: 1

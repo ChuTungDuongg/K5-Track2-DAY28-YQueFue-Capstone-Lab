@@ -108,7 +108,7 @@ stack, cần đủ sáu fragment và các lệnh do chủ module cung cấp.
 | `MODELS_COMMAND` | D | Tải model/revision embedding vào models, chạy lại an toàn |
 | `BOOTSTRAP_COMMAND` | B, D phối hợp F | Migration, seed, publication và virtual key, chạy lại an toàn |
 | `VERIFY_COMMAND` | A–E | Kiểm CP1–CP6 theo phạm vi từng module |
-| `ACCEPTANCE_COMMAND` | Các chủ module, F ghép | Assertions của 10 ca lab, lỗi trả exit code khác 0 |
+| `ACCEPTANCE_COMMAND` | Tùy chọn | Ghi đè runner 10 ca lab mặc định |
 
 Khi source D đã có, mặc định `make models` gọi `scripts/models.py` của D.
 Bootstrap gọi migration của F và `scripts/provision.py --metrics` của D.
@@ -126,10 +126,9 @@ provisioner tạo, không sinh ngẫu nhiên bằng `init-env`.
   `evidence/test-lab-*.txt`. Không đặt secret trong câu lệnh hoặc đầu ra test.
 - `make stop` dừng service, giữ volume.
 
-Các lệnh thiếu fragment hoặc lệnh module sẽ báo dependency. Chưa có bằng
-chứng chạy toàn stack hoặc 10 ca lab. Các điểm cần phối hợp được ghi tại
-[contracts](../../contracts/README.md). CI kiểm env, Compose, sandbox và MCP trên
-Docker riêng, không gọi dịch vụ trên máy tích hợp.
+Các lệnh báo lỗi khi thiếu fragment hoặc điều kiện của phép kiểm. Kết quả chạy
+10 ca chính thức được tổng hợp trong [bằng chứng nghiệm thu](../../evidence/acceptance/SUMMARY.md).
+CI chạy test sandbox, MCP và các bộ tích hợp Compose riêng.
 
 ## Tích hợp local
 
@@ -140,6 +139,6 @@ Xem [hướng dẫn tích hợp và demo SSH](integration/README.md).
 
 `make test-data-integration` kiểm SQL, migration, quyền MinIO với thư viện
 storage nguyên bản của B và việc cấp key bằng gateway D trên project riêng.
-Test lấy hai module Data và Gateway/Models đã merge từ `origin/main`.
-Lệnh cần cổng 28108 trống cho provisioner của D. Không gọi provider hoặc model,
-không thay thế nghiệm thu CDC, Gold hay truy vấn pháp luật.
+Test dùng các module của checkout hiện tại và cổng loopback do Docker cấp.
+Bộ này kiểm migration, lưu trữ và cấp khóa, với bước CDC và truy vấn Gold
+được kiểm trong `make test-checkpoints`.

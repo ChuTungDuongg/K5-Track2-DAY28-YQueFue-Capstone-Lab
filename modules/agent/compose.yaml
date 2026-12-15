@@ -12,6 +12,7 @@ services:
       ANALYST_PASSWORD: ${ANALYST_PASSWORD}
       VIEWER_PASSWORD: ${VIEWER_PASSWORD}
       AGENT_DATABASE_URL: postgresql://agent_state:${AGENT_DB_PASSWORD}@postgres:5432/agent
+      AGENT_ALLOW_VERIFICATION_WRITES: ${AGENT_ALLOW_VERIFICATION_WRITES:-false}
       LITELLM_BASE_URL: http://litellm:4000
       LITELLM_API_KEY: ${LITELLM_AGENT_KEY:-}
       SANDBOX_URL: http://sandbox-runner:8000

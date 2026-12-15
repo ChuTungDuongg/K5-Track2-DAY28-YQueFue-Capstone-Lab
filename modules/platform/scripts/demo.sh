@@ -1,12 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${BOOTSTRAP_COMMAND:?Chạy make demo để nạp lệnh bootstrap Platform}"
-export COMPOSE_PROJECT_NAME=vin-day28
+if [[ ${1:-} == --isolated ]]; then
+    export COMPOSE_PROJECT_NAME=${ACCEPTANCE_PROJECT:-day28-acceptance}
+    [[ $COMPOSE_PROJECT_NAME =~ ^day28-acceptance(-[a-z0-9]+)*$ ]] || {
+        echo 'Project nghiệm thu phải bắt đầu bằng day28-acceptance' >&2; exit 2;
+    }
+    export COMPOSE_ENV_FILES=".env.${COMPOSE_PROJECT_NAME}"
+else
+    : "${BOOTSTRAP_COMMAND:?Chạy make demo để nạp lệnh bootstrap Platform}"
+    export COMPOSE_PROJECT_NAME=vin-day28
+fi
 dc=(docker compose -p "$COMPOSE_PROJECT_NAME" -f compose.yaml)
 for module in platform data gateway-models mcp agent front-end; do
     dc+=(-f "modules/$module/compose.yaml")
 done
+
+if [[ ${1:-} == --isolated ]]; then
+    dc+=(-f modules/platform/integration/compose.acceptance.yaml)
+    case ${2:-up} in
+        ps|stop) "${dc[@]}" "${2}" ; exit ;;
+        up) python3 modules/platform/scripts/init-env.py --env-file "$COMPOSE_ENV_FILES" ;;
+        *) echo 'Chọn up, ps hoặc stop' >&2; exit 2 ;;
+    esac
+fi
 
 if [[ "${EMBEDDING_BACKEND:-local}" == modal ]]; then
     dc+=(-f modules/gateway-models/compose.modal.yaml)
@@ -36,7 +53,13 @@ print("Modal embedding: 384 dimensions")
 PY
 fi
 "${dc[@]}" exec -T minio sh -e < modules/platform/scripts/init-buckets.sh
-bash -euo pipefail -c "$BOOTSTRAP_COMMAND"
+if [[ ${1:-} == --isolated ]]; then
+    bind=$("${dc[@]}" port litellm 4000)
+    bash modules/platform/scripts/bootstrap-data.sh
+    python3 modules/gateway-models/scripts/provision.py --env-file "$COMPOSE_ENV_FILES" --port "${bind##*:}" --metrics
+else
+    bash -euo pipefail -c "$BOOTSTRAP_COMMAND"
+fi
 "${dc[@]}" up -d --build --wait --wait-timeout 600 pipeline connect
 "${dc[@]}" up -d register-cdc
 id=$("${dc[@]}" ps -aq register-cdc)
@@ -61,4 +84,4 @@ for corpus in ("policies", "legal"):
 PY
 "${dc[@]}" up -d --build --wait --wait-timeout 600 \
     airflow scheduler sandbox-runner mcp-data mcp-knowledge mcp-actions agent-api research-agent front-end
-printf '\nLuật Việt: http://127.0.0.1:28117/\n'
+printf '\nLuật Việt: http://%s\n' "$("${dc[@]}" port front-end 3000)"

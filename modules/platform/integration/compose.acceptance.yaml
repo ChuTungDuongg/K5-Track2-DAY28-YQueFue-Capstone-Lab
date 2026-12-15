@@ -1,0 +1,32 @@
+services:
+  agent-api:
+    container_name: !reset null
+    ports: !override ["127.0.0.1::8000"]
+  research-agent:
+    container_name: !reset null
+    ports: !override ["127.0.0.1::8000"]
+  front-end:
+    ports: !override ["127.0.0.1::3000"]
+  litellm:
+    ports: !override ["127.0.0.1::4000"]
+  airflow:
+    ports: !override ["127.0.0.1::8080"]
+  minio:
+    ports: !override ["127.0.0.1::9000", "127.0.0.1::9001"]
+  qdrant:
+    ports: !override ["127.0.0.1::6333"]
+  connect:
+    ports: !override ["127.0.0.1::8083"]
+  pipeline:
+    ports: !override ["127.0.0.1::28116"]
+  mcp-data:
+    ports: !override ["127.0.0.1::28112"]
+  mcp-knowledge:
+    ports: !override ["127.0.0.1::28113"]
+  mcp-actions:
+    ports: !override ["127.0.0.1::28114"]
+networks:
+  core-net:
+    name: !reset null
+  agents-net:
+    name: !reset null

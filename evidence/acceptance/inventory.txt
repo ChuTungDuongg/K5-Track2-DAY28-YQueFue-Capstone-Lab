@@ -1,0 +1,35 @@
+Snapshot UTC 2026-12-15T19:37:16.5106726Z
+Revision 83779991d2bffad0fce41d4bd2b72afd4a8f8c9a
+Commands: docker ps --filter label=com.docker.compose.project=day28-acceptance and docker stats --no-stream
+
+Inventory:
+day28-acceptance-agent-api-1 Up 9 seconds (healthy)
+day28-acceptance-sandbox-runner-1 Up 26 minutes (healthy)
+day28-acceptance-mcp-knowledge-1 Up 26 minutes (healthy)
+day28-acceptance-mcp-actions-1 Up 26 minutes (healthy)
+day28-acceptance-front-end-1 Up 6 minutes (healthy)
+day28-acceptance-mcp-data-1 Up 26 minutes (healthy)
+day28-acceptance-research-agent-1 Up 26 minutes (healthy)
+day28-acceptance-pipeline-1 Up 28 minutes (healthy)
+day28-acceptance-litellm-1 Up 29 minutes (healthy)
+day28-acceptance-postgres-1 Up 37 minutes (healthy)
+day28-acceptance-qdrant-1 Up 37 minutes (healthy)
+day28-acceptance-minio-1 Up 37 minutes (healthy)
+day28-acceptance-kafka-1 Up 37 minutes (healthy)
+day28-acceptance-vllm-embedding-1 Up 16 minutes (healthy)
+
+RAM:
+day28-acceptance-agent-api-1 88.29MiB / 512MiB
+day28-acceptance-sandbox-runner-1 48.38MiB / 384MiB
+day28-acceptance-mcp-knowledge-1 90.86MiB / 384MiB
+day28-acceptance-mcp-actions-1 58.88MiB / 384MiB
+day28-acceptance-front-end-1 43.35MiB / 256MiB
+day28-acceptance-mcp-data-1 66.34MiB / 384MiB
+day28-acceptance-research-agent-1 46.36MiB / 384MiB
+day28-acceptance-pipeline-1 165.4MiB / 2GiB
+day28-acceptance-litellm-1 914.7MiB / 2GiB
+day28-acceptance-postgres-1 92.24MiB / 1GiB
+day28-acceptance-qdrant-1 181.1MiB / 1GiB
+day28-acceptance-minio-1 114.9MiB / 819MiB
+day28-acceptance-kafka-1 469.9MiB / 1.172GiB
+day28-acceptance-vllm-embedding-1 3.439GiB / 5GiB

@@ -57,9 +57,15 @@ class AcceptanceRunnerTest(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("Exit code: 7", result.stdout)
 
-    def test_missing_command_and_unknown_suite_fail(self):
+    def test_default_lab_command_and_unknown_suite(self):
         with TemporaryDirectory() as directory:
-            for suite in ("lab", "legal", "unknown"):
+            fixture = Path(directory) / "tests" / "acceptance.py"
+            fixture.parent.mkdir()
+            fixture.write_text("print('default acceptance invoked')\n", encoding="utf-8")
+            for suite in ("legal", "unknown"):
                 result = self.run_suite(directory, suite)
                 self.assertNotEqual(result.returncode, 0)
             self.assertFalse((Path(directory) / "evidence").exists())
+            result = self.run_suite(directory, "lab")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("default acceptance invoked", result.stdout)
