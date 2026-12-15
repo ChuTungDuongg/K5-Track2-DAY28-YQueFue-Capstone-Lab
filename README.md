@@ -74,6 +74,16 @@ dịch vụ mà giữ volume. Khóa và mật khẩu lưu cục bộ, ngoài Git
 | 28112 · 28113 · 28114 | MCP Data, Knowledge và Actions |
 | 28115 · 28116 | Kafka Connect và Pipeline API |
 
+### Ảnh demo Luật Việt
+
+**Tra cứu theo số điều.** Agent trả lời và dẫn nguồn đến Khoản 2 Điều 105 Bộ luật Lao động 2019.
+
+![Luật Việt trả lời câu hỏi theo số điều và hiển thị đường dẫn nguồn](assets/screenshots/luat-viet-tra-cuu-dieu-khoan.png)
+
+**Hỏi tiếp bằng lời thường.** Agent tìm lại cùng căn cứ khi người dùng hỏi về số giờ làm việc tối đa trong ngày.
+
+![Luật Việt trả lời câu hỏi tiếp theo về số giờ làm việc tối đa](assets/screenshots/luat-viet-hoi-tiep.png)
+
 ### Đánh giá và kiểm thử
 
 - Bộ câu hỏi ở [evaluation](modules/gateway-models/evaluation/) gồm hai tập synthetic
