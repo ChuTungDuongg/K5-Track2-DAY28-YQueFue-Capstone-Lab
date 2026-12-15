@@ -12,6 +12,7 @@ không bổ sung giai đoạn thay thế.
 | P1 | `make core-up`, `make test-core` | [CP1 phần F](../../../evidence/cp1-core.txt) |
 | P2 | `make sandbox-up`, `make test-sandbox` | [Sandbox](../../../evidence/cp5-sandbox.txt) |
 | P4 | `make test-integration` | [A/C/F trên dịch vụ thật](../../../evidence/p4-local.txt) |
+| P4 | `make test-data-integration` | [SQL, MinIO và key gateway](../../../evidence/platform-data.txt) |
 
 Thay đổi vào main qua PR có review theo quy định nhóm.
 Tú review vận hành, Vũ Dũng review sandbox, Dương và các đầu kết nối

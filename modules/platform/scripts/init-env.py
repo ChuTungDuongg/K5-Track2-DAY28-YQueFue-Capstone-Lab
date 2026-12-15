@@ -32,7 +32,8 @@ def validate(path, names):
 
 
 os.umask(0o077)
-names = re.findall(r"^([A-Z][A-Z0-9_]*)=$", Path(".env.example").read_text(), re.M)
+defaults = dict(re.findall(r"^([A-Z][A-Z0-9_]*)=(.*)$", Path(".env.example").read_text(), re.M))
+names = [name for name, value in defaults.items() if not value]
 env = Path(".env")
 provider = Path(".llm.env")
 if not provider.exists():
@@ -48,7 +49,7 @@ lines = original.splitlines(keepends=True)
 seen = set()
 for i, line in enumerate(lines):
     match = re.match(r"^\s*(?:export\s+)?(\w+)\s*=(.*)", line)
-    if not match or match[1] not in names:
+    if not match or match[1] not in defaults:
         continue
     name, value = match.groups()
     if name in seen:
@@ -56,12 +57,13 @@ for i, line in enumerate(lines):
     seen.add(name)
     blank = re.fullmatch(r"""[ \t]*(?:''|"")?([ \t]+#.*)?[ \t]*""", value)
     if blank:
-        lines[i] = generate(name) + (blank[1] or "") + "\n"
+        assignment = generate(name) if name in names else f"{name}={defaults[name]}"
+        lines[i] = assignment + (blank[1] or "") + "\n"
 
-missing = [name for name in names if name not in seen]
+missing = [name for name in defaults if name not in seen]
 if missing and lines and not lines[-1].endswith("\n"):
     lines.append("\n")
-lines.extend(generate(name) + "\n" for name in missing)
+lines.extend((generate(name) if name in names else f"{name}={defaults[name]}") + "\n" for name in missing)
 
 if "".join(lines) == original:
     validate(env.resolve(), names)

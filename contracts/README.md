@@ -59,6 +59,14 @@ F cấp Postgres, MinIO (bucket `lake`, `artifacts`, `langfuse`) và Qdrant
 A gọi pipeline bằng `PIPELINE_TOKEN`. C dùng `A2A_TOKEN` cho POST tới research-agent.
 Xem [địa chỉ nội bộ và cách cấp quyền sau migration](../modules/platform/README.md).
 
+SQL khởi tạo chạy theo thứ tự: `00-platform` của F, sau đó `10-schema`,
+`20-seed`, `30-grants` của B. Trên volume hiện có chỉ migrate schema/quyền,
+không tự chạy lại seed vì seed cập nhật dữ liệu nguồn. F cấp tài khoản S3
+riêng cho pipeline, chỉ bucket `lake`; E xác nhận quyền cho hai bucket còn lại.
+Airflow dùng `AIRFLOW_SECRET_KEY` và `AIRFLOW_ADMIN_PASSWORD` trong `.env`.
+D cấp `LITELLM_PIPELINE_KEY` cho pipeline. Không tự sinh virtual key thay
+provisioner của D.
+
 ## Giao tiếp theo đề
 
 - C phát JWT HS256 với `JWT_SECRET`, issuer `vin-day28`. Backend và từng MCP
@@ -143,5 +151,6 @@ và cách ghép, không xác nhận kết nối hay quyền.
 - B và D bàn giao lệnh bootstrap, tải model để F nối vào
   [lệnh vận hành](../modules/platform/README.md). A–E bàn giao assertions
   kiểm chặng và test lab. F ghép runner, không sửa logic module.
-- Chưa có B/D/E trên remote ở lần kiểm gần nhất. Full stack, virtual key,
-  gateway chuyển JWT và demo luật còn các dependency trong bảng trên.
+- Việc ghép gateway cần A/C/D cùng xác nhận client và JWT forwarding.
+  Không dùng các thay đổi A/C trên branch D để thay thế phần bàn giao của A/C.
+  Chủ module bàn giao assertions và E kiểm trace trước khi nghiệm thu toàn stack.

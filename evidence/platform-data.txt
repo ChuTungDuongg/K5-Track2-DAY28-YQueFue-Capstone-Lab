@@ -1,0 +1,480 @@
+Platform/Data/Gateway | 2026-12-15T16:53:41.585700+00:00
+F 2a6344b + workspace
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-8.3.5, pluggy-1.7.0 -- /home/rachal/projects/K5-Track2-DAY28-YQueFue-Capstone-Lab/.venv/bin/python3
+rootdir: /home/rachal/projects/K5-Track2-DAY28-YQueFue-Capstone-Lab
+plugins: anyio-4.16.0
+collecting ... collected 4 items
+
+modules/platform/tests/test_data_integration.py::test_new_volume_sql_order_and_safe_migration  Image p4-data-0db8294425-minio Building 
+ Image p4-data-0db8294425-minio Built 
+ Volume p4-data-0db8294425_minio-data Creating 
+ Volume p4-data-0db8294425_minio-data Creating 
+ Volume p4-data-0db8294425_pg-data Creating 
+ Volume p4-data-0db8294425_pg-data Creating 
+ Network p4-data-0db8294425_obs-net Creating 
+ Network p4-data-0db8294425_core-net Creating 
+ Volume p4-data-0db8294425_qdrant-data Creating 
+ Network p4-data-0db8294425_core-net Creating 
+ Volume p4-data-0db8294425_qdrant-data Creating 
+ Network p4-data-0db8294425_obs-net Creating 
+ Volume p4-data-0db8294425_minio-data Created 
+ Volume p4-data-0db8294425_minio-data Created 
+ Volume p4-data-0db8294425_pg-data Created 
+ Volume p4-data-0db8294425_pg-data Created 
+ Volume p4-data-0db8294425_qdrant-data Created 
+ Volume p4-data-0db8294425_qdrant-data Created 
+ Network p4-data-0db8294425_core-net Created 
+ Network p4-data-0db8294425_core-net Created 
+ Container p4-data-0db8294425-postgres-1 Creating 
+ Container p4-data-0db8294425-minio-1 Creating 
+ Network p4-data-0db8294425_obs-net Created 
+ Network p4-data-0db8294425_obs-net Created 
+ Container p4-data-0db8294425-qdrant-1 Creating 
+ Container p4-data-0db8294425-minio-1 Created 
+ Container p4-data-0db8294425-postgres-1 Created 
+ Container p4-data-0db8294425-qdrant-1 Created 
+ Container p4-data-0db8294425-qdrant-1 Starting 
+ Container p4-data-0db8294425-minio-1 Starting 
+ Container p4-data-0db8294425-postgres-1 Starting 
+ Container p4-data-0db8294425-qdrant-1 Started 
+ Container p4-data-0db8294425-minio-1 Started 
+ Container p4-data-0db8294425-postgres-1 Started 
+ Container p4-data-0db8294425-postgres-1 Waiting 
+ Container p4-data-0db8294425-qdrant-1 Waiting 
+ Container p4-data-0db8294425-minio-1 Waiting 
+ Container p4-data-0db8294425-minio-1 Healthy 
+ Container p4-data-0db8294425-qdrant-1 Healthy 
+ Container p4-data-0db8294425-postgres-1 Healthy 
+data 37a1c34
+gateway-models a7dd10c
+PASS initial Data SQL follows role creation; source rows 200|2000|300 ; repeated migration preserves modified data and rejects reseed
+PASSED
+modules/platform/tests/test_data_integration.py::test_airflow_and_pipeline_configuration PASSED
+modules/platform/tests/test_data_integration.py::test_real_data_storage_uses_lake_only  Image p4-data-0db8294425-pipeline Building 
+ Image p4-data-0db8294425-pipeline Built 
+ Volume p4-data-0db8294425_kafka-data Creating 
+ Volume p4-data-0db8294425_kafka-data Creating 
+ Network p4-data-0db8294425_agents-net Creating 
+ Network p4-data-0db8294425_agents-net Creating 
+ Volume p4-data-0db8294425_kafka-data Created 
+ Volume p4-data-0db8294425_kafka-data Created 
+ Network p4-data-0db8294425_agents-net Created 
+ Network p4-data-0db8294425_agents-net Created 
+ Container p4-data-0db8294425-pipeline-run-51f1cc4dea31 Creating 
+ Container p4-data-0db8294425-pipeline-run-51f1cc4dea31 Created 
+#1 [internal] load local bake definitions
+#1 reading from stdin 606B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 649B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.9s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 108B done
+#4 DONE 0.0s
+
+#5 [1/8] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 1.07kB done
+#6 DONE 0.0s
+
+#7 [3/8] COPY requirements.txt .
+#7 CACHED
+
+#8 [5/8] COPY pipeline/ pipeline/
+#8 CACHED
+
+#9 [2/8] WORKDIR /app
+#9 CACHED
+
+#10 [4/8] RUN pip install --no-cache-dir -r requirements.txt
+#10 CACHED
+
+#11 [6/8] COPY contracts/ contracts/
+#11 CACHED
+
+#12 [7/8] COPY documents/ documents/
+#12 CACHED
+
+#13 [8/8] RUN useradd --uid 10001 --create-home pipeline
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:a7334cf934c63893b8443df4b30087e763abc92ba74227bbea421fc3e31e672a done
+#14 exporting config sha256:294e2bbb7fe2a4a2fa2b7523b4b7fc7fd21e0071d9fefaffeddaeaaabf2cd5c4 done
+#14 exporting attestation manifest sha256:cbcdf6004d114d9a2ff6eebb0f3e3d2316bebb0de45911efc1d19fc7b1f7a62a 0.0s done
+#14 exporting manifest list sha256:2c87954652aaabf1adc00acbd64d267fbbad809bcbc4f2ff6229f0cd18b69a90
+#14 exporting manifest list sha256:2c87954652aaabf1adc00acbd64d267fbbad809bcbc4f2ff6229f0cd18b69a90 done
+#14 naming to docker.io/library/p4-data-0db8294425-pipeline:latest done
+#14 unpacking to docker.io/library/p4-data-0db8294425-pipeline:latest
+#14 unpacking to docker.io/library/p4-data-0db8294425-pipeline:latest 2.0s done
+#14 DONE 2.1s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+
+PASS B JSON and Delta round trip on real MinIO; pipeline user denied artifacts
+
+PASSED
+modules/platform/tests/test_data_integration.py::test_gateway_provisions_actual_pipeline_key_without_provider  Network p4-data-0db8294425_models Creating 
+ Network p4-data-0db8294425_models Creating 
+ Network p4-data-0db8294425_models Created 
+ Network p4-data-0db8294425_models Created 
+ Container p4-data-0db8294425-litellm-1 Creating 
+ Container p4-data-0db8294425-litellm-1 Created 
+ Container p4-data-0db8294425-litellm-1 Starting 
+ Container p4-data-0db8294425-litellm-1 Started 
+ Container p4-data-0db8294425-litellm-1 Waiting 
+ Container p4-data-0db8294425-litellm-1 Healthy 
+
+PASS D provisioner creates and reuses registered keys; B receives the same pipeline key; no provider/model call
+PASSED Container p4-data-0db8294425-litellm-1 Stopping 
+ Container p4-data-0db8294425-postgres-1 Stopping 
+ Container p4-data-0db8294425-minio-1 Stopping 
+ Container p4-data-0db8294425-qdrant-1 Stopping 
+ Container p4-data-0db8294425-minio-1 Stopped 
+ Container p4-data-0db8294425-minio-1 Removing 
+ Container p4-data-0db8294425-minio-1 Removed 
+ Container p4-data-0db8294425-postgres-1 Stopped 
+ Container p4-data-0db8294425-postgres-1 Removing 
+ Container p4-data-0db8294425-postgres-1 Removed 
+ Container p4-data-0db8294425-qdrant-1 Stopped 
+ Container p4-data-0db8294425-qdrant-1 Removing 
+ Container p4-data-0db8294425-qdrant-1 Removed 
+ Container p4-data-0db8294425-litellm-1 Stopped 
+ Container p4-data-0db8294425-litellm-1 Removing 
+ Container p4-data-0db8294425-litellm-1 Removed 
+ Volume p4-data-0db8294425_pg-data Removing 
+ Volume p4-data-0db8294425_minio-data Removing 
+ Network p4-data-0db8294425_obs-net Removing 
+ Network p4-data-0db8294425_agents-net Removing 
+ Network p4-data-0db8294425_models Removing 
+ Network p4-data-0db8294425_core-net Removing 
+ Volume p4-data-0db8294425_kafka-data Removing 
+ Volume p4-data-0db8294425_qdrant-data Removing 
+ Volume p4-data-0db8294425_pg-data Removed 
+ Volume p4-data-0db8294425_minio-data Removed 
+ Volume p4-data-0db8294425_kafka-data Removed 
+ Volume p4-data-0db8294425_qdrant-data Removed 
+ Network p4-data-0db8294425_obs-net Removed 
+ Network p4-data-0db8294425_agents-net Removed 
+ Network p4-data-0db8294425_models Removed 
+ Network p4-data-0db8294425_core-net Removed 
+
+
+============================== 4 passed in 50.71s ==============================
+
+Existing Platform services | 2026-12-15T16:56:17.599677+00:00
+Data schema/publication và quyền đã áp dụng; dữ liệu nguồn giữ nguyên khi migrate
+NOTICE:  schema "crm" already exists, skipping
+NOTICE:  schema "erp" already exists, skipping
+NOTICE:  schema "serving" already exists, skipping
+NOTICE:  relation "accounts" already exists, skipping
+NOTICE:  relation "orders" already exists, skipping
+NOTICE:  relation "orders_account_idx" already exists, skipping
+NOTICE:  relation "credit_requests" already exists, skipping
+NOTICE:  relation "credit_requests_account_idx" already exists, skipping
+NOTICE:  relation "account_features" already exists, skipping
+Data schema/publication và quyền đã áp dụng; dữ liệu nguồn giữ nguyên khi migrate
+PostgreSQL source counts / CDC replication: 0|0|0|t
+Bucket created successfully `day28/lake`.
+Bucket created successfully `day28/artifacts`.
+Bucket created successfully `day28/langfuse`.
+Created policy `day28-pipeline` successfully.
+Added user `day28-pipeline` successfully.
+Attached Policies: [day28-pipeline]
+To User: day28-pipeline
+Pipeline access: lake allowed, artifacts denied
+Bucket created successfully `day28/lake`.
+Bucket created successfully `day28/artifacts`.
+Bucket created successfully `day28/langfuse`.
+Created policy `day28-pipeline` successfully.
+Attached Policies: [day28-pipeline]
+To User: day28-pipeline
+Pipeline access: lake allowed, artifacts denied
+
+Initial seed on empty source | 2026-12-15T16:58:33.807800+00:00
+NOTICE:  schema "crm" already exists, skipping
+NOTICE:  schema "erp" already exists, skipping
+NOTICE:  schema "serving" already exists, skipping
+NOTICE:  relation "accounts" already exists, skipping
+NOTICE:  relation "orders" already exists, skipping
+NOTICE:  relation "orders_account_idx" already exists, skipping
+NOTICE:  relation "credit_requests" already exists, skipping
+NOTICE:  relation "credit_requests_account_idx" already exists, skipping
+NOTICE:  relation "account_features" already exists, skipping
+Data schema/publication và quyền đã áp dụng; dữ liệu nguồn giữ nguyên khi migrate
+NOTICE:  schema "crm" already exists, skipping
+NOTICE:  schema "erp" already exists, skipping
+NOTICE:  schema "serving" already exists, skipping
+NOTICE:  relation "accounts" already exists, skipping
+NOTICE:  relation "orders" already exists, skipping
+NOTICE:  relation "orders_account_idx" already exists, skipping
+NOTICE:  relation "credit_requests" already exists, skipping
+NOTICE:  relation "credit_requests_account_idx" already exists, skipping
+NOTICE:  relation "account_features" already exists, skipping
+Data schema/publication và quyền đã áp dụng; dữ liệu nguồn giữ nguyên khi migrate
+Source rows after initial seed and migration: 200|2000|300
+
+Migration/config regression | 2026-12-15T17:03:26.287844+00:00 | workspace
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-8.3.5, pluggy-1.7.0 -- /home/rachal/projects/K5-Track2-DAY28-YQueFue-Capstone-Lab/.venv/bin/python3
+rootdir: /home/rachal/projects/K5-Track2-DAY28-YQueFue-Capstone-Lab
+plugins: anyio-4.16.0
+collecting ... collected 4 items / 2 deselected / 2 selected
+
+modules/platform/tests/test_data_integration.py::test_new_volume_sql_order_and_safe_migration  Image p4-data-d487fe2922-minio Building 
+ Image p4-data-d487fe2922-minio Built 
+ Network p4-data-d487fe2922_core-net Creating 
+ Volume p4-data-d487fe2922_pg-data Creating 
+ Volume p4-data-d487fe2922_minio-data Creating 
+ Volume p4-data-d487fe2922_pg-data Creating 
+ Network p4-data-d487fe2922_core-net Creating 
+ Volume p4-data-d487fe2922_qdrant-data Creating 
+ Volume p4-data-d487fe2922_qdrant-data Creating 
+ Volume p4-data-d487fe2922_minio-data Creating 
+ Network p4-data-d487fe2922_obs-net Creating 
+ Network p4-data-d487fe2922_obs-net Creating 
+ Volume p4-data-d487fe2922_qdrant-data Created 
+ Volume p4-data-d487fe2922_qdrant-data Created 
+ Volume p4-data-d487fe2922_pg-data Created 
+ Volume p4-data-d487fe2922_pg-data Created 
+ Volume p4-data-d487fe2922_minio-data Created 
+ Volume p4-data-d487fe2922_minio-data Created 
+ Network p4-data-d487fe2922_core-net Created 
+ Network p4-data-d487fe2922_core-net Created 
+ Container p4-data-d487fe2922-minio-1 Creating 
+ Container p4-data-d487fe2922-postgres-1 Creating 
+ Network p4-data-d487fe2922_obs-net Created 
+ Network p4-data-d487fe2922_obs-net Created 
+ Container p4-data-d487fe2922-qdrant-1 Creating 
+ Container p4-data-d487fe2922-minio-1 Created 
+ Container p4-data-d487fe2922-postgres-1 Created 
+ Container p4-data-d487fe2922-qdrant-1 Created 
+ Container p4-data-d487fe2922-qdrant-1 Starting 
+ Container p4-data-d487fe2922-postgres-1 Starting 
+ Container p4-data-d487fe2922-minio-1 Starting 
+ Container p4-data-d487fe2922-qdrant-1 Started 
+ Container p4-data-d487fe2922-postgres-1 Started 
+ Container p4-data-d487fe2922-minio-1 Started 
+ Container p4-data-d487fe2922-minio-1 Waiting 
+ Container p4-data-d487fe2922-qdrant-1 Waiting 
+ Container p4-data-d487fe2922-postgres-1 Waiting 
+ Container p4-data-d487fe2922-postgres-1 Healthy 
+ Container p4-data-d487fe2922-qdrant-1 Healthy 
+ Container p4-data-d487fe2922-minio-1 Healthy 
+data 37a1c34
+gateway-models a7dd10c
+PASS initial Data SQL follows role creation; source rows 200|2000|300 ; repeated migration preserves modified data and rejects reseed
+PASSED
+modules/platform/tests/test_data_integration.py::test_airflow_and_pipeline_configuration PASSED Container p4-data-d487fe2922-postgres-1 Stopping 
+ Container p4-data-d487fe2922-qdrant-1 Stopping 
+ Container p4-data-d487fe2922-minio-1 Stopping 
+ Container p4-data-d487fe2922-minio-1 Stopped 
+ Container p4-data-d487fe2922-minio-1 Removing 
+ Container p4-data-d487fe2922-minio-1 Removed 
+ Container p4-data-d487fe2922-postgres-1 Stopped 
+ Container p4-data-d487fe2922-postgres-1 Removing 
+ Container p4-data-d487fe2922-postgres-1 Removed 
+ Container p4-data-d487fe2922-qdrant-1 Stopped 
+ Container p4-data-d487fe2922-qdrant-1 Removing 
+ Container p4-data-d487fe2922-qdrant-1 Removed 
+ Volume p4-data-d487fe2922_minio-data Removing 
+ Network p4-data-d487fe2922_core-net Removing 
+ Network p4-data-d487fe2922_obs-net Removing 
+ Volume p4-data-d487fe2922_qdrant-data Removing 
+ Volume p4-data-d487fe2922_pg-data Removing 
+ Volume p4-data-d487fe2922_minio-data Removed 
+ Volume p4-data-d487fe2922_qdrant-data Removed 
+ Volume p4-data-d487fe2922_pg-data Removed 
+ Network p4-data-d487fe2922_core-net Removed 
+ Network p4-data-d487fe2922_obs-net Removed 
+
+
+======================= 2 passed, 2 deselected in 14.29s =======================
+
+CDC login / replication / source rows | 2026-12-15T17:10:58.510406+00:00
+cdc|t|200
+
+Current main compatibility | 2026-12-15T17:34:23.040010+00:00 | F workspace
+uv run --no-project --python 3.12 --with-requirements modules/platform/tests/requirements.txt python -B -m pytest modules/platform/tests/test_data_integration.py -v -s --tb=short -p no:cacheprovider
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-8.3.5, pluggy-1.7.0 -- /home/rachal/projects/K5-Track2-DAY28-YQueFue-Capstone-Lab/.venv/bin/python3
+rootdir: /home/rachal/projects/K5-Track2-DAY28-YQueFue-Capstone-Lab
+plugins: anyio-4.16.0
+collecting ... collected 4 items
+
+modules/platform/tests/test_data_integration.py::test_new_volume_sql_order_and_safe_migration  Image p4-data-b24a543086-minio Building 
+ Image p4-data-b24a543086-minio Built 
+ Network p4-data-b24a543086_core-net Creating 
+ Volume p4-data-b24a543086_pg-data Creating 
+ Volume p4-data-b24a543086_qdrant-data Creating 
+ Volume p4-data-b24a543086_qdrant-data Creating 
+ Volume p4-data-b24a543086_minio-data Creating 
+ Volume p4-data-b24a543086_minio-data Creating 
+ Volume p4-data-b24a543086_pg-data Creating 
+ Network p4-data-b24a543086_core-net Creating 
+ Network p4-data-b24a543086_obs-net Creating 
+ Network p4-data-b24a543086_obs-net Creating 
+ Volume p4-data-b24a543086_qdrant-data Created 
+ Volume p4-data-b24a543086_qdrant-data Created 
+ Volume p4-data-b24a543086_pg-data Created 
+ Volume p4-data-b24a543086_pg-data Created 
+ Volume p4-data-b24a543086_minio-data Created 
+ Volume p4-data-b24a543086_minio-data Created 
+ Network p4-data-b24a543086_core-net Created 
+ Network p4-data-b24a543086_core-net Created 
+ Container p4-data-b24a543086-postgres-1 Creating 
+ Container p4-data-b24a543086-minio-1 Creating 
+ Network p4-data-b24a543086_obs-net Created 
+ Network p4-data-b24a543086_obs-net Created 
+ Container p4-data-b24a543086-qdrant-1 Creating 
+ Container p4-data-b24a543086-minio-1 Created 
+ Container p4-data-b24a543086-postgres-1 Created 
+ Container p4-data-b24a543086-qdrant-1 Created 
+ Container p4-data-b24a543086-minio-1 Starting 
+ Container p4-data-b24a543086-postgres-1 Starting 
+ Container p4-data-b24a543086-qdrant-1 Starting 
+ Container p4-data-b24a543086-minio-1 Started 
+ Container p4-data-b24a543086-postgres-1 Started 
+ Container p4-data-b24a543086-qdrant-1 Started 
+ Container p4-data-b24a543086-minio-1 Waiting 
+ Container p4-data-b24a543086-postgres-1 Waiting 
+ Container p4-data-b24a543086-qdrant-1 Waiting 
+ Container p4-data-b24a543086-minio-1 Healthy 
+ Container p4-data-b24a543086-qdrant-1 Healthy 
+ Container p4-data-b24a543086-postgres-1 Healthy 
+data e01c7d6
+gateway-models 95328db
+PASS initial Data SQL follows role creation; source rows 200|2000|300 ; repeated migration preserves modified data and rejects reseed
+PASSED
+modules/platform/tests/test_data_integration.py::test_airflow_and_pipeline_configuration PASSED
+modules/platform/tests/test_data_integration.py::test_real_data_storage_uses_lake_only  Image p4-data-b24a543086-pipeline Building 
+ Image p4-data-b24a543086-pipeline Built 
+ Volume p4-data-b24a543086_kafka-data Creating 
+ Volume p4-data-b24a543086_kafka-data Creating 
+ Network p4-data-b24a543086_agents-net Creating 
+ Network p4-data-b24a543086_agents-net Creating 
+ Volume p4-data-b24a543086_kafka-data Created 
+ Volume p4-data-b24a543086_kafka-data Created 
+ Network p4-data-b24a543086_agents-net Created 
+ Network p4-data-b24a543086_agents-net Created 
+ Container p4-data-b24a543086-pipeline-run-5d85d4df7f8c Creating 
+ Container p4-data-b24a543086-pipeline-run-5d85d4df7f8c Created 
+#1 [internal] load local bake definitions
+#1 reading from stdin 606B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 649B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 1.6s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 108B done
+#4 DONE 0.0s
+
+#5 [1/8] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 116.28kB done
+#6 DONE 0.0s
+
+#7 [3/8] COPY requirements.txt .
+#7 CACHED
+
+#8 [2/8] WORKDIR /app
+#8 CACHED
+
+#9 [4/8] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [5/8] COPY pipeline/ pipeline/
+#10 DONE 0.0s
+
+#11 [6/8] COPY contracts/ contracts/
+#11 DONE 0.0s
+
+#12 [7/8] COPY documents/ documents/
+#12 DONE 0.0s
+
+#13 [8/8] RUN useradd --uid 10001 --create-home pipeline
+#13 DONE 0.2s
+
+#14 exporting to image
+#14 exporting layers 0.1s done
+#14 exporting manifest sha256:120df256d2083f101d50337b3973a84ba0a522498441ab3db32daa236b74b6d7 done
+#14 exporting config sha256:84d1036b9922c6fdc0a99858f274c6f02d5670da7d76b6804dbc7bf6d554f7c6 done
+#14 exporting attestation manifest sha256:1ce5cb44585943d2241be80c8aa730440666bc2477a172844fe697046eaacef0 0.0s done
+#14 exporting manifest list sha256:30f3f4e107d124e6f27ad47eaaab07a65b87ae375fb5e628185b950b0cff7919 done
+#14 naming to docker.io/library/p4-data-b24a543086-pipeline:latest done
+#14 unpacking to docker.io/library/p4-data-b24a543086-pipeline:latest
+#14 unpacking to docker.io/library/p4-data-b24a543086-pipeline:latest 2.0s done
+#14 DONE 2.2s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+
+PASS B JSON and Delta round trip on real MinIO; pipeline user denied artifacts
+
+PASSED
+modules/platform/tests/test_data_integration.py::test_gateway_provisions_actual_pipeline_key_without_provider  Network p4-data-b24a543086_models Creating 
+ Network p4-data-b24a543086_models Creating 
+ Network p4-data-b24a543086_models Created 
+ Network p4-data-b24a543086_models Created 
+ Container p4-data-b24a543086-litellm-1 Creating 
+ Container p4-data-b24a543086-litellm-1 Created 
+ Container p4-data-b24a543086-litellm-1 Starting 
+ Container p4-data-b24a543086-litellm-1 Started 
+ Container p4-data-b24a543086-litellm-1 Waiting 
+ Container p4-data-b24a543086-litellm-1 Healthy 
+
+PASS D provisioner creates and reuses registered keys; B receives the same pipeline key; no provider/model call
+PASSED Container p4-data-b24a543086-litellm-1 Stopping 
+ Container p4-data-b24a543086-minio-1 Stopping 
+ Container p4-data-b24a543086-qdrant-1 Stopping 
+ Container p4-data-b24a543086-postgres-1 Stopping 
+ Container p4-data-b24a543086-minio-1 Stopped 
+ Container p4-data-b24a543086-minio-1 Removing 
+ Container p4-data-b24a543086-minio-1 Removed 
+ Container p4-data-b24a543086-postgres-1 Stopped 
+ Container p4-data-b24a543086-postgres-1 Removing 
+ Container p4-data-b24a543086-postgres-1 Removed 
+ Container p4-data-b24a543086-qdrant-1 Stopped 
+ Container p4-data-b24a543086-qdrant-1 Removing 
+ Container p4-data-b24a543086-qdrant-1 Removed 
+ Container p4-data-b24a543086-litellm-1 Stopped 
+ Container p4-data-b24a543086-litellm-1 Removing 
+ Container p4-data-b24a543086-litellm-1 Removed 
+ Volume p4-data-b24a543086_kafka-data Removing 
+ Network p4-data-b24a543086_agents-net Removing 
+ Volume p4-data-b24a543086_qdrant-data Removing 
+ Network p4-data-b24a543086_obs-net Removing 
+ Network p4-data-b24a543086_core-net Removing 
+ Volume p4-data-b24a543086_pg-data Removing 
+ Volume p4-data-b24a543086_minio-data Removing 
+ Network p4-data-b24a543086_models Removing 
+ Volume p4-data-b24a543086_kafka-data Removed 
+ Volume p4-data-b24a543086_qdrant-data Removed 
+ Volume p4-data-b24a543086_pg-data Removed 
+ Volume p4-data-b24a543086_minio-data Removed 
+ Network p4-data-b24a543086_agents-net Removed 
+ Network p4-data-b24a543086_obs-net Removed 
+ Network p4-data-b24a543086_core-net Removed 
+ Network p4-data-b24a543086_models Removed 
+
+
+============================== 4 passed in 52.45s ==============================
