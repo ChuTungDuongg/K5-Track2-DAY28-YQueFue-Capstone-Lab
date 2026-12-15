@@ -4,6 +4,7 @@ model_list:
       model: os.environ/LLM_MODEL
       custom_llm_provider: openai
       api_key: os.environ/LLM_API_KEY
+      reasoning_effort: os.environ/LLM_REASONING_EFFORT
       timeout: 45
     model_info:
       mode: chat

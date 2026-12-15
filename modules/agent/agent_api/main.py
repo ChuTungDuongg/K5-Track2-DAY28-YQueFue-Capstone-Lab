@@ -1,15 +1,18 @@
 from __future__ import annotations
 
+import asyncio
+import json
 import time
 import uuid
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from langchain_core.messages import AIMessageChunk
 from pydantic import BaseModel, Field
 
 from agent_api.auth import TOOL_ROLES, allowed, current_user, issue
@@ -117,6 +120,10 @@ async def _run_chat(
         raise HTTPException(status_code=502, detail="agent service unavailable") from None
     chats_total.labels(outcome=out["status"]).inc()
     chat_seconds.observe(time.perf_counter() - started)
+    return _turn_response(thread_id, out)
+
+
+def _turn_response(thread_id: str, out: dict[str, Any]) -> dict[str, Any]:
     resp = {
         "thread_id": thread_id,
         "status": out["status"],
@@ -127,6 +134,90 @@ async def _run_chat(
     if out.get("interrupt"):
         resp["interrupt"] = out["interrupt"]
     return resp
+
+
+def _stream_chat(request, user, thread_id, message=None, resume=None):
+    async def events():
+        queue = asyncio.Queue(maxsize=32)
+        started = time.perf_counter()
+
+        async def run():
+            try:
+                token = _bearer_token(request)
+                thread_key = _thread_key(user["sub"], thread_id)
+                agent = build_agent(token, user["role"], thread_key, app.state.checkpointer)
+
+                async def invoke(graph_input, config):
+                    state = {}
+                    interrupts = ()
+                    async for mode, data in agent.astream(
+                        graph_input, config, stream_mode=["messages", "values", "updates"]
+                    ):
+                        if mode == "values":
+                            state = data
+                        elif mode == "updates":
+                            interrupts = data.get("__interrupt__") or interrupts
+                            if "tools" in data:
+                                await queue.put(("reset", {}))
+                        else:
+                            chunk, metadata = data
+                            if (isinstance(chunk, AIMessageChunk)
+                                    and metadata.get("langgraph_node") == "agent"
+                                    and not chunk.tool_call_chunks):
+                                content = chunk.content
+                                if isinstance(content, list):
+                                    content = "".join(
+                                        item.get("text", "") for item in content
+                                        if isinstance(item, dict) and item.get("type") == "text"
+                                    )
+                                if content:
+                                    await queue.put(("delta", {"text": content}))
+                    return {**state, "__interrupt__": interrupts or state.get("__interrupt__")}
+
+                out = await run_turn(agent, thread_key, message, resume, invoke=invoke)
+                chats_total.labels(outcome=out["status"]).inc()
+                await queue.put(("done", _turn_response(thread_id, out)))
+            except Exception:
+                chats_total.labels(outcome="error").inc()
+                await queue.put(("error", {"message": "Agent tạm thời không phản hồi."}))
+            finally:
+                chat_seconds.observe(time.perf_counter() - started)
+
+        task = asyncio.create_task(run())
+        try:
+            yield f"event: start\ndata: {json.dumps({'thread_id': thread_id})}\n\n"
+            while True:
+                try:
+                    event, data = await asyncio.wait_for(queue.get(), timeout=12)
+                except asyncio.TimeoutError:
+                    yield ": heartbeat\n\n"
+                    continue
+                yield f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+                if event in {"done", "error"}:
+                    break
+        finally:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+
+    return StreamingResponse(
+        events(), media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
+    )
+
+
+@app.post("/chat/stream")
+async def stream_chat(body: ChatBody, request: Request, user: dict[str, Any] = Depends(current_user)):
+    return _stream_chat(request, user, body.thread_id or str(uuid.uuid4()), message=body.message)
+
+
+@app.post("/chat/resume/stream")
+async def stream_resume(body: ResumeBody, request: Request, user: dict[str, Any] = Depends(current_user)):
+    if user["role"] not in {"analyst", "admin"}:
+        raise HTTPException(status_code=403, detail="viewer cannot approve")
+    return _stream_chat(
+        request, user, body.thread_id, resume={"approved": body.approve, "by": user["sub"]},
+    )
 
 
 @app.post("/chat")

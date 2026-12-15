@@ -1,0 +1,36 @@
+{
+  "document_key": "LAW-45-2019-QH14",
+  "source_type": "official",
+  "title": "Bộ luật Lao động · Tóm tắt tra cứu",
+  "document_no": "45/2019/QH14",
+  "issuer": "Quốc hội",
+  "issued_date": "2019-11-20",
+  "effective_from": "2021-01-01",
+  "effective_status": "chua_xac_minh",
+  "version": "tom-tat-cong-bao-131-2026",
+  "source_url": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf",
+  "verification_note": "Diễn giải để tra cứu theo Công báo số 131 ngày 28-02-2026. Xem văn bản đính kèm để đối chiếu nguyên văn và các điều kiện áp dụng.",
+  "min_role": "viewer",
+  "articles": [
+    { "article": "24", "title": "Thử việc", "clauses": [
+      { "clause": "1", "text": "Tóm tắt: Các bên có thể ghi thỏa thuận thử việc vào hợp đồng lao động hoặc ký hợp đồng thử việc riêng." },
+      { "clause": "3", "text": "Tóm tắt: Hợp đồng lao động ngắn hơn một tháng không áp dụng thử việc." }
+    ] },
+    { "article": "25", "title": "Thời gian thử việc", "clauses": [
+      { "clause": "2", "text": "Tóm tắt: Với chức danh đòi hỏi trình độ từ cao đẳng trở lên, thời gian thử việc tối đa là 60 ngày." },
+      { "clause": "4", "text": "Tóm tắt: Các công việc còn lại theo điều này có thời gian thử việc tối đa 6 ngày làm việc." }
+    ] },
+    { "article": "26", "title": "Tiền lương thử việc", "text": "Tóm tắt: Các bên thỏa thuận lương thử việc với mức sàn 85% lương của công việc tương ứng." },
+    { "article": "27", "title": "Kết thúc thời gian thử việc", "clauses": [
+      { "clause": "2", "text": "Tóm tắt: Trong kỳ thử việc, mỗi bên được hủy hợp đồng đã ký mà không cần báo trước hoặc bồi thường." }
+    ] },
+    { "article": "110", "title": "Nghỉ chuyển ca", "text": "Tóm tắt: Giữa hai ca khác nhau, thời gian nghỉ tối thiểu là 12 giờ." },
+    { "article": "113", "title": "Nghỉ hằng năm", "clauses": [
+      { "clause": "1", "text": "Tóm tắt: Đủ 12 tháng với cùng người sử dụng lao động thì có 12 ngày phép hưởng lương trong điều kiện bình thường. Các nhóm đặc thù có 14 hoặc 16 ngày theo điểm b, c." },
+      { "clause": "2", "text": "Tóm tắt: Nếu làm dưới 12 tháng, số ngày phép tính theo tỷ lệ số tháng làm việc." },
+      { "clause": "3", "text": "Tóm tắt: Khi thôi việc hoặc mất việc, người lao động được thanh toán phần phép năm còn dư." },
+      { "clause": "4", "text": "Tóm tắt: Người lao động có thể thỏa thuận chia nhỏ kỳ nghỉ hoặc gộp phép tối đa ba năm một lần." }
+    ] },
+    { "article": "114", "title": "Ngày phép tăng theo thâm niên", "text": "Tóm tắt: Mỗi mốc đủ 5 năm làm cho cùng một người sử dụng lao động tăng thêm một ngày phép năm." }
+  ]
+}

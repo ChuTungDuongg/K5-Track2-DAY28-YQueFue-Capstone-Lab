@@ -1,0 +1,10 @@
+[
+  {"id":"H01","question":"Nhân viên rời công ty nhưng còn ngày phép chưa dùng thì phần đó xử lý ra sao?","expect":["LAW-45-2019-QH14-D113-K3"]},
+  {"id":"H02","question":"Một người đã ở cùng doanh nghiệp tròn năm năm được cộng gì vào kỳ phép?","expect":["LAW-45-2019-QH14-D114"]},
+  {"id":"H03","question":"Cho tôi căn cứ thử việc với vị trí cần bằng cao đẳng, khoản 2 Điều 25 văn bản 45/2019/QH14.","expect":["LAW-45-2019-QH14-D25-K2"]},
+  {"id":"H04","question":"Đang trong giai đoạn thử việc, tôi có thể ngừng ngay mà không báo trước không?","expect":["LAW-45-2019-QH14-D27-K2"]},
+  {"id":"H05","question":"Điều 105 trong 10/2012/QH13 đề cập vấn đề gì?","expect":["LAW-10-2012-QH13-D105"]},
+  {"id":"H06","question":"Điều 109 khoản 1 của 45/2019/QH14 đề cập việc nghỉ giữa ca nào?","expect":["LAW-45-2019-QH14-D109-K1"]},
+  {"id":"H07","question":"Có thể để dành phép năm và gộp nhiều năm để nghỉ một lần không?","expect":["LAW-45-2019-QH14-D113-K4"]},
+  {"id":"H08","question":"Trích khoản 99 Điều 113 của 45/2019/QH14.","expect":[]}
+]

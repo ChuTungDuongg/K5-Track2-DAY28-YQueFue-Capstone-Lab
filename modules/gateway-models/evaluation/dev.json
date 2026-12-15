@@ -1,0 +1,8 @@
+[
+  {"id":"D01","question":"Điều 26 văn bản 45/2019/QH14 nói về lương thử việc ra sao?","expect":["LAW-45-2019-QH14-D26"]},
+  {"id":"D02","question":"Tôi vào công ty được nửa năm, phép năm được tính thế nào?","expect":["LAW-45-2019-QH14-D113-K2"]},
+  {"id":"D03","question":"Hỏi về khoảng nghỉ khi chuyển từ ca chiều sang ca sáng.","expect":["LAW-45-2019-QH14-D110"]},
+  {"id":"D04","question":"Điều 111 khoản 3 của 45/2019/QH14 quy định nghỉ bù thế nào?","expect":["LAW-45-2019-QH14-D111-K3"]},
+  {"id":"D05","question":"Hợp đồng có 20 ngày thì có được yêu cầu thử việc không?","expect":["LAW-45-2019-QH14-D24-K3"]},
+  {"id":"D06","question":"Điều 9999 văn bản 45/2019/QH14 quy định gì?","expect":[]}
+]
