@@ -1,10 +1,10 @@
 name: Platform
 on:
   pull_request:
-    paths: ["modules/platform/**", "compose.yaml", "Makefile", ".env.example", ".github/workflows/platform.yml"]
+    paths: ["modules/platform/**", "modules/*/compose.yaml", "compose.yaml", "Makefile", ".env.example", ".github/workflows/platform.yml"]
   push:
-    branches: [main]
-    paths: ["modules/platform/**", "compose.yaml", "Makefile", ".env.example", ".github/workflows/platform.yml"]
+    branches: [main, "feat/**"]
+    paths: ["modules/platform/**", "modules/*/compose.yaml", "compose.yaml", "Makefile", ".env.example", ".github/workflows/platform.yml"]
 permissions:
   contents: read
 jobs:

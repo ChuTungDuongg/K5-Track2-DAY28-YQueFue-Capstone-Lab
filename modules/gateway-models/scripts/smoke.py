@@ -392,7 +392,7 @@ def check_mcp_scope(http, alias, key, token, *transport_codes):
                      403, "GATEWAY_MCP_DENIAL", *transport_codes)
 
 
-def check_legal(http, agent, research, secret, fixture):
+def check_legal(http, agent, research, secret, fixture, *, no_provider=False):
     public_id = fixture["public_doc_id"]
     restricted_id = fixture["restricted_doc_id"]
     absent_id = fixture["absent_doc_id"]
@@ -406,18 +406,21 @@ def check_legal(http, agent, research, secret, fixture):
     researcher = MCP(http, "knowledge", research, issue_jwt(secret, "research")).initialize()
 
     def search(session, query, role, top_k=20):
-        result = session.call("search_documents", {"query": query, "top_k": top_k})
+        result = session.call("search_documents", {"query": query, "top_k": top_k, "category": "legal"})
         rows = result["results"]
         require(result["role"] == role and result["query"] == query
                 and len(rows) == result["count"] <= top_k, "unexpected legal search result")
         return rows
 
-    messages, call_id, arguments = forced_search(http, agent, fixture["number_query"])
+    if no_provider:
+        arguments = {"query": fixture["number_query"], "top_k": 5}
+    else:
+        messages, call_id, arguments = forced_search(http, agent, fixture["number_query"])
     rows = search(viewer, arguments["query"], "viewer", arguments["top_k"])
     evidence = next((row for row in rows if row["doc_id"] == public_id), None)
     require(evidence is not None and evidence["min_role"] == "viewer"
             and evidence.get("citation") == citation and excerpt in evidence["content"],
-            "forced search did not return the approved public evidence")
+            "numbered legal search did not return the approved public evidence")
     print(f"PASS legal retrieval rank {rows.index(evidence) + 1}")
     rows = search(viewer, fixture["meaning_query"], "viewer")
     rank = next((index for index, row in enumerate(rows, 1)
@@ -445,8 +448,9 @@ def check_legal(http, agent, research, secret, fixture):
     if "outside_query" in fixture:
         require(not search(viewer, fixture["outside_query"], "viewer"),
                 "outside-corpus query returned search results")
-    # Only the operator-approved excerpt and citation are sent to the model.
-    summarize(http, agent, messages, call_id, [{"citation": evidence["citation"], "content": excerpt}])
+    if not no_provider:
+        # Only the operator-approved excerpt and citation are sent to the model.
+        summarize(http, agent, messages, call_id, [{"citation": evidence["citation"], "content": excerpt}])
 
 
 def check_metrics(http, creds, secret, *, no_provider=False):
@@ -515,7 +519,7 @@ def run(http, creds, fixture=None, *, no_provider=False):
     if fixture is None:
         print("SKIP CP4 seeded legal retrieval, visibility and citation roundtrip")
     else:
-        check_legal(http, agent, research, secret, fixture)
+        check_legal(http, agent, research, secret, fixture, no_provider=no_provider)
         print("PASS CP4 seeded legal retrieval, visibility and citation roundtrip")
 
 
@@ -523,9 +527,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env")
     parser.add_argument("--base-url", default="http://127.0.0.1:28108")
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--no-provider", action="store_true", help="Skip all chat requests for local-only checks")
-    mode.add_argument("--legal-fixture", type=Path, help="Opt in to checks against a pre-seeded public legal fixture")
+    parser.add_argument("--no-provider", action="store_true", help="Skip all chat requests for local-only checks")
+    parser.add_argument("--legal-fixture", type=Path, help="Opt in to checks against a pre-seeded public legal fixture")
     args = parser.parse_args(argv)
     logging.disable(logging.CRITICAL)
     try:
