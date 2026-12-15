@@ -1,0 +1,7 @@
+﻿Revision: b045deb8813d47dfe041d40620199c921389a787
+Command: existing H02/H08 generation checks against built NestJS and real Langfuse public API
+H02 PASS source number/article/URL and one day per five years, SSE deltas=127
+H02 TRACE PASS ea1d4bf71ad842778809e7fe4388f37f observations=4; timestamps and minimal payload checked
+H08 PASS abstention on missing clause, SSE deltas=50
+H08 TRACE PASS b690bed9252b48668b4f4c681fb4d004 observations=4; timestamps and minimal payload checked
+Exit code: 0

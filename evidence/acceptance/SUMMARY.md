@@ -1,5 +1,7 @@
 # Nghiệm thu Capstone
 
+Đợt phát hành dùng `make test` với Langfuse và lưu kết quả riêng theo revision. [Kết quả phát hành và số đo](../final-hardening/SUMMARY.md)
+
 Nhánh `feat/capstone-final-acceptance` dựa trên `441a534`, bản `main` đã
 nhận PR #15 về Observability. Bộ đánh giá chức năng sử dụng project
 `day28-acceptance`. PostgreSQL, Kafka, MinIO, Qdrant, LiteLLM, MCP và Agent

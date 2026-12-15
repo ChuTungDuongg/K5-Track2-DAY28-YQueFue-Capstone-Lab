@@ -1,0 +1,209 @@
+{
+  "collected_at_utc": "2026-12-15T20:29:08.545961+00:00",
+  "prometheus": {
+    "targets_ok": true,
+    "targets": [
+      {
+        "job": "agent-api",
+        "scrapeUrl": "http://agent-api:8000/metrics",
+        "health": "up",
+        "lastError": ""
+      },
+      {
+        "job": "litellm",
+        "scrapeUrl": "http://litellm:4000/metrics/",
+        "health": "up",
+        "lastError": ""
+      },
+      {
+        "job": "mcp-actions",
+        "scrapeUrl": "http://mcp-actions:28114/metrics",
+        "health": "up",
+        "lastError": ""
+      },
+      {
+        "job": "mcp-data",
+        "scrapeUrl": "http://mcp-data:28112/metrics",
+        "health": "up",
+        "lastError": ""
+      },
+      {
+        "job": "mcp-knowledge",
+        "scrapeUrl": "http://mcp-knowledge:28113/metrics",
+        "health": "up",
+        "lastError": ""
+      },
+      {
+        "job": "pipeline",
+        "scrapeUrl": "http://pipeline:28116/metrics",
+        "health": "up",
+        "lastError": ""
+      },
+      {
+        "job": "prometheus",
+        "scrapeUrl": "http://localhost:9090/metrics",
+        "health": "up",
+        "lastError": ""
+      },
+      {
+        "job": "qdrant",
+        "scrapeUrl": "http://qdrant:6333/metrics",
+        "health": "up",
+        "lastError": ""
+      },
+      {
+        "job": "research-agent",
+        "scrapeUrl": "http://research-agent:8000/metrics",
+        "health": "up",
+        "lastError": ""
+      },
+      {
+        "job": "sandbox-runner",
+        "scrapeUrl": "http://sandbox-runner:8000/metrics",
+        "health": "up",
+        "lastError": ""
+      }
+    ],
+    "rules_ok": true,
+    "rule_groups": [
+      {
+        "name": "day28-slo-alerts",
+        "rules": [
+          {
+            "name": "Availability",
+            "type": "alerting",
+            "state": "inactive"
+          },
+          {
+            "name": "Latency",
+            "type": "alerting",
+            "state": "inactive"
+          },
+          {
+            "name": "PipelineStalled",
+            "type": "alerting",
+            "state": "inactive"
+          },
+          {
+            "name": "PipelineErrors",
+            "type": "alerting",
+            "state": "inactive"
+          },
+          {
+            "name": "ScrapeDown",
+            "type": "alerting",
+            "state": "inactive"
+          }
+        ]
+      },
+      {
+        "name": "day28-slo-recording",
+        "rules": [
+          {
+            "name": "day28:agent_availability_1h",
+            "type": "recording",
+            "state": null
+          },
+          {
+            "name": "day28:agent_latency_p95_5m",
+            "type": "recording",
+            "state": null
+          }
+        ]
+      }
+    ],
+    "alerts_ok": true,
+    "alerts": []
+  },
+  "grafana": {
+    "health_ok": true,
+    "health": {
+      "database": "ok",
+      "version": "12.1.1",
+      "commit": "df5de8219b41d1e639e003bf5f3a85913761d167"
+    },
+    "datasources_ok": true,
+    "datasources": [
+      {
+        "name": "Prometheus",
+        "type": "prometheus",
+        "isDefault": true
+      }
+    ],
+    "dashboard_ok": true,
+    "panel_count": 14,
+    "panel_titles": [
+      "Scrape Targets Up/Down",
+      "Bronze Heartbeat Rate",
+      "Published Gold Version",
+      "CDC Lag Seconds",
+      "Agent Chat Request Rate by Outcome",
+      "Agent Error Rate %",
+      "Agent Latency p95",
+      "MCP & Tool Calls by Server/Tool",
+      "Tool Denied by Role & Tool",
+      "Sandbox Runs by Outcome",
+      "A2A Research Tasks by Outcome",
+      "LiteLLM Latency p95",
+      "LiteLLM Tokens In/Out",
+      "LLM Spend USD"
+    ],
+    "panels_with_data": [
+      "Scrape Targets Up/Down",
+      "Bronze Heartbeat Rate",
+      "Published Gold Version",
+      "CDC Lag Seconds",
+      "Agent Chat Request Rate by Outcome",
+      "Agent Error Rate %",
+      "Agent Latency p95",
+      "MCP & Tool Calls by Server/Tool",
+      "Tool Denied by Role & Tool",
+      "Sandbox Runs by Outcome",
+      "A2A Research Tasks by Outcome",
+      "LiteLLM Latency p95",
+      "LiteLLM Tokens In/Out",
+      "LLM Spend USD"
+    ]
+  },
+  "langfuse": {
+    "health_ok": true,
+    "health": {
+      "status": "OK",
+      "version": "3.227.1"
+    },
+    "traces_ok": true,
+    "recent_traces": [
+      {
+        "id": "b16c00ee30dc4504b74707ea382afb1f",
+        "name": "agent-chat",
+        "session_hash": "d0ef47df324b",
+        "observation_count": 4
+      },
+      {
+        "id": "3035e7995a31423f9dc366b6f45a1ab6",
+        "name": "agent-chat",
+        "session_hash": "2376acf784c6",
+        "observation_count": 4
+      },
+      {
+        "id": "f3c4bca9f26a43298512986adf5310d8",
+        "name": "agent-chat",
+        "session_hash": "3c59e5381237",
+        "observation_count": 4
+      },
+      {
+        "id": "a26180f5ea3847cb8219287e4fc544d5",
+        "name": "agent-chat",
+        "session_hash": "4cdfe9cf6e4c",
+        "observation_count": 4
+      },
+      {
+        "id": "630451963af844d486da91a3106e8889",
+        "name": "agent-chat",
+        "session_hash": "fd6bd56c2e3b",
+        "observation_count": 5
+      }
+    ],
+    "traces_error": null
+  }
+}

@@ -1,0 +1,8 @@
+﻿Revision: b045deb8813d47dfe041d40620199c921389a787
+UTC: 2026-12-15T20:24:57.2752331Z
+day28:agent_availability_1h => 1
+day28:agent_latency_p95_5m => 9.249999999999998
+sum(rate(day28_pipeline_steps_total{step="bronze",outcome="ok"}[5m])) => 0.013792675399728975
+sum(day28_agent_trace_exports_total{outcome="ok"}) => 8
+sum(day28_agent_trace_exports_total{outcome="error"}) => no series
+Exit code: 0

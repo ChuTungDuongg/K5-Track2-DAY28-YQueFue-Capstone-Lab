@@ -1,0 +1,3 @@
+﻿2026-12-15T20:22:50.839780+00:00 Metrics key independent of master: True
+Metrics authenticated=200, unauthenticated=401, key administration with scrape key=403
+Exit code: 0

@@ -42,6 +42,17 @@ python modules/observability/tests/smoke_runtime.py
 python modules/observability/scripts/collect_evidence.py
 ```
 
+Trong stack đầy đủ, `make init-env` sinh khóa dự án Langfuse và mật khẩu
+ClickHouse, Redis và Grafana riêng cho từng project. `make up` cấp khóa
+`LITELLM_METRICS_KEY` trước khi tạo Prometheus. Prometheus đọc khóa qua
+file bearer chỉ dùng để scrape. Agent ghi trace `agent-chat` theo
+`<user>:<thread_id>`, gồm thời điểm, kết quả và span thực thi công cụ.
+Payload quan sát chỉ chứa metadata của lượt chạy.
+
+Chạy `python3 modules/observability/scripts/collect_evidence.py --project
+day28-acceptance-final` để lấy mẫu API cho project cô lập. Collector lưu
+mỗi lần lấy mẫu vào thư mục mới và kiểm từng biểu thức panel có mẫu hữu hạn.
+
 ## Quy ước Instrumentation cho các thành viên
 
 Xem mẫu code copy-paste tại [`examples/instrumentation_guide.py`](examples/instrumentation_guide.py).

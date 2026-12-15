@@ -55,6 +55,12 @@ Không gọi provider; chat, HITL, nhớ hội thoại và tổng hợp A2A đư
 `make acceptance-up` và `make test-functional` chạy phần chức năng trên project
 riêng. Các lượt nghiệm thu lưu thời điểm, revision và mã thoát.
 
+Để nghiệm thu cả trace trên volume riêng, dùng cùng một giá trị `PROJECT` cho
+`make up`, `make verify` và `make test`, ví dụ `PROJECT=day28-acceptance-final`.
+Lệnh demo `python3 tests/demo_cdc.py --project day28-acceptance-final` tạo
+một khách hàng thử, chờ Airflow công bố thay đổi qua CDC, duyệt yêu cầu ERP và
+đối chiếu trace. Script dọn dữ liệu thử theo mã khách hàng sau khi chạy.
+
 Chạy theo [10 ca lab](../../../tests/ACCEPTANCE.md), mục tiêu ba lượt 10/10;
 các ca 4, 7, 10 phải đạt cả ba lượt. Chạy L01–L10 riêng. Mỗi lượt lưu
 thời điểm, revision, mã lượt, exit code và trace do E đối chiếu.

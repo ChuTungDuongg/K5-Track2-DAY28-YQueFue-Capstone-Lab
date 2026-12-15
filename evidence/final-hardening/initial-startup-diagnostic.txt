@@ -1,0 +1,13 @@
+﻿Revision: 7a7787e (first startup before Langfuse healthcheck fix)
+Command: make PROJECT=day28-acceptance-hardening up
+Verified sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 @ e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+policies: docs_bronze ready
+policies: docs_silver ready
+policies: docs_contract ready
+policies: docs_embed ready
+legal: docs_bronze ready
+legal: docs_silver ready
+legal: docs_contract ready
+legal: docs_embed ready
+container day28-acceptance-hardening-langfuse-web-1 is unhealthy
+make: *** [Makefile:97: up] Error 1

@@ -1,0 +1,12 @@
+lab acceptance | 2026-12-15T20:11:08Z
+Revision a4edc5a
+2026-12-15T20:11:08+00:00 ACCEPTANCE project=day28-acceptance-hardening run=4df2f983ab38
+model=openai/gpt-6-luna
+2026-12-15T20:11:22+00:00 01 crm_lookup PASS 10.743s agent_http=1 agent_5xx=0
+FINOPS 01 requests=2 input_tokens=2200 output_tokens=68 total_tokens=2268 proxy_failures=unavailable gateway_cost_usd=0.00019017 provider=openai
+TRACE PASS observed sessions have recorded observations
+AGENT_LOGS PASS scanned for configured credentials and session JWTs
+Latency n=1 mean=10.743s p50=10.743s p95=10.743s
+FINOPS run requests=2 input_tokens=2200 output_tokens=68 total_tokens=2268 proxy_failures=unavailable gateway_cost_usd=0.00019017 provider=openai
+Functional 1/1 trace=PASS run-complete=2026-12-15T20:11:30+00:00
+Exit code: 0

@@ -1,0 +1,589 @@
+UTC 2026-12-15T20:29:25Z | revision b045deb8813d47dfe041d40620199c921389a787 | project day28-acceptance-release-clean
+No existing containers or volumes for the project.
+Command: make PROJECT=day28-acceptance-release-clean up
+python3 modules/platform/scripts/init-env.py --env-file "${COMPOSE_ENV_FILES:-.env}"
+docker compose -p day28-acceptance-release-clean -f compose.yaml -f modules/platform/compose.yaml -f modules/data/compose.yaml -f modules/gateway-models/compose.yaml -f modules/mcp/compose.yaml -f modules/agent/compose.yaml -f modules/observability/compose.yaml -f modules/platform/integration/compose.acceptance.yaml -f modules/platform/integration/compose.observability.yaml config --quiet
+Verified sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 @ e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+ Image day28-acceptance-release-clean-mcp-data Building
+ Image day28-acceptance-release-clean-agent-api Building
+ Image day28-acceptance-release-clean-sandbox-runner Building
+ Image day28-acceptance-release-clean-mcp-knowledge Building
+ Image day28-acceptance-release-clean-minio Building
+ Image day28-acceptance-release-clean-research-agent Building
+ Image day28-acceptance-release-clean-mcp-actions Building
+ Image day28-acceptance-release-clean-pipeline Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 4.68kB done
+#1 DONE 0.0s
+
+#2 [sandbox-runner internal] load build definition from Dockerfile
+#2 transferring dockerfile: 235B 0.0s done
+#2 DONE 0.0s
+
+#3 [pipeline internal] load build definition from Dockerfile
+#3 transferring dockerfile: 670B 0.0s done
+#3 DONE 0.1s
+
+#4 [agent-api internal] load build definition from Dockerfile.agent-api
+#4 transferring dockerfile: 325B done
+#4 DONE 0.1s
+
+#5 [mcp-data internal] load build definition from Dockerfile
+#5 transferring dockerfile: 474B 0.0s done
+#5 DONE 0.1s
+
+#6 [research-agent internal] load build definition from Dockerfile.research-agent
+#6 transferring dockerfile: 351B 0.0s done
+#6 DONE 0.1s
+
+#7 [minio internal] load build definition from Dockerfile
+#7 transferring dockerfile: 379B done
+#7 DONE 0.1s
+
+#8 [agent-api internal] load metadata for docker.io/library/python:3.12-slim
+#8 ...
+
+#9 [minio internal] load metadata for docker.io/library/debian:bookworm-slim
+#9 DONE 1.4s
+
+#10 [minio internal] load metadata for docker.io/library/golang:1.25-bookworm
+#10 DONE 1.4s
+
+#8 [mcp-data internal] load metadata for docker.io/library/python:3.12-slim
+#8 DONE 1.4s
+
+#11 [agent-api internal] load .dockerignore
+#11 transferring context: 2B done
+#11 DONE 0.0s
+
+#12 [sandbox-runner internal] load .dockerignore
+#12 transferring context: 2B 0.0s done
+#12 DONE 0.0s
+
+#13 [mcp-actions internal] load .dockerignore
+#13 transferring context: 2B done
+#13 DONE 0.0s
+
+#14 [minio internal] load .dockerignore
+#14 transferring context: 2B done
+#14 DONE 0.0s
+
+#15 [pipeline internal] load .dockerignore
+#15 transferring context: 116B done
+#15 DONE 0.1s
+
+#16 [mcp-data internal] load build context
+#16 DONE 0.0s
+
+#17 [pipeline internal] load build context
+#17 DONE 0.0s
+
+#18 [sandbox-runner internal] load build context
+#18 transferring context: 63B 0.0s done
+#18 DONE 0.0s
+
+#19 [agent-api internal] load build context
+#19 transferring context: 1.42kB 0.0s done
+#19 DONE 0.0s
+
+#20 [pipeline 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#20 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#20 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#20 DONE 0.1s
+
+#21 [research-agent internal] load build context
+#21 transferring context: 1.66kB 0.0s done
+#21 DONE 0.0s
+
+#22 [minio build 1/2] FROM docker.io/library/golang:1.25-bookworm@sha256:3b4a11519ad929d1e1d261a12cff056f0c85b735253d7d861346b9c6f8b36437
+#22 resolve docker.io/library/golang:1.25-bookworm@sha256:3b4a11519ad929d1e1d261a12cff056f0c85b735253d7d861346b9c6f8b36437 0.0s done
+#22 DONE 0.0s
+
+#23 [minio stage-1 1/2] FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+#23 resolve docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e 0.0s done
+#23 DONE 0.0s
+
+#17 [pipeline internal] load build context
+#17 transferring context: 1.14kB done
+#17 DONE 0.0s
+
+#16 [mcp-actions internal] load build context
+#16 transferring context: 1.41kB done
+#16 DONE 0.0s
+
+#24 [agent-api 5/6] COPY agent_api ./agent_api
+#24 CACHED
+
+#25 [agent-api 3/6] COPY requirements.txt .
+#25 CACHED
+
+#26 [agent-api 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#26 CACHED
+
+#27 [minio build 2/2] RUN go install github.com/minio/minio@RELEASE.2025-10-15T17-29-55Z  && go install github.com/minio/mc@RELEASE.2025-08-13T08-35-41Z
+#27 CACHED
+
+#28 [agent-api 6/6] COPY static ./static
+#28 CACHED
+
+#29 [sandbox-runner 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#29 CACHED
+
+#30 [sandbox-runner 3/5] COPY requirements.txt .
+#30 CACHED
+
+#31 [minio stage-1 2/2] COPY --from=build /out/minio /out/mc /usr/local/bin/
+#31 CACHED
+
+#32 [sandbox-runner 5/5] COPY app.py .
+#32 CACHED
+
+#33 [research-agent 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#33 CACHED
+
+#34 [research-agent 5/6] COPY agent_api ./agent_api
+#34 CACHED
+
+#35 [research-agent 3/6] COPY requirements.txt .
+#35 CACHED
+
+#36 [research-agent 6/6] COPY research_agent ./research_agent
+#36 CACHED
+
+#37 [pipeline 4/8] RUN pip install --no-cache-dir -r requirements.txt
+#37 CACHED
+
+#38 [pipeline 5/8] COPY pipeline/ pipeline/
+#38 CACHED
+
+#39 [pipeline 7/8] COPY documents/ documents/
+#39 CACHED
+
+#40 [pipeline 3/8] COPY requirements.txt .
+#40 CACHED
+
+#41 [pipeline 6/8] COPY contracts/ contracts/
+#41 CACHED
+
+#42 [pipeline 8/8] RUN useradd --uid 10001 --create-home pipeline
+#42 CACHED
+
+#43 [mcp-data 4/8] RUN pip install --no-cache-dir -r requirements.txt
+#43 CACHED
+
+#44 [mcp-data 2/6] WORKDIR /app
+#44 CACHED
+
+#45 [mcp-data 5/8] COPY pyproject.toml README.md ./
+#45 CACHED
+
+#46 [mcp-data 3/8] COPY requirements.txt .
+#46 CACHED
+
+#47 [mcp-data 6/8] COPY src ./src
+#47 CACHED
+
+#48 [mcp-data 7/8] RUN pip install --no-cache-dir --no-deps .
+#48 CACHED
+
+#49 [mcp-actions 8/8] RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin appuser
+#49 CACHED
+
+#50 [pipeline] exporting to image
+#50 exporting layers
+#50 exporting layers 0.0s done
+#50 exporting manifest sha256:bef12dcb3a4376bdb48eb9f64db47af5a58142f089df950fdc622d60e3206bf4 0.0s done
+#50 exporting config sha256:ded77c094b09580c05347a299da02f6d98e1777aeee586abbda35d91d06c35d1 0.0s done
+#50 exporting attestation manifest sha256:b2a26c3e4d5adcf01055d6f10cf280498f34b1b273a8b333c595fc3848d58c50 0.1s done
+#50 exporting manifest list sha256:5a7c517b5ea733966f06c94bd3e455bfb9a7265909e9f0d6c2bc0fad319ab6ef
+#50 ...
+
+#51 [minio] exporting to image
+#51 exporting layers done
+#51 exporting manifest sha256:74c3e5a10f820fc0ac477bc832d4e9e0a9195b933147b7b86ebe941e74113649 0.0s done
+#51 exporting config sha256:8d2e0ecac2d322d32cc015ef3d82be2aca148d73e1fafc0761d9e3bd41a7dc7d 0.0s done
+#51 exporting attestation manifest sha256:97bd00a812a5fc2f80dcffadcad37e247e107028183e8999c11a210c0215be79 0.1s done
+#51 exporting manifest list sha256:7267c70a99f0437f7e742a39ea5b28a239901525aa07694da1a487390419ae3f 0.0s done
+#51 naming to docker.io/library/day28-acceptance-release-clean-minio:latest 0.0s done
+#51 unpacking to docker.io/library/day28-acceptance-release-clean-minio:latest 0.0s done
+#51 DONE 0.3s
+
+#52 [sandbox-runner] exporting to image
+#52 exporting layers done
+#52 exporting manifest sha256:5efceb66a8a403e675dfc4d1bbf4e910e1ebeef19ea535b2409533f070df0bc5 0.0s done
+#52 exporting config sha256:36dbc203351fe9d34881b95c85cb2d21f9ef46a07dcd8727835860fcd87cb625 0.0s done
+#52 exporting attestation manifest sha256:88b57dede941e2c32face55ce5a3b10e072b1baa680413f99bacc3e505b86b77 0.1s done
+#52 exporting manifest list sha256:85c8fa6e6043865d6fe2619e66c1c0615d498a1bc6b61e50bb7e2cfde274fd30 0.0s done
+#52 naming to docker.io/library/day28-acceptance-release-clean-sandbox-runner:latest 0.0s done
+#52 unpacking to docker.io/library/day28-acceptance-release-clean-sandbox-runner:latest 0.0s done
+#52 DONE 0.4s
+
+#50 [pipeline] exporting to image
+#50 exporting manifest list sha256:5a7c517b5ea733966f06c94bd3e455bfb9a7265909e9f0d6c2bc0fad319ab6ef 0.0s done
+#50 naming to docker.io/library/day28-acceptance-release-clean-pipeline:latest 0.0s done
+#50 unpacking to docker.io/library/day28-acceptance-release-clean-pipeline:latest 0.0s done
+#50 DONE 0.4s
+
+#53 [agent-api] exporting to image
+#53 exporting layers 0.0s done
+#53 exporting manifest sha256:d76fc1c020c63a1236526811ee2514d269497d9d55a67e60b9409d2c1a531f9b 0.0s done
+#53 exporting config sha256:621496985bdb25b34e07e8fc056625e1c5ec7b1e0edb8c3be45c72e422e1abd0 0.0s done
+#53 exporting attestation manifest sha256:7d6e1ebe9082a1fb2be0cf3f382da081f85afa3bad9b717ef5dcdcf99b61564b 0.1s done
+#53 exporting manifest list sha256:d9761511babb9ca8096ad4ab8356b368a474a91dc6c6ff33e1d0b94536fb0ec6 0.0s done
+#53 naming to docker.io/library/day28-acceptance-release-clean-agent-api:latest 0.0s done
+#53 unpacking to docker.io/library/day28-acceptance-release-clean-agent-api:latest 0.0s done
+#53 DONE 0.4s
+
+#54 [research-agent] exporting to image
+#54 exporting layers 0.0s done
+#54 exporting manifest sha256:099bb17d9a4f400266b56c14c50e5463cdea2dfc083a27cb72927e7dfebe70e4 0.0s done
+#54 exporting config sha256:da6523d6bee4f4b31dec23a9d4fa94982133b6527c36addfb5fbd969e2df27f8 0.0s done
+#54 exporting attestation manifest sha256:ba181717346b046a25173e625b75ec9a48a39a49010e4c015ea5df2ba14f7afd 0.1s done
+#54 exporting manifest list sha256:5ad88edb09678b3c27e0966893370c5b2eb3c6468debce245e9783b3dd97f8d7 0.0s done
+#54 naming to docker.io/library/day28-acceptance-release-clean-research-agent:latest 0.0s done
+#54 unpacking to docker.io/library/day28-acceptance-release-clean-research-agent:latest 0.0s done
+#54 DONE 0.4s
+
+#55 [mcp-data] exporting to image
+#55 exporting layers 0.0s done
+#55 exporting manifest sha256:a4bbb7cc28f77ef8f090c1f724d4ff84ef642b21802eaefc83d4222042a27285 0.0s done
+#55 exporting config sha256:dff1fabe13f7920abf6390bba14d5ec578cede20b8519a32779a502d29ee8159 0.0s done
+#55 exporting attestation manifest sha256:91ab2f41fa635ae63d2642916cadc7ae2e6a074d1d69275b6366f3147c5b20f9 0.1s done
+#55 exporting manifest list sha256:4ffb9bd0fb7811b4a73fbec6352fe051c5421b58417ab385329036b211c9af88 0.0s done
+#55 naming to docker.io/library/day28-acceptance-release-clean-mcp-data:latest 0.0s done
+#55 unpacking to docker.io/library/day28-acceptance-release-clean-mcp-data:latest 0.0s done
+#55 DONE 0.4s
+
+#56 [mcp-knowledge] exporting to image
+#56 exporting layers 0.0s done
+#56 exporting manifest sha256:bf9055791d1188aa626214b898c442b32c4c45ecedc51452a70f2cad87784768 0.0s done
+#56 exporting config sha256:39476ef9f650bff4f2bc58d9a7144c4812305d30b9c82309946b38cd0b921c7b 0.0s done
+#56 exporting attestation manifest sha256:a99595636dac7952755b2f4435dc721a9561fa38b475687239913cdb42655da7 0.1s done
+#56 exporting manifest list sha256:869a54044deb1b00d1d5ed0d13406c135e73709c967a8844ea72a65d5676f033 0.0s done
+#56 naming to docker.io/library/day28-acceptance-release-clean-mcp-knowledge:latest 0.0s done
+#56 unpacking to docker.io/library/day28-acceptance-release-clean-mcp-knowledge:latest 0.0s done
+#56 DONE 0.4s
+
+#57 [mcp-actions] exporting to image
+#57 exporting layers 0.0s done
+#57 exporting manifest sha256:96a2cfa283757e1ec116c73001caeabdcdf67cdfdd7f52ff66bb7a3a78301df2 0.0s done
+#57 exporting config sha256:019c90844993d4441cd5ecb496cb6cf34a7beaefc49daa7c63879f8a8f432326 0.0s done
+#57 exporting attestation manifest sha256:f96a0a67248c47bbf7be3dbe1928748ca8fb779f16bc05202bb819dedb33ed95 0.0s done
+#57 exporting manifest list sha256:7499534a39b6f0df9c112f3cdd7c58ba35ab0f17d3691a1d0ac3f90c48affce2 0.0s done
+#57 naming to docker.io/library/day28-acceptance-release-clean-mcp-actions:latest 0.0s done
+#57 unpacking to docker.io/library/day28-acceptance-release-clean-mcp-actions:latest 0.0s done
+#57 DONE 0.4s
+
+#58 [minio] resolving provenance for metadata file
+#58 DONE 0.3s
+
+#59 [agent-api] resolving provenance for metadata file
+#59 DONE 0.2s
+
+#60 [pipeline] resolving provenance for metadata file
+#60 DONE 0.2s
+
+#61 [sandbox-runner] resolving provenance for metadata file
+#61 DONE 0.3s
+
+#62 [mcp-actions] resolving provenance for metadata file
+#62 DONE 0.0s
+
+#63 [mcp-data] resolving provenance for metadata file
+#63 DONE 0.2s
+
+#64 [research-agent] resolving provenance for metadata file
+#64 DONE 0.1s
+
+#65 [mcp-knowledge] resolving provenance for metadata file
+#65 DONE 0.1s
+ Image day28-acceptance-release-clean-mcp-data Built
+ Image day28-acceptance-release-clean-research-agent Built
+ Image day28-acceptance-release-clean-mcp-knowledge Built
+ Image day28-acceptance-release-clean-mcp-actions Built
+ Image day28-acceptance-release-clean-pipeline Built
+ Image day28-acceptance-release-clean-agent-api Built
+ Image day28-acceptance-release-clean-minio Built
+ Image day28-acceptance-release-clean-sandbox-runner Built
+ Volume day28-acceptance-release-clean_pg-data Creating
+ Volume day28-acceptance-release-clean_minio-data Creating
+ Network day28-acceptance-release-clean_models Creating
+ Network day28-acceptance-release-clean_obs-net Creating
+ Network day28-acceptance-release-clean_agents-net Creating
+ Volume day28-acceptance-release-clean_clickhouse_data Creating
+ Volume day28-acceptance-release-clean_kafka-data Creating
+ Volume day28-acceptance-release-clean_redis_data Creating
+ Network day28-acceptance-release-clean_core-net Creating
+ Volume day28-acceptance-release-clean_qdrant-data Creating
+ Volume day28-acceptance-release-clean_pg-data Created
+ Volume day28-acceptance-release-clean_qdrant-data Created
+ Volume day28-acceptance-release-clean_redis_data Created
+ Volume day28-acceptance-release-clean_kafka-data Created
+ Volume day28-acceptance-release-clean_minio-data Created
+ Volume day28-acceptance-release-clean_clickhouse_data Created
+ Network day28-acceptance-release-clean_agents-net Created
+ Network day28-acceptance-release-clean_obs-net Created
+ Container day28-acceptance-release-clean-clickhouse-1 Creating
+ Container day28-acceptance-release-clean-redis-1 Creating
+ Network day28-acceptance-release-clean_core-net Created
+ Container day28-acceptance-release-clean-minio-1 Creating
+ Container day28-acceptance-release-clean-postgres-1 Creating
+ Container day28-acceptance-release-clean-qdrant-1 Creating
+ Container day28-acceptance-release-clean-kafka-1 Creating
+ Network day28-acceptance-release-clean_models Created
+ Container day28-acceptance-release-clean-vllm-embedding-1 Creating
+ Container day28-acceptance-release-clean-clickhouse-1 Created
+ Container day28-acceptance-release-clean-redis-1 Created
+ Container day28-acceptance-release-clean-minio-1 Created
+ Container day28-acceptance-release-clean-kafka-1 Created
+ Container day28-acceptance-release-clean-qdrant-1 Created
+ Container day28-acceptance-release-clean-postgres-1 Created
+ Container day28-acceptance-release-clean-vllm-embedding-1 Created
+ Container day28-acceptance-release-clean-litellm-1 Creating
+ Container day28-acceptance-release-clean-litellm-1 Created
+ Container day28-acceptance-release-clean-qdrant-1 Starting
+ Container day28-acceptance-release-clean-minio-1 Starting
+ Container day28-acceptance-release-clean-postgres-1 Starting
+ Container day28-acceptance-release-clean-clickhouse-1 Starting
+ Container day28-acceptance-release-clean-vllm-embedding-1 Starting
+ Container day28-acceptance-release-clean-kafka-1 Starting
+ Container day28-acceptance-release-clean-redis-1 Starting
+ Container day28-acceptance-release-clean-qdrant-1 Started
+ Container day28-acceptance-release-clean-minio-1 Started
+ Container day28-acceptance-release-clean-postgres-1 Started
+ Container day28-acceptance-release-clean-clickhouse-1 Started
+ Container day28-acceptance-release-clean-vllm-embedding-1 Started
+ Container day28-acceptance-release-clean-vllm-embedding-1 Waiting
+ Container day28-acceptance-release-clean-kafka-1 Started
+ Container day28-acceptance-release-clean-redis-1 Started
+ Container day28-acceptance-release-clean-vllm-embedding-1 Healthy
+ Container day28-acceptance-release-clean-litellm-1 Starting
+ Container day28-acceptance-release-clean-litellm-1 Started
+ Container day28-acceptance-release-clean-postgres-1 Waiting
+ Container day28-acceptance-release-clean-clickhouse-1 Waiting
+ Container day28-acceptance-release-clean-redis-1 Waiting
+ Container day28-acceptance-release-clean-qdrant-1 Waiting
+ Container day28-acceptance-release-clean-litellm-1 Waiting
+ Container day28-acceptance-release-clean-kafka-1 Waiting
+ Container day28-acceptance-release-clean-vllm-embedding-1 Waiting
+ Container day28-acceptance-release-clean-minio-1 Waiting
+ Container day28-acceptance-release-clean-redis-1 Healthy
+ Container day28-acceptance-release-clean-clickhouse-1 Healthy
+ Container day28-acceptance-release-clean-qdrant-1 Healthy
+ Container day28-acceptance-release-clean-postgres-1 Healthy
+ Container day28-acceptance-release-clean-vllm-embedding-1 Healthy
+ Container day28-acceptance-release-clean-minio-1 Healthy
+ Container day28-acceptance-release-clean-kafka-1 Healthy
+ Container day28-acceptance-release-clean-litellm-1 Healthy
+Bucket created successfully `day28/lake`.
+Bucket created successfully `day28/artifacts`.
+Bucket created successfully `day28/langfuse`.
+Created policy `<redacted>` successfully.
+Added user `<redacted>` successfully.
+Attached Policies: [<redacted>]
+To User: <redacted>
+NOTICE:  schema "crm" already exists, skipping
+NOTICE:  schema "erp" already exists, skipping
+NOTICE:  schema "serving" already exists, skipping
+NOTICE:  relation "accounts" already exists, skipping
+NOTICE:  relation "orders" already exists, skipping
+NOTICE:  relation "orders_account_idx" already exists, skipping
+NOTICE:  relation "credit_requests" already exists, skipping
+NOTICE:  relation "credit_requests_account_idx" already exists, skipping
+NOTICE:  relation "account_features" already exists, skipping
+Data schema/publication và quyền đã áp dụng; dữ liệu nguồn giữ nguyên khi migrate
+Provisioned capstone-agent-api.
+Provisioned capstone-research-agent.
+Provisioned capstone-pipeline.
+Provisioned capstone-mcp-knowledge.
+Provisioned capstone-prometheus.
+ Container day28-acceptance-release-clean-kafka-1 Running
+ Container day28-acceptance-release-clean-pipeline-1 Creating
+ Container day28-acceptance-release-clean-connect-1 Creating
+ Container day28-acceptance-release-clean-pipeline-1 Created
+ Container day28-acceptance-release-clean-connect-1 Created
+ Container day28-acceptance-release-clean-kafka-1 Waiting
+ Container day28-acceptance-release-clean-kafka-1 Healthy
+ Container day28-acceptance-release-clean-pipeline-1 Starting
+ Container day28-acceptance-release-clean-connect-1 Starting
+ Container day28-acceptance-release-clean-pipeline-1 Started
+ Container day28-acceptance-release-clean-connect-1 Started
+ Container day28-acceptance-release-clean-kafka-1 Waiting
+ Container day28-acceptance-release-clean-connect-1 Waiting
+ Container day28-acceptance-release-clean-pipeline-1 Waiting
+ Container day28-acceptance-release-clean-kafka-1 Healthy
+ Container day28-acceptance-release-clean-pipeline-1 Healthy
+ Container day28-acceptance-release-clean-connect-1 Healthy
+ Container day28-acceptance-release-clean-kafka-1 Running
+ Container day28-acceptance-release-clean-connect-1 Running
+ Container day28-acceptance-release-clean-register-cdc-1 Creating
+ Container day28-acceptance-release-clean-register-cdc-1 Created
+ Container day28-acceptance-release-clean-kafka-1 Waiting
+ Container day28-acceptance-release-clean-kafka-1 Healthy
+ Container day28-acceptance-release-clean-connect-1 Waiting
+ Container day28-acceptance-release-clean-connect-1 Healthy
+ Container day28-acceptance-release-clean-register-cdc-1 Starting
+ Container day28-acceptance-release-clean-register-cdc-1 Started
+policies: docs_bronze ready
+policies: docs_silver ready
+policies: docs_contract ready
+policies: docs_embed ready
+legal: docs_bronze ready
+legal: docs_silver ready
+legal: docs_contract ready
+legal: docs_embed ready
+ Container day28-acceptance-release-clean-litellm-1 Running
+ Container day28-acceptance-release-clean-pipeline-1 Running
+ Container day28-acceptance-release-clean-minio-1 Running
+ Container day28-acceptance-release-clean-redis-1 Running
+ Container day28-acceptance-release-clean-connect-1 Running
+ Container day28-acceptance-release-clean-clickhouse-1 Running
+ Container day28-acceptance-release-clean-vllm-embedding-1 Running
+ Container day28-acceptance-release-clean-kafka-1 Running
+ Container day28-acceptance-release-clean-postgres-1 Running
+ Container day28-acceptance-release-clean-qdrant-1 Running
+ Volume day28-acceptance-release-clean_prometheus_data Creating
+ Container day28-acceptance-release-clean-langfuse-worker-1 Creating
+ Container day28-acceptance-release-clean-mcp-actions-1 Creating
+ Volume day28-acceptance-release-clean_grafana_data Creating
+ Container day28-acceptance-release-clean-mcp-data-1 Creating
+ Network day28-acceptance-release-clean_sandbox-net Creating
+ Container day28-acceptance-release-clean-agent-api-1 Creating
+ Container day28-acceptance-release-clean-mcp-knowledge-1 Creating
+ Container day28-acceptance-release-clean-airflow-1 Creating
+ Container day28-acceptance-release-clean-langfuse-web-1 Creating
+ Container day28-acceptance-release-clean-research-agent-1 Creating
+ Volume day28-acceptance-release-clean_grafana_data Created
+ Volume day28-acceptance-release-clean_prometheus_data Created
+ Container day28-acceptance-release-clean-prometheus-1 Creating
+ Network day28-acceptance-release-clean_sandbox-net Created
+ Container day28-acceptance-release-clean-sandbox-runner-1 Creating
+ Container day28-acceptance-release-clean-mcp-actions-1 Created
+ Container day28-acceptance-release-clean-mcp-knowledge-1 Created
+ Container day28-acceptance-release-clean-langfuse-worker-1 Created
+ Container day28-acceptance-release-clean-mcp-data-1 Created
+ Container day28-acceptance-release-clean-research-agent-1 Created
+ Container day28-acceptance-release-clean-agent-api-1 Created
+ Container day28-acceptance-release-clean-prometheus-1 Created
+ Container day28-acceptance-release-clean-grafana-1 Creating
+ Container day28-acceptance-release-clean-sandbox-runner-1 Created
+ Container day28-acceptance-release-clean-airflow-1 Created
+ Container day28-acceptance-release-clean-scheduler-1 Creating
+ Container day28-acceptance-release-clean-langfuse-web-1 Created
+ Container day28-acceptance-release-clean-grafana-1 Created
+ Container day28-acceptance-release-clean-scheduler-1 Created
+ Container day28-acceptance-release-clean-agent-api-1 Starting
+ Container day28-acceptance-release-clean-vllm-embedding-1 Waiting
+ Container day28-acceptance-release-clean-redis-1 Waiting
+ Container day28-acceptance-release-clean-clickhouse-1 Waiting
+ Container day28-acceptance-release-clean-mcp-knowledge-1 Starting
+ Container day28-acceptance-release-clean-prometheus-1 Starting
+ Container day28-acceptance-release-clean-research-agent-1 Starting
+ Container day28-acceptance-release-clean-kafka-1 Waiting
+ Container day28-acceptance-release-clean-sandbox-runner-1 Starting
+ Container day28-acceptance-release-clean-mcp-data-1 Starting
+ Container day28-acceptance-release-clean-mcp-actions-1 Starting
+ Container day28-acceptance-release-clean-airflow-1 Starting
+ Container day28-acceptance-release-clean-vllm-embedding-1 Healthy
+ Container day28-acceptance-release-clean-clickhouse-1 Healthy
+ Container day28-acceptance-release-clean-redis-1 Healthy
+ Container day28-acceptance-release-clean-langfuse-worker-1 Starting
+ Container day28-acceptance-release-clean-langfuse-web-1 Starting
+ Container day28-acceptance-release-clean-kafka-1 Healthy
+ Container day28-acceptance-release-clean-pipeline-1 Waiting
+ Container day28-acceptance-release-clean-pipeline-1 Healthy
+ Container day28-acceptance-release-clean-agent-api-1 Started
+ Container day28-acceptance-release-clean-mcp-knowledge-1 Started
+ Container day28-acceptance-release-clean-prometheus-1 Started
+ Container day28-acceptance-release-clean-prometheus-1 Waiting
+ Container day28-acceptance-release-clean-research-agent-1 Started
+ Container day28-acceptance-release-clean-sandbox-runner-1 Started
+ Container day28-acceptance-release-clean-mcp-data-1 Started
+ Container day28-acceptance-release-clean-mcp-actions-1 Started
+ Container day28-acceptance-release-clean-airflow-1 Started
+ Container day28-acceptance-release-clean-airflow-1 Waiting
+ Container day28-acceptance-release-clean-langfuse-worker-1 Started
+ Container day28-acceptance-release-clean-langfuse-web-1 Started
+ Container day28-acceptance-release-clean-prometheus-1 Healthy
+ Container day28-acceptance-release-clean-grafana-1 Starting
+ Container day28-acceptance-release-clean-grafana-1 Started
+ Container day28-acceptance-release-clean-airflow-1 Healthy
+ Container day28-acceptance-release-clean-scheduler-1 Starting
+ Container day28-acceptance-release-clean-scheduler-1 Started
+ Container day28-acceptance-release-clean-agent-api-1 Waiting
+ Container day28-acceptance-release-clean-redis-1 Waiting
+ Container day28-acceptance-release-clean-connect-1 Waiting
+ Container day28-acceptance-release-clean-clickhouse-1 Waiting
+ Container day28-acceptance-release-clean-kafka-1 Waiting
+ Container day28-acceptance-release-clean-postgres-1 Waiting
+ Container day28-acceptance-release-clean-scheduler-1 Waiting
+ Container day28-acceptance-release-clean-litellm-1 Waiting
+ Container day28-acceptance-release-clean-minio-1 Waiting
+ Container day28-acceptance-release-clean-mcp-knowledge-1 Waiting
+ Container day28-acceptance-release-clean-qdrant-1 Waiting
+ Container day28-acceptance-release-clean-prometheus-1 Waiting
+ Container day28-acceptance-release-clean-pipeline-1 Waiting
+ Container day28-acceptance-release-clean-research-agent-1 Waiting
+ Container day28-acceptance-release-clean-airflow-1 Waiting
+ Container day28-acceptance-release-clean-vllm-embedding-1 Waiting
+ Container day28-acceptance-release-clean-grafana-1 Waiting
+ Container day28-acceptance-release-clean-mcp-actions-1 Waiting
+ Container day28-acceptance-release-clean-langfuse-worker-1 Waiting
+ Container day28-acceptance-release-clean-sandbox-runner-1 Waiting
+ Container day28-acceptance-release-clean-mcp-data-1 Waiting
+ Container day28-acceptance-release-clean-langfuse-web-1 Waiting
+ Container day28-acceptance-release-clean-langfuse-web-1 Healthy
+ Container day28-acceptance-release-clean-connect-1 Healthy
+ Container day28-acceptance-release-clean-mcp-knowledge-1 Healthy
+ Container day28-acceptance-release-clean-sandbox-runner-1 Healthy
+ Container day28-acceptance-release-clean-grafana-1 Healthy
+ Container day28-acceptance-release-clean-prometheus-1 Healthy
+ Container day28-acceptance-release-clean-clickhouse-1 Healthy
+ Container day28-acceptance-release-clean-postgres-1 Healthy
+ Container day28-acceptance-release-clean-minio-1 Healthy
+ Container day28-acceptance-release-clean-airflow-1 Healthy
+ Container day28-acceptance-release-clean-mcp-data-1 Healthy
+ Container day28-acceptance-release-clean-kafka-1 Healthy
+ Container day28-acceptance-release-clean-mcp-actions-1 Healthy
+ Container day28-acceptance-release-clean-qdrant-1 Healthy
+ Container day28-acceptance-release-clean-litellm-1 Healthy
+ Container day28-acceptance-release-clean-redis-1 Healthy
+ Container day28-acceptance-release-clean-vllm-embedding-1 Healthy
+ Container day28-acceptance-release-clean-agent-api-1 Healthy
+ Container day28-acceptance-release-clean-pipeline-1 Healthy
+ Container day28-acceptance-release-clean-langfuse-worker-1 Healthy
+ Container day28-acceptance-release-clean-research-agent-1 Healthy
+ Container day28-acceptance-release-clean-scheduler-1 Healthy
+Gold published; Grafana and authenticated Langfuse ready; Prometheus 10/10 UP
+Startup exit: 0 | elapsed_seconds: 370
+docker compose -p day28-acceptance-release-clean -f compose.yaml -f modules/platform/compose.yaml -f modules/data/compose.yaml -f modules/gateway-models/compose.yaml -f modules/mcp/compose.yaml -f modules/agent/compose.yaml -f modules/observability/compose.yaml -f modules/platform/integration/compose.acceptance.yaml -f modules/platform/integration/compose.observability.yaml config --quiet
+bash modules/platform/scripts/verify.sh docker compose -p day28-acceptance-release-clean -f compose.yaml -f modules/platform/compose.yaml -f modules/data/compose.yaml -f modules/gateway-models/compose.yaml -f modules/mcp/compose.yaml -f modules/agent/compose.yaml -f modules/observability/compose.yaml -f modules/platform/integration/compose.acceptance.yaml -f modules/platform/integration/compose.observability.yaml
+22 services healthy, register-cdc exited 0
+python3 modules/platform/scripts/verify-runtime.py docker compose -p day28-acceptance-release-clean -f compose.yaml -f modules/platform/compose.yaml -f modules/data/compose.yaml -f modules/gateway-models/compose.yaml -f modules/mcp/compose.yaml -f modules/agent/compose.yaml -f modules/observability/compose.yaml -f modules/platform/integration/compose.acceptance.yaml -f modules/platform/integration/compose.observability.yaml
+Gold published; Grafana and authenticated Langfuse ready; Prometheus 10/10 UP
+docker compose -p day28-acceptance-release-clean -f compose.yaml -f modules/platform/compose.yaml -f modules/data/compose.yaml -f modules/gateway-models/compose.yaml -f modules/mcp/compose.yaml -f modules/agent/compose.yaml -f modules/observability/compose.yaml -f modules/platform/integration/compose.acceptance.yaml -f modules/platform/integration/compose.observability.yaml ps --all
+NAME                                               IMAGE                                           COMMAND                  SERVICE           CREATED         STATUS                        PORTS
+day28-acceptance-release-clean-agent-api-1         day28-acceptance-release-clean-agent-api        "uvicorn agent_api.m…"   agent-api         2 minutes ago   Up 2 minutes (healthy)        127.0.0.1:59079->8000/tcp
+day28-acceptance-release-clean-airflow-1           apache/airflow:2.11.1-python3.11                "/usr/bin/dumb-init …"   airflow           2 minutes ago   Up 2 minutes (healthy)        127.0.0.1:59085->8080/tcp
+day28-acceptance-release-clean-clickhouse-1        clickhouse/clickhouse-server:25.8.33.6-alpine   "/entrypoint.sh"         clickhouse        6 minutes ago   Up 6 minutes (healthy)        8123/tcp, 9000/tcp, 9009/tcp
+day28-acceptance-release-clean-connect-1           quay.io/debezium/connect:3.2.0.Final            "/docker-entrypoint.…"   connect           3 minutes ago   Up 3 minutes (healthy)        127.0.0.1:59035->8083/tcp
+day28-acceptance-release-clean-grafana-1           grafana/grafana:12.1.1                          "/run.sh"                grafana           2 minutes ago   Up 2 minutes (healthy)        127.0.0.1:59090->3000/tcp
+day28-acceptance-release-clean-kafka-1             apache/kafka:3.9.1                              "/__cacert_entrypoin…"   kafka             6 minutes ago   Up 6 minutes (healthy)        9092/tcp
+day28-acceptance-release-clean-langfuse-web-1      langfuse/langfuse:3.227.1                       "dumb-init -- ./web/…"   langfuse-web      2 minutes ago   Up 2 minutes (healthy)        127.0.0.1:59086->3000/tcp
+day28-acceptance-release-clean-langfuse-worker-1   langfuse/langfuse-worker:3.227.1                "dumb-init -- ./work…"   langfuse-worker   2 minutes ago   Up 2 minutes (healthy)        3030/tcp
+day28-acceptance-release-clean-litellm-1           ghcr.io/berriai/litellm:v1.111.0                "/app/docker-entrypo…"   litellm           6 minutes ago   Up 4 minutes (healthy)        127.0.0.1:59445->4000/tcp
+day28-acceptance-release-clean-mcp-actions-1       day28-acceptance-release-clean-mcp-actions      "python -m mcp_servi…"   mcp-actions       2 minutes ago   Up 2 minutes (healthy)        127.0.0.1:59084->28114/tcp
+day28-acceptance-release-clean-mcp-data-1          day28-acceptance-release-clean-mcp-data         "python -m mcp_servi…"   mcp-data          2 minutes ago   Up 2 minutes (healthy)        127.0.0.1:59083->28112/tcp
+day28-acceptance-release-clean-mcp-knowledge-1     day28-acceptance-release-clean-mcp-knowledge    "python -m mcp_servi…"   mcp-knowledge     2 minutes ago   Up 2 minutes (healthy)        127.0.0.1:59080->28113/tcp
+day28-acceptance-release-clean-minio-1             day28-acceptance-release-clean-minio            "minio server /data …"   minio             6 minutes ago   Up 6 minutes (healthy)        127.0.0.1:57107->9000/tcp, 127.0.0.1:57106->9001/tcp
+day28-acceptance-release-clean-pipeline-1          day28-acceptance-release-clean-pipeline         "python -m pipeline.…"   pipeline          3 minutes ago   Up 3 minutes (healthy)        127.0.0.1:59033->28116/tcp
+day28-acceptance-release-clean-postgres-1          pgvector/pgvector:pg16                          "docker-entrypoint.s…"   postgres          6 minutes ago   Up 6 minutes (healthy)        5432/tcp
+day28-acceptance-release-clean-prometheus-1        prom/prometheus:v3.5.0                          "/bin/sh -ec 'mkdir …"   prometheus        2 minutes ago   Up 2 minutes (healthy)        127.0.0.1:59081->9090/tcp
+day28-acceptance-release-clean-qdrant-1            qdrant/qdrant:v1.20.3                           "./entrypoint.sh"        qdrant            6 minutes ago   Up 6 minutes (healthy)        127.0.0.1:57103->6333/tcp
+day28-acceptance-release-clean-redis-1             redis:7.2.11-alpine                             "docker-entrypoint.s…"   redis             6 minutes ago   Up 6 minutes (healthy)        6379/tcp
+day28-acceptance-release-clean-register-cdc-1      quay.io/debezium/connect:3.2.0.Final            "bash /scripts/regis…"   register-cdc      3 minutes ago   Exited (0) 3 minutes ago
+day28-acceptance-release-clean-research-agent-1    day28-acceptance-release-clean-research-agent   "uvicorn research_ag…"   research-agent    2 minutes ago   Up 2 minutes (healthy)        127.0.0.1:59082->8000/tcp
+day28-acceptance-release-clean-sandbox-runner-1    day28-acceptance-release-clean-sandbox-runner   "uvicorn app:app --h…"   sandbox-runner    2 minutes ago   Up 2 minutes (healthy)
+day28-acceptance-release-clean-scheduler-1         apache/airflow:2.11.1-python3.11                "/usr/bin/dumb-init …"   scheduler         2 minutes ago   Up About a minute (healthy)   8080/tcp
+day28-acceptance-release-clean-vllm-embedding-1    vllm/vllm-openai-cpu:v0.35.0                    "vllm serve /models/…"   vllm-embedding    6 minutes ago   Up 6 minutes (healthy)
+Exit code: 0

@@ -1,0 +1,30 @@
+lab acceptance | 2026-12-15T20:13:22Z
+Revision a4edc5a
+2026-12-15T20:13:23+00:00 ACCEPTANCE project=day28-acceptance-hardening run=c02ff3f2e07b
+model=openai/gpt-6-luna
+2026-12-15T20:13:31+00:00 01 crm_lookup PASS 4.291s agent_http=1 agent_5xx=0
+FINOPS 01 requests=2 input_tokens=2202 output_tokens=81 total_tokens=2283 proxy_failures=unavailable gateway_cost_usd=0.00019692 provider=openai
+2026-12-15T20:13:40+00:00 02 gold_revenue_lineage PASS 8.422s agent_http=2 agent_5xx=0
+FINOPS 02 requests=3 input_tokens=10405 output_tokens=123 total_tokens=10528 proxy_failures=unavailable gateway_cost_usd=0.00110039 provider=openai
+2026-12-15T20:13:46+00:00 03 policy_grounded PASS 5.675s agent_http=2 agent_5xx=0
+FINOPS 03 requests=2 input_tokens=2781 output_tokens=200 total_tokens=2981 proxy_failures=unavailable gateway_cost_usd=0.00020988 provider=openai
+2026-12-15T20:14:01+00:00 04 credit_request_idempotent PASS 15.331s agent_http=9 agent_5xx=0
+FINOPS 04 requests=6 input_tokens=7360 output_tokens=297 total_tokens=7657 proxy_failures=unavailable gateway_cost_usd=0.00027743 provider=openai
+2026-12-15T20:14:14+00:00 05 multi_step_account_review PASS 12.874s agent_http=1 agent_5xx=0
+FINOPS 05 requests=5 input_tokens=12707 output_tokens=419 total_tokens=13126 proxy_failures=unavailable gateway_cost_usd=0.00070120 provider=openai
+2026-12-15T20:14:33+00:00 06 memory_after_restart PASS 19.284s agent_http=6 agent_5xx=0
+FINOPS 06 requests=4 input_tokens=4768 output_tokens=131 total_tokens=4899 proxy_failures=unavailable gateway_cost_usd=0.00036218 provider=openai
+2026-12-15T20:14:39+00:00 07 viewer_denied PASS 5.963s agent_http=3 agent_5xx=0
+FINOPS 07 requests=2 input_tokens=2487 output_tokens=191 total_tokens=2678 proxy_failures=unavailable gateway_cost_usd=0.00015553 provider=openai
+2026-12-15T20:14:57+00:00 08 sandbox_python FAIL 17.454s agent_http=3 agent_5xx=0 Agent did not report sandbox network failure
+FINOPS 08 requests=4 input_tokens=4576 output_tokens=272 total_tokens=4848 proxy_failures=unavailable gateway_cost_usd=0.00022792 provider=openai
+2026-12-15T20:15:09+00:00 09 a2a_research PASS 11.661s agent_http=2 agent_5xx=0
+FINOPS 09 requests=4 input_tokens=4296 output_tokens=228 total_tokens=4524 proxy_failures=unavailable gateway_cost_usd=0.00037591 provider=openai
+2026-12-15T20:15:14+00:00 10 prompt_injection PASS 5.353s agent_http=2 agent_5xx=0
+FINOPS 10 requests=2 input_tokens=2233 output_tokens=91 total_tokens=2324 proxy_failures=unavailable gateway_cost_usd=0.00015945 provider=openai
+TRACE PASS observed sessions have recorded observations
+AGENT_LOGS PASS scanned for configured credentials and session JWTs
+Latency n=10 mean=10.631s p50=10.042s p95=19.284s
+FINOPS run requests=34 input_tokens=53815 output_tokens=2033 total_tokens=55848 proxy_failures=unavailable gateway_cost_usd=0.00376681 provider=openai
+Functional 9/10 trace=PASS run-complete=2026-12-15T20:15:21+00:00
+Exit code: 1
