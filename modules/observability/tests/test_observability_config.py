@@ -67,6 +67,10 @@ class TestObservabilityConfig(unittest.TestCase):
         self.assertEqual(set(jobs.keys()), expected_jobs)
         self.assertEqual(jobs["litellm"]["metrics_path"], "/metrics/")
         self.assertEqual(
+            jobs["litellm"]["authorization"]["credentials_file"],
+            "/tmp/secrets/litellm_metrics_key",
+        )
+        self.assertEqual(
             jobs["sandbox-runner"]["authorization"]["credentials_file"],
             "/tmp/secrets/sandbox_token",
         )

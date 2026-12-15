@@ -140,6 +140,7 @@ services:
     environment:
       SANDBOX_TOKEN: ${SANDBOX_TOKEN:-}
       QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      LITELLM_METRICS_KEY: ${LITELLM_METRICS_KEY:-}
     entrypoint:
       - /bin/sh
       - -ec
@@ -148,7 +149,8 @@ services:
         umask 077
         printf '%s' "$${SANDBOX_TOKEN:-}" > /tmp/secrets/sandbox_token
         printf '%s' "$${QDRANT_API_KEY:-}" > /tmp/secrets/qdrant_api_key
-        chmod 600 /tmp/secrets/sandbox_token /tmp/secrets/qdrant_api_key
+        printf '%s' "$${LITELLM_METRICS_KEY:-}" > /tmp/secrets/litellm_metrics_key
+        chmod 600 /tmp/secrets/sandbox_token /tmp/secrets/qdrant_api_key /tmp/secrets/litellm_metrics_key
         exec /bin/prometheus \
           --config.file=/etc/prometheus/prometheus.yml \
           --storage.tsdb.path=/prometheus \
