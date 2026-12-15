@@ -59,6 +59,14 @@ F cấp Postgres, MinIO (bucket `lake`, `artifacts`, `langfuse`) và Qdrant
 A gọi pipeline bằng `PIPELINE_TOKEN`. C dùng `A2A_TOKEN` cho POST tới research-agent.
 Xem [địa chỉ nội bộ và cách cấp quyền sau migration](../modules/platform/README.md).
 
+SQL khởi tạo chạy theo thứ tự: `00-platform` của F, sau đó `10-schema`,
+`20-seed`, `30-grants` của B. Trên volume hiện có chỉ migrate schema/quyền,
+không tự chạy lại seed vì seed cập nhật dữ liệu nguồn. F cấp tài khoản S3
+riêng cho pipeline, chỉ bucket `lake`; E xác nhận quyền cho hai bucket còn lại.
+Airflow dùng `AIRFLOW_SECRET_KEY` và `AIRFLOW_ADMIN_PASSWORD` trong `.env`.
+D cấp `LITELLM_PIPELINE_KEY` cho pipeline. Không tự sinh virtual key thay
+provisioner của D.
+
 ## Giao tiếp theo đề
 
 - C phát JWT HS256 với `JWT_SECRET`, issuer `vin-day28`. Backend và từng MCP
@@ -114,22 +122,21 @@ Gọi `POST /` bằng bearer `A2A_TOKEN`. Mẫu theo client hiện tại của C
 Task chuyển từ `working` sang `completed` với artifact `answer` và `sources`,
 hoặc `failed` khi lỗi. Viewer không được gọi A2A.
 
-## Phụ thuộc cần xác nhận trước khi nối thật
+## Kết quả tích hợp và phần cần phối hợp
 
-Các quan sát dưới đây dựa trên fragment A và C ở `a606cd2`. Đây là các điểm
-cần review, chưa phải cấu hình đã thống nhất. `make config` chỉ kiểm cú pháp
-và cách ghép, không xác nhận kết nối hay quyền.
+Các điểm nối Data, Gateway, MCP và Agent đã được kiểm trên project riêng,
+không gọi provider. Bảng dưới ghi kết quả đã kiểm và phần chủ module cần
+xác nhận tiếp. `make config` chỉ kiểm cú pháp và cách ghép.
 
 | Đầu mối | Phối hợp | Nội dung cần xác nhận |
 |---|---|---|
-| D (Dương) | A, C | C đang gọi thẳng MCP ở 8000, A nghe 28112–28114. D chốt route LiteLLM, tên server và header chuyển JWT. C cập nhật client, A kiểm JWT hai lớp cùng C. Kiểm lại TTL hiện tại 3600 s cho user và 120 s cho research. |
-| D | A, B, C, F | C đang dùng master key nếu thiếu `LITELLM_AGENT_KEY` hoặc `LITELLM_RESEARCH_KEY`. C bỏ fallback trước khi chạy thật. D cấp key riêng, kể cả `MCP_LITELLM_API_KEY` và key pipeline. Chốt URL, timeout, lỗi, biến khóa OpenAI, lệnh tải model và bootstrap key. |
-| A (Tuấn Dũng) | F, B | A đang mặc định `postgres:5432/capstone` thiếu mật khẩu. Xác nhận cách tạo `MCP_DATABASE_URL` từ `agent_app` và `APP_DB_PASSWORD`, schema action, endpoint pipeline và quyền truy cập. Không ghi DSN thật vào repo. |
+| D (Dương) | A, C | Đã kiểm các route `/mcp/data`, `/mcp/knowledge`, `/mcp/actions`, chuyển JWT và catalog tám tool. A/C/D kiểm tiếp tool calling và A2A có nguồn qua LLM. |
+| D | A, B, C, F | Đã kiểm key riêng do provisioner cấp, embedding 384 chiều và lệnh tải model. C không dùng fallback master key. D/C kiểm tiếp chat, ngân sách/spend bằng provider thật. |
+| A (Tuấn Dũng) | F, B | Đã kiểm DSN dùng `agent_app`/`APP_DB_PASSWORD`, đọc CRM, Gold/lineage và action idempotent trên schema B. A/B xác nhận bộ assertions và dữ liệu đối chiếu cho nghiệm thu. Không ghi DSN thật vào repo. |
 | B (Nam) | A, D, C | Chốt model/revision với D, index version và payload với A. Gửi C mẫu có/thiếu căn cứ, mã văn bản, điều/khoản/điểm, URL chính thức, ngày kiểm tra, hiệu lực, bộ lọc quyền. Chốt định nghĩa doanh thu và đối chiếu SQL Silver với Gold. |
-| C (Vũ Dũng) | F, A | Client hiện dùng `sandbox-runner:8000`, timeout 20 s cho run và 5 s cho probe, A2A 60 s. Xác nhận URL, timeout, lỗi token, dữ liệu sai và lỗi mạng với F. Xác nhận quyền research và artifact với A. |
+| C (Vũ Dũng) | F, A | Đã kiểm sandbox qua Agent, lỗi mạng, runtime và token A2A. C/F kiểm tiếp HITL, checkpoint qua restart và cách trả lời lỗi thật trong hội thoại; C/A kiểm artifact research có nguồn. |
 | E (Tú) | Cả nhóm | Chốt DNS, cổng nội bộ, healthcheck, quyền scrape, danh sách target, truyền trace và che bí mật. Mỗi chủ module xác nhận metric và span của mình. |
-| F (Khương Lam) | B, E | B chốt đường mount volume `legal-source`, phiên bản index trong Qdrant và thời điểm cấp quyền sau migration. B và E xác nhận quyền S3 cho từng bucket. E kiểm DB và bucket Langfuse. Không cấp tài khoản root cho ứng dụng. |
-| F | C, D | C kiểm checkpoint bằng `agent_state` trên DB `agent`. D kiểm DB `litellm`, chat, vector 384 chiều, virtual key và spend để hoàn tất CP1. |
+| F (Khương Lam) | B, E | Đã kiểm thứ tự SQL, migration giữ dữ liệu và tài khoản S3 riêng chỉ truy cập `lake`. B xác nhận nguồn luật/version index; E xác nhận quyền DB và hai bucket `artifacts`, `langfuse`. Không cấp tài khoản root cho ứng dụng. |
 
 ## Bàn giao P2 của F
 
@@ -140,8 +147,9 @@ và cách ghép, không xác nhận kết nối hay quyền.
 - E scrape `http://sandbox-runner:8000/metrics` bằng bearer `SANDBOX_TOKEN`.
   Metric giữ tên `day28_sandbox_runs_total{outcome="ok|error|timeout"}`.
   E xác nhận cấu hình scrape, C/E xác nhận trace phiên có span tool.
-- B và D bàn giao lệnh bootstrap, tải model để F nối vào
+- F đã nối lệnh bootstrap SQL và tải model/provision key của D vào
   [lệnh vận hành](../modules/platform/README.md). A–E bàn giao assertions
-  kiểm chặng và test lab. F ghép runner, không sửa logic module.
-- Chưa có B/D/E trên remote ở lần kiểm gần nhất. Full stack, virtual key,
-  gateway chuyển JWT và demo luật còn các dependency trong bảng trên.
+  kiểm chặng và test lab; F ghép runner, không sửa logic module.
+- Kiểm tích hợp dùng source các module đã merge vào main. A/C/D review các
+  điểm nối gateway; chủ module xác nhận assertions và E kiểm trace trước
+  khi nghiệm thu toàn stack.
