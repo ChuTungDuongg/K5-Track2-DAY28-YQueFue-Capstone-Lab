@@ -62,6 +62,15 @@ def _error_from_text(text: str) -> MCPFailure:
     # Match only known gateway and upstream error messages, not incidental
     # words in protocol errors, serialized payloads, or private context.
     message = text.strip()
+    # MCPServer wraps ToolError with the registered tool name before returning
+    # the error as a text content block.
+    message = re.sub(
+        r"^(?:Error: )?Error executing tool [A-Za-z0-9_.-]+: (?=(?:FORBIDDEN|UNAUTHORIZED)(?:\s*:|$))",
+        "",
+        message,
+        count=1,
+        flags=re.IGNORECASE,
+    )
     if re.match(r"^(?:Error: )?UNAUTHORIZED(?:\s*:|$)", message, re.IGNORECASE):
         return MCPUnauthorized()
     if re.match(r"^(?:Error: )?FORBIDDEN(?:\s*:|$)", message, re.IGNORECASE):
