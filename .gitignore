@@ -10,3 +10,7 @@ __pycache__/
 *.pyc
 .venv/
 .DS_Store
+/models/
+.env.*
+!.env.example
+.llm.env.*

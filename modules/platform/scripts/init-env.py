@@ -1,0 +1,75 @@
+"""Bổ sung secret nội bộ và kiểm tra giá trị Compose đọc được trước khi ghi."""
+
+import json
+import os
+import re
+import secrets
+import subprocess
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+
+def generate(name):
+    prefix = "sk-" if name == "LITELLM_MASTER_KEY" else ""
+    return f"{name}={prefix}{secrets.token_hex(16)}"
+
+
+def validate(path, names):
+    # Dùng chính Compose để xử lý dấu nháy, chú thích và nội suy trong .env.
+    service = {"image": "scratch", "env_file": [str(path)]}
+    result = subprocess.run(
+        ["docker", "compose", "-f", "-", "config", "--format", "json"],
+        input=json.dumps({"services": {"check": service}}),
+        capture_output=True, text=True,
+    )
+    if result.returncode:
+        raise SystemExit("Không đọc được .env. Kiểm tra Docker Compose và cú pháp file.")
+    values = json.loads(result.stdout)["services"]["check"]["environment"]
+    for name in names:
+        value = values.get(name) or ""
+        if len(value.strip()) < 24 or len(os.getenv(name, value).strip()) < 24:
+            raise SystemExit(f"{name} cần ít nhất 24 ký tự. Kiểm tra .env và biến shell.")
+
+
+os.umask(0o077)
+names = re.findall(r"^([A-Z][A-Z0-9_]*)=$", Path(".env.example").read_text(), re.M)
+env = Path(".env")
+provider = Path(".llm.env")
+if not provider.exists():
+    provider.touch()
+provider.chmod(0o600)
+
+original = ""
+if env.exists():
+    env.chmod(0o600)
+    original = env.read_text()
+lines = original.splitlines(keepends=True)
+
+seen = set()
+for i, line in enumerate(lines):
+    match = re.match(r"^\s*(?:export\s+)?(\w+)\s*=(.*)", line)
+    if not match or match[1] not in names:
+        continue
+    name, value = match.groups()
+    if name in seen:
+        raise SystemExit(f".env có nhiều dòng khai báo {name}. Chỉ giữ một dòng.")
+    seen.add(name)
+    blank = re.fullmatch(r"""[ \t]*(?:''|"")?([ \t]+#.*)?[ \t]*""", value)
+    if blank:
+        lines[i] = generate(name) + (blank[1] or "") + "\n"
+
+missing = [name for name in names if name not in seen]
+if missing and lines and not lines[-1].endswith("\n"):
+    lines.append("\n")
+lines.extend(generate(name) + "\n" for name in missing)
+
+if "".join(lines) == original:
+    validate(env.resolve(), names)
+else:
+    with NamedTemporaryFile("w", dir=".", prefix=".env.", suffix=".tmp", delete=False) as tmp:
+        tmp.writelines(lines)
+    try:
+        validate(tmp.name, names)
+        os.replace(tmp.name, env)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)

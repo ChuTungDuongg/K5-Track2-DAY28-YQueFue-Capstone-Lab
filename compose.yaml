@@ -1,0 +1,13 @@
+name: vin-day28
+
+# Các service được khai báo trong từng modules/*/compose.yaml.
+services: {}
+
+networks:
+  core-net: {}
+  agents-net: {}
+  obs-net: {}
+  sandbox-net:
+    internal: true
+  models:
+    internal: true
