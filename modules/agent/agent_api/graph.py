@@ -79,12 +79,13 @@ def interrupt_payload(result: dict[str, Any]) -> dict[str, Any] | None:
     return {"message": str(first)}
 
 
-async def run_turn(agent, thread_key: str, message: str | None, resume: dict | None = None) -> dict[str, Any]:
+async def run_turn(agent, thread_key: str, message: str | None, resume: dict | None = None, *, invoke=None) -> dict[str, Any]:
     config = {"configurable": {"thread_id": thread_key}}
+    invoke = invoke or agent.ainvoke
     if resume is not None:
-        result = await agent.ainvoke(Command(resume=resume), config)
+        result = await invoke(Command(resume=resume), config)
     else:
-        result = await agent.ainvoke(
+        result = await invoke(
             {"messages": [HumanMessage(content=message or "")]},
             config,
         )
@@ -101,7 +102,7 @@ async def run_turn(agent, thread_key: str, message: str | None, resume: dict | N
         }
     answer = last_answer(messages)
     if not answer.strip():
-        result = await agent.ainvoke(
+        result = await invoke(
             {"messages": [HumanMessage(content="Hãy tổng hợp câu trả lời cuối cùng bằng tiếng Việt, không gọi thêm công cụ ghi.")]},
             config,
         )

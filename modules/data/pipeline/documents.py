@@ -218,7 +218,7 @@ class DocumentFlow:
     # ---------------- legal (collection có phiên bản + alias)
     def index_version(self, rows: list[dict[str, Any]]) -> str:
         model = f"{self.settings.embed_model}:{self.embedder.dim}" if self.embedder else ""
-        return "v" + _sha([model] + sorted(r["content_hash"] for r in rows))[:12]
+        return "v" + _sha([model, "content-first-v1"] + sorted(r["content_hash"] for r in rows))[:12]
 
     def _embed_legal(self, c: Corpus, rows: list[dict[str, Any]], run_id: str) -> dict[str, Any]:
         client, alias = self.qdrant, c.collection
@@ -242,7 +242,9 @@ class DocumentFlow:
         ensure_collection(client, target, self.embedder.dim)
         payloads = [{**{k: v for k, v in r.items() if k != "search_text"},
                      "id": r["doc_id"], "index_version": version} for r in rows]
-        upsert(client, target, payloads, self.embedder.embed([r["search_text"] for r in rows]))
+        # Số điều và văn bản đã có trong payload để tra cứu theo bộ lọc.
+        texts = [f"{row['article_title']}\n{row['content']}\n{row['heading']}" for row in rows]
+        upsert(client, target, payloads, self.embedder.embed(texts))
         count = client.count(target, exact=True).count
         if count != len(rows):
             client.delete_collection(target)
