@@ -74,6 +74,45 @@ dịch vụ mà giữ volume. Khóa và mật khẩu lưu cục bộ, ngoài Git
 | 28112 · 28113 · 28114 | MCP Data, Knowledge và Actions |
 | 28115 · 28116 | Kafka Connect và Pipeline API |
 
+### Đẩy container embedding lên Modal
+
+Demo mặc định dùng vLLM local. Để chuyển phần embedding lên Modal, từ root repo
+chạy các lệnh sau với Modal CLI 1.7 trở lên:
+
+```sh
+modal setup
+python3 modules/gateway-models/scripts/models.py
+modal volume create --env main day28-minilm-embedding-models
+modal volume put --env main day28-minilm-embedding-models \
+  models/e8f8c211226b894fcb81acc59f3b34ba3efd5f42 /e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+modal deploy --env main modules/gateway-models/modal_embedding.py
+```
+
+Nếu volume đã có đủ model như trong workspace của nhóm, chạy thẳng lệnh
+`modal deploy`. Script triển khai container vLLM, gắn volume trọng số ở chế độ
+chỉ đọc và in URL endpoint cần xác thực.
+
+Tạo Proxy Token trong Modal, rồi thêm hai dòng dưới đây vào `.env` ở root.
+Ghép Token ID và Token Secret bằng dấu chấm. [Hướng dẫn Proxy Tokens](https://modal.com/docs/guide/webhook-proxy-auth)
+
+```dotenv
+MODAL_EMBEDDING_API_BASE=https://endpoint-cua-ban.modal.run/v1
+MODAL_EMBEDDING_API_KEY=wk-token-id.ws-token-secret
+```
+
+Nếu đang chạy demo local, dùng `make stop` trước khi đổi backend. Sau đó chạy:
+
+```sh
+make demo EMBEDDING_BACKEND=modal
+make status EMBEDDING_BACKEND=modal
+python3 modules/gateway-models/scripts/evaluate.py --split all
+```
+
+Demo kiểm tra endpoint trả vector 384 chiều trước khi nạp dữ liệu, rồi định tuyến
+alias `embed` qua Modal. PostgreSQL, MinIO, Qdrant, LiteLLM, Agent và giao diện
+vẫn chạy local. Văn bản tạo embedding và câu truy vấn được gửi tới endpoint Modal.
+Để quay về vLLM local, chạy `make stop EMBEDDING_BACKEND=modal` rồi `make demo`.
+
 ### Ảnh demo Luật Việt
 
 **Tra cứu theo số điều.** Agent trả lời và dẫn nguồn đến Khoản 2 Điều 105 Bộ luật Lao động 2019.
