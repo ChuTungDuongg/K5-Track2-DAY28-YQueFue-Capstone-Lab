@@ -119,19 +119,28 @@ def read_env(path):
 
 @contextmanager
 def provisioning_lock(path):
-    import fcntl
-
     lock = path.with_name(".env.provision.lock")
-    fd = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    if lock.is_symlink():
+        raise ProvisionError("The provisioning lock must be a regular file.")
+    fd = os.open(lock, os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0), 0o600)
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
             raise ProvisionError("The provisioning lock must be a regular file.")
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise ProvisionError("Another provisioner is using this .env.") from None
+            if os.name == "nt":
+                import msvcrt
+
+                # Windows byte-range locks can start at offset zero on an empty file.
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise ProvisionError("Cannot acquire the .env lock. Another provisioner may be active.") from None
         yield
     finally:
+        # Closing the descriptor releases the lock after success, failure, or process exit.
         os.close(fd)
 
 
@@ -296,11 +305,14 @@ def provision(path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog=(
+            "On Windows, restrict the checkout directory and .env with local ACLs before running. "
+            "Temporary and replacement files inherit the checkout directory ACL."
+        ),
+    )
     parser.parse_args()
-    if os.name != "posix":
-        print("Run provisioning on a POSIX filesystem that supports private mode 0600.", file=sys.stderr)
-        return 1
     path = REPO_ROOT / ".env"
     try:
         with provisioning_lock(path):
