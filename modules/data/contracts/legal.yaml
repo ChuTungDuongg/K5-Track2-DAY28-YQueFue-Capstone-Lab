@@ -1,0 +1,44 @@
+# Contract kho pháp luật. Kiểm theo TỪNG ĐOẠN: đoạn vi phạm bị cách ly kèm lý do,
+# không vào chỉ mục đang phục vụ. Các đoạn còn lại vẫn được công bố.
+# `checks` (cả lô) chỉ chặn khi không còn đoạn hợp lệ hoặc trùng mã.
+apiVersion: v3.0.0
+kind: DataContract
+id: day28-legal
+version: 1.0.0
+owner: B (Đỗ Phương Nam)
+datasets:
+  - name: legal_chunks
+    checks:
+      - name: legal_not_empty
+        sql: SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM docs
+      - name: legal_doc_id_unique
+        description: "Mỗi vị trí (văn bản, điều, khoản) chỉ có MỘT phiên bản trong lô công bố"
+        sql: SELECT count(*) - count(DISTINCT doc_id) FROM docs
+    row_checks:
+      - name: missing_doc_id_or_bad_format
+        sql: SELECT coalesce(doc_id, '<null>') FROM docs WHERE doc_id IS NULL OR NOT regexp_matches(doc_id, '^[A-Za-z0-9][A-Za-z0-9._-]{1,99}$')
+      - name: missing_content
+        sql: SELECT doc_id FROM docs WHERE content IS NULL OR trim(content) = ''
+      - name: missing_document_no_or_title
+        sql: SELECT doc_id FROM docs WHERE document_no IS NULL OR trim(document_no) = '' OR title IS NULL OR trim(title) = ''
+      - name: missing_article
+        description: "Phải có Điều; không gán mặc định khoản 1"
+        sql: SELECT doc_id FROM docs WHERE article IS NULL OR trim(article) = ''
+      - name: position_mismatch
+        description: "doc_id phải khớp số điều/khoản đã ghi"
+        sql: >-
+          SELECT doc_id FROM docs WHERE
+            NOT ends_with(doc_id, '-D' || article || CASE WHEN clause IS NULL THEN '' ELSE '-K' || clause END)
+      - name: official_source_missing
+        description: "Văn bản chính thức cần URL trên cổng nhà nước (vbpl.vn, chinhphu.vn, congbao.chinhphu.vn, quochoi.vn)"
+        sql: >-
+          SELECT doc_id FROM docs WHERE source_type = 'official' AND (
+            source_url IS NULL OR NOT regexp_matches(source_url,
+              '^https://([a-z0-9-]+\.)*(vbpl\.vn|chinhphu\.vn|quochoi\.vn|moj\.gov\.vn)(/|$)'))
+      - name: bad_min_role
+        sql: SELECT doc_id FROM docs WHERE min_role IS NULL OR min_role NOT IN ('viewer', 'analyst', 'admin')
+      - name: bad_effective_status
+        sql: SELECT doc_id FROM docs WHERE effective_status NOT IN ('con_hieu_luc', 'het_hieu_luc', 'het_hieu_luc_mot_phan', 'chua_xac_minh', 'noi_bo', 'thu_nghiem')
+      - name: verified_without_checked_at
+        description: "Không khẳng định hiệu lực nếu chưa ghi ngày đối chiếu"
+        sql: SELECT doc_id FROM docs WHERE effective_status IN ('con_hieu_luc', 'het_hieu_luc', 'het_hieu_luc_mot_phan') AND checked_at IS NULL AND source_type = 'official'

@@ -1,0 +1,15 @@
+{
+  "description": "Bộ câu hỏi chuẩn để kiểm phiên bản chỉ mục luật ứng viên trước khi chuyển alias. Mỗi câu phải có ít nhất một doc_id mong đợi trong top_k (role viewer).",
+  "min_pass_ratio": 0.75,
+  "top_k": 5,
+  "cases": [
+    {"id": "E01", "question": "Điều 105 Bộ luật Lao động 2019 quy định gì?", "expect_any": ["LAW-45-2019-QH14-D105-K1", "LAW-45-2019-QH14-D105-K2", "LAW-45-2019-QH14-D105-K3"]},
+    {"id": "E02", "question": "Một ngày được làm việc tối đa bao nhiêu tiếng theo luật?", "expect_any": ["LAW-45-2019-QH14-D105-K1", "LAW-45-2019-QH14-D105-K2"]},
+    {"id": "E03", "question": "Nếu công ty tính giờ làm theo tuần thì mỗi ngày được làm bao lâu?", "expect_any": ["LAW-45-2019-QH14-D105-K2"]},
+    {"id": "E04", "question": "Làm ca đêm được nghỉ giữa giờ bao nhiêu phút?", "expect_any": ["LAW-45-2019-QH14-D109-K1"]},
+    {"id": "E05", "question": "Mỗi năm được làm thêm tối đa bao nhiêu giờ?", "expect_any": ["LAW-45-2019-QH14-D107-K2"]},
+    {"id": "E06", "question": "Người lao động được nghỉ hằng tuần ít nhất bao lâu?", "expect_any": ["LAW-45-2019-QH14-D111-K1"]},
+    {"id": "E07", "question": "Giờ làm việc ban đêm tính từ mấy giờ?", "expect_any": ["LAW-45-2019-QH14-D106"]}
+  ],
+  "must_not_see_as_viewer": ["NOTE-NOIBO-01-D1"]
+}

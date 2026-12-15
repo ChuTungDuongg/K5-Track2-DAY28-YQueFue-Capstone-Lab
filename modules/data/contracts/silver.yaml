@@ -1,0 +1,71 @@
+# Data contract Silver (kiểu ODCS). Mỗi sql trả SỐ DÒNG VI PHẠM (0 = đạt).
+# Vi phạm bất kỳ -> bước contract trả 422 -> Airflow fail không retry -> Gold giữ bản đã công bố.
+apiVersion: v3.0.0
+kind: DataContract
+id: day28-silver
+version: 1.0.0
+owner: B (Đỗ Phương Nam)
+datasets:
+  - name: accounts
+    checks:
+      - name: accounts_not_empty
+        sql: SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM accounts
+      - name: accounts_id_unique
+        sql: SELECT count(*) - count(DISTINCT id) FROM accounts
+      - name: accounts_id_format
+        sql: SELECT count(*) FROM accounts WHERE id IS NULL OR NOT regexp_matches(id, '^C-[0-9]+$')
+      - name: accounts_name_not_blank
+        sql: SELECT count(*) FROM accounts WHERE display_name IS NULL OR trim(display_name) = ''
+      - name: accounts_region_not_blank
+        sql: SELECT count(*) FROM accounts WHERE region IS NULL OR trim(region) = ''
+      - name: accounts_segment_domain
+        sql: SELECT count(*) FROM accounts WHERE segment IS NULL OR segment NOT IN ('sme', 'mid', 'enterprise')
+      - name: accounts_status_domain
+        sql: SELECT count(*) FROM accounts WHERE status IS NULL OR status NOT IN ('active', 'paused', 'pending')
+      - name: accounts_credit_non_negative
+        sql: SELECT count(*) FROM accounts WHERE credit_vnd IS NULL OR credit_vnd < 0
+      - name: accounts_credit_within_segment_cap
+        description: "Trần theo phân khúc: sme 400 triệu, mid 2 tỷ, enterprise 10 tỷ (DOC-CREDIT-02)"
+        sql: >-
+          SELECT count(*) FROM accounts WHERE
+            (segment = 'sme' AND credit_vnd > 400000000) OR
+            (segment = 'mid' AND credit_vnd > 2000000000) OR
+            (segment = 'enterprise' AND credit_vnd > 10000000000)
+        quarantine_sql: >-
+          SELECT id, segment, credit_vnd FROM accounts WHERE
+            (segment = 'sme' AND credit_vnd > 400000000) OR
+            (segment = 'mid' AND credit_vnd > 2000000000) OR
+            (segment = 'enterprise' AND credit_vnd > 10000000000)
+  - name: orders
+    checks:
+      - name: orders_not_empty
+        sql: SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM orders
+      - name: orders_id_unique
+        sql: SELECT count(*) - count(DISTINCT id) FROM orders
+      - name: orders_id_format
+        sql: SELECT count(*) FROM orders WHERE id IS NULL OR NOT regexp_matches(id, '^O-[0-9]+$')
+      - name: orders_status_domain
+        sql: SELECT count(*) FROM orders WHERE status IS NULL OR status NOT IN ('draft', 'confirmed', 'paid')
+      - name: orders_amount_non_negative
+        sql: SELECT count(*) FROM orders WHERE amount_vnd IS NULL OR amount_vnd < 0
+      - name: orders_account_fk
+        sql: SELECT count(*) FROM orders o LEFT JOIN accounts a ON o.account_id = a.id WHERE a.id IS NULL
+        quarantine_sql: SELECT o.id, o.account_id FROM orders o LEFT JOIN accounts a ON o.account_id = a.id WHERE a.id IS NULL
+  - name: credit_requests
+    checks:
+      - name: requests_id_unique
+        sql: SELECT count(*) - count(DISTINCT id) FROM credit_requests
+      - name: requests_id_format
+        sql: SELECT count(*) FROM credit_requests WHERE id IS NULL OR NOT regexp_matches(id, '^R-[0-9]+$')
+      - name: requests_amount_positive
+        sql: SELECT count(*) FROM credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0
+      - name: requests_status_domain
+        sql: SELECT count(*) FROM credit_requests WHERE status IS NULL OR status NOT IN ('submitted', 'approved', 'rejected')
+      - name: requests_reason_not_blank
+        sql: SELECT count(*) FROM credit_requests WHERE reason IS NULL OR trim(reason) = ''
+      - name: requests_idempotency_key_unique
+        sql: SELECT count(*) - count(DISTINCT idempotency_key) FROM credit_requests WHERE idempotency_key IS NOT NULL
+      - name: requests_idempotency_key_length
+        sql: SELECT count(*) FROM credit_requests WHERE idempotency_key IS NULL OR length(idempotency_key) NOT BETWEEN 8 AND 80
+      - name: requests_account_fk
+        sql: SELECT count(*) FROM credit_requests r LEFT JOIN accounts a ON r.account_id = a.id WHERE a.id IS NULL

@@ -1,0 +1,33 @@
+{
+  "document_key": "LAW-10-2012-QH13",
+  "source_type": "official",
+  "title": "Bộ luật Lao động",
+  "document_no": "10/2012/QH13",
+  "issuer": "Quốc hội",
+  "issued_date": "2012-06-18",
+  "effective_from": "2013-05-01",
+  "effective_to": "2021-01-01",
+  "effective_status": "het_hieu_luc",
+  "version": "2012-goc",
+  "source_url": "",
+  "checked_at": null,
+  "checked_by": null,
+  "verification_note": "CHƯA ĐỐI CHIẾU và CHƯA CÓ URL chính thức: pipeline sẽ cách ly các đoạn này cho tới khi điền source_url. Dùng cho ca L04 (trùng số Điều 105) và L06 (mốc lịch sử).",
+  "min_role": "viewer",
+  "articles": [
+    {
+      "article": "104",
+      "title": "Thời giờ làm việc bình thường",
+      "clauses": [
+        {"clause": "1", "text": "Thời giờ làm việc bình thường không quá 08 giờ trong 01 ngày và 48 giờ trong 01 tuần."},
+        {"clause": "2", "text": "Người sử dụng lao động có quyền quy định thời giờ làm việc theo ngày hoặc tuần; trường hợp theo tuần thì thời giờ làm việc bình thường không quá 10 giờ trong 01 ngày, nhưng không quá 48 giờ trong 01 tuần.\nNhà nước khuyến khích người sử dụng lao động thực hiện tuần làm việc 40 giờ."},
+        {"clause": "3", "text": "Thời giờ làm việc không quá 06 giờ trong 01 ngày đối với những người làm các công việc đặc biệt nặng nhọc, độc hại, nguy hiểm theo danh mục do Bộ Lao động - Thương binh và Xã hội chủ trì phối hợp với Bộ Y tế ban hành."}
+      ]
+    },
+    {
+      "article": "105",
+      "title": "Giờ làm việc ban đêm",
+      "text": "Giờ làm việc ban đêm được tính từ 22 giờ đến 6 giờ sáng ngày hôm sau."
+    }
+  ]
+}
