@@ -1,0 +1,46 @@
+# Module Agent (người C)
+
+`agent-api` (28101) và `research-agent` (28111). Hội thoại LangGraph, checkpoint Postgres, HITL ghi hạn mức, adapter sandbox, A2A, UI tĩnh.
+
+## Cung cấp
+
+| Service | Cổng host | API |
+|---|---|---|
+| agent-api | 127.0.0.1:28101 | `/health`, `/auth/login`, `/chat`, `/chat/resume`, `/threads/{id}`, `/tools/call`, `/sandbox/probe`, `/metrics`, UI `/` |
+| research-agent | 127.0.0.1:28111 | `GET /.well-known/agent-card.json` (công khai), `POST /` JSON-RPC (cần `A2A_TOKEN`) |
+
+Agent không đọc SQL/Qdrant. LLM qua LiteLLM alias `llm`. MCP qua URL từng server (JWT người dùng). Sandbox `POST /run`. A2A `message/send`.
+
+Thread nội bộ: `<sub>:<thread_id>`. `tool_calls` dùng tên ngắn (`read_crm`).
+
+## Phụ thuộc
+
+Postgres db `agent` (user `agent_state`), LiteLLM, 3 MCP, sandbox-runner, Langfuse (tuỳ chọn).
+
+## Biến môi trường
+
+Xem [.env.example](.env.example). Compose đọc `JWT_SECRET`, mật khẩu login, `AGENT_DB_PASSWORD`, virtual key LiteLLM, `SANDBOX_TOKEN`, `A2A_TOKEN`.
+
+## Chạy
+
+Từ root (F ghép `-f`):
+
+```bash
+docker compose -f compose.yaml -f modules/agent/compose.yaml config
+```
+
+Module test (không cần stack):
+
+```bash
+cd modules/agent
+pip install -r requirements.txt
+PYTHONPATH=. pytest tests -q
+```
+
+## HITL
+
+`create_credit_request` kiểm `C-<số>`, số tiền > 0, lý do rồi `interrupt`. Viewer `POST /chat/resume` → 403. Từ chối: không gọi MCP ghi. Duyệt: `idempotency_key = sha256(thread_key|account|vnd|reason)[:32]`.
+
+## A2A
+
+Agent card không cần token. `POST /` cần `Authorization: Bearer $A2A_TOKEN`. Research dùng JWT `role=research` ttl 120s để `search_documents`, rồi LLM alias `llm`.
