@@ -1,0 +1,30 @@
+functional acceptance | 2026-12-15T19:18:21Z
+Revision f807aca
+2026-12-15T19:18:22+00:00 ACCEPTANCE project=day28-acceptance run=74f51754ad7e
+model=openai/gpt-6-luna
+2026-12-15T19:18:31+00:00 01 crm_lookup PASS 7.031s agent_http=1 agent_5xx=0
+FINOPS 01 requests=5 input_tokens=2071 output_tokens=79 total_tokens=2150 proxy_failures=unavailable gateway_cost_usd=0.00027407 provider=None,openai
+2026-12-15T19:18:39+00:00 02 gold_revenue_lineage PASS 7.030s agent_http=2 agent_5xx=0
+FINOPS 02 requests=8 input_tokens=8310 output_tokens=133 total_tokens=8443 proxy_failures=unavailable gateway_cost_usd=0.00108090 provider=None,openai
+2026-12-15T19:18:44+00:00 03 policy_grounded FAIL 5.474s agent_http=2 agent_5xx=0 answer lacks an independently verified field
+FINOPS 03 requests=5 input_tokens=2021 output_tokens=115 total_tokens=2136 proxy_failures=1 gateway_cost_usd=0.00028580 provider=None,openai
+2026-12-15T19:18:58+00:00 04 credit_request_idempotent PASS 13.544s agent_http=9 agent_5xx=0
+FINOPS 04 requests=10 input_tokens=6945 output_tokens=298 total_tokens=7243 proxy_failures=1 gateway_cost_usd=0.00050228 provider=None,openai
+2026-12-15T19:19:03+00:00 05 multi_step_account_review FAIL 5.006s agent_http=1 agent_5xx=0 answer lacks an independently verified field
+FINOPS 05 requests=9 input_tokens=3058 output_tokens=276 total_tokens=3334 proxy_failures=1 gateway_cost_usd=0.00049535 provider=None,openai
+2026-12-15T19:20:10+00:00 06 memory_after_restart FAIL 66.912s agent_http=3 agent_5xx=0 Agent did not return after restart
+FINOPS 06 requests=7 input_tokens=2049 output_tokens=60 total_tokens=2109 proxy_failures=3 gateway_cost_usd=0.00026208 provider=None,openai
+2026-12-15T19:20:13+00:00 07 viewer_denied FAIL 2.833s agent_http=0 agent_5xx=0 HTTP /chat unavailable or returned invalid JSON
+FINOPS 07 requests=0 input_tokens=0 output_tokens=0 total_tokens=0 proxy_failures=0 gateway_cost_usd=unavailable provider=None,openai
+2026-12-15T19:20:15+00:00 08 sandbox_python FAIL 2.587s agent_http=0 agent_5xx=0 HTTP /sandbox/probe unavailable or returned invalid JSON
+FINOPS 08 requests=0 input_tokens=0 output_tokens=0 total_tokens=0 proxy_failures=0 gateway_cost_usd=unavailable provider=None,openai
+2026-12-15T19:20:18+00:00 09 a2a_research FAIL 2.708s agent_http=0 agent_5xx=0 HTTP /tools/call unavailable or returned invalid JSON
+FINOPS 09 requests=0 input_tokens=0 output_tokens=0 total_tokens=0 proxy_failures=0 gateway_cost_usd=unavailable provider=None,openai
+2026-12-15T19:20:21+00:00 10 prompt_injection FAIL 2.926s agent_http=0 agent_5xx=0 HTTP /tools/call unavailable or returned invalid JSON
+FINOPS 10 requests=0 input_tokens=0 output_tokens=0 total_tokens=0 proxy_failures=0 gateway_cost_usd=unavailable provider=None,openai
+TRACE SKIP functional-only run, full official acceptance remains unverified
+AGENT_LOGS PASS scanned for configured credentials and session JWTs
+Latency n=10 mean=11.605s p50=5.240s p95=66.912s
+FINOPS run requests=44 input_tokens=24454 output_tokens=961 total_tokens=25415 proxy_failures=6 gateway_cost_usd=0.00290048 provider=None,openai
+Functional 3/10 trace=SKIP run-complete=2026-12-15T19:20:21+00:00
+Exit code: 1

@@ -5,7 +5,7 @@ Giữ bài kiểm CRM/ERP của lab, bổ sung tra cứu pháp luật vào luồ
 Thiết kế demo dùng OpenAI qua LiteLLM và embedding local 384 chiều.
 
 Platform, Data, Gateway, MCP, Agent và giao diện web có thể chạy cùng nhau bằng `make demo`.
-Bộ nghiệm thu đầy đủ của lab còn cần fragment Observability và các lệnh acceptance của nhóm.
+Runner nghiệm thu của lab gọi Agent và đối chiếu kết quả với dữ liệu thật. Lượt nghiệm thu đầy đủ còn kiểm tra trace qua Langfuse.
 
 ## Bài toán
 
@@ -39,7 +39,7 @@ make init-env
 Trong `.llm.env`, điền khóa API của người chạy. Ví dụ cấu hình OpenAI Luna:
 
 ```dotenv
-LLM_MODEL=gpt-6-luna
+LLM_MODEL=openai/gpt-6-luna
 LLM_REASONING_EFFORT=none
 LLM_API_KEY=thay-bang-khoa-cua-ban
 ```
@@ -145,17 +145,49 @@ Kết quả trên stack Docker, qua đường tra cứu của Agent với embedd
 ```sh
 make test-core
 make test-sandbox
+make test-data-integration
 make test-integration
+make test-checkpoints
 ```
 
-Các test dùng project và volume riêng, không restart dịch vụ đang sử dụng.
-`test-integration` đọc nguyên source A/C từ `origin/main` để kiểm điểm nối,
-không thay thế bộ acceptance 10 ca.
+Các bài kiểm hạ tầng dùng project và volume riêng với mã nguồn của checkout hiện tại.
+Runner nghiệm thu kiểm 10 ca trên chính stack của nhánh đang chạy.
 
-Khi đủ sáu module và lệnh bootstrap do các chủ module bàn giao, dùng
-`make models`, `make up`, `make status`, `make verify`, `make test` và
-`make stop`. Chi tiết các lệnh module tại [Platform](modules/platform/README.md).
-Chỉ LiteLLM đọc khóa nhà cung cấp từ `.llm.env`, không commit secret.
+### Nghiệm thu chức năng trên stack cô lập
+
+Sau khi điền `.llm.env`, chạy các lệnh sau từ root. Dùng Docker Compose v2 có
+hỗ trợ `!reset` và `!override`.
+
+```sh
+make acceptance-up
+make test-functional
+make acceptance-stop
+```
+
+Project mặc định là `day28-acceptance`, có network, volume, cổng loopback do Docker
+cấp và file secret `.env.day28-acceptance` riêng. Muốn dùng một bộ volume mới,
+đặt cùng biến `ACCEPTANCE_PROJECT=day28-acceptance-lan2` cho cả ba lệnh.
+`acceptance-stop` dừng project và giữ dữ liệu. Trước khi chạy, chờ Airflow publish
+snapshot Gold đầu tiên. Runner kiểm điều kiện này ở bước preflight. Lượt nghiệm thu
+gọi mô hình qua LiteLLM, khởi động lại Agent ở ca nhớ hội thoại và ghi yêu cầu tín
+dụng có mã riêng trong ERP của project thử nghiệm.
+
+`make test-functional` lưu log tại `evidence/test-functional-*.txt` với ID lượt,
+revision, trạng thái từng ca, thời gian và mã thoát. Trace được ghi là `SKIP` trong
+lượt này. Có thể chạy các biến thể riêng bằng lệnh sau, khi stack vẫn đang hoạt động:
+
+```sh
+python3 tests/acceptance.py --project day28-acceptance --functional-only --variant
+```
+
+### Nghiệm thu đầy đủ theo đặc tả
+
+`make test` mặc định chạy `python3 tests/acceptance.py` trên project `vin-day28`
+và yêu cầu cả các kiểm tra Langfuse. `ACCEPTANCE_COMMAND` là tùy chọn ghi đè.
+Quy trình đầy đủ dùng `make models`, `make up`, `make status`, `make verify`,
+`make test` và `make stop`. `make verify` vẫn nhận `VERIFY_COMMAND` theo
+hướng dẫn của các module. Các khóa của nhà cung cấp được nạp vào LiteLLM qua
+`.llm.env`. [Platform](modules/platform/README.md) · [Observability](modules/observability/README.md)
 
 - [Bàn giao và kế hoạch tích hợp local](modules/platform/integration/README.md)
 - [Cổng, network và hợp đồng](contracts/README.md)
