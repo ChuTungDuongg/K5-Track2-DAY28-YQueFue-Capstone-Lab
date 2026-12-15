@@ -10,7 +10,7 @@ done
 bash -euo pipefail -c "$MODELS_COMMAND"
 bash modules/platform/scripts/prepare-sandbox.sh
 "${dc[@]}" build
-"${dc[@]}" up -d --wait --wait-timeout 300 postgres minio qdrant kafka clickhouse redis vllm-embedding litellm
+"${dc[@]}" up -d --wait --wait-timeout 600 postgres minio qdrant kafka clickhouse redis vllm-embedding litellm
 "${dc[@]}" exec -T minio sh -e < modules/platform/scripts/init-buckets.sh
 # Chỉ gọi lệnh do chủ module cung cấp, không viết lại migration/seed/key.
 bash -euo pipefail -c "$BOOTSTRAP_COMMAND"

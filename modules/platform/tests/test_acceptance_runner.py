@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
@@ -11,6 +12,21 @@ SCRIPT = ROOT / "modules/platform/scripts/run-acceptance.sh"
 
 
 class AcceptanceRunnerTest(unittest.TestCase):
+    def test_models_target_uses_delivered_default(self):
+        with TemporaryDirectory() as directory:
+            work = Path(directory)
+            shutil.copy(ROOT / "Makefile", work)
+            script = work / "modules/gateway-models/scripts/models.py"
+            script.parent.mkdir(parents=True)
+            script.write_text("from pathlib import Path\nPath('models-called').touch()\n")
+            env = os.environ.copy()
+            env.pop("MODELS_COMMAND", None)
+            env.pop("BOOTSTRAP_COMMAND", None)
+            result = subprocess.run(["make", "models"], cwd=work, env=env,
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue((work / "models-called").exists())
+
     def run_suite(self, directory, suite, command=None):
         env = os.environ.copy()
         env.pop("ACCEPTANCE_COMMAND", None)
