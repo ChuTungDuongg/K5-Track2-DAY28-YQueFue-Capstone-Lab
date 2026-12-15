@@ -42,12 +42,12 @@ Không tạo dữ liệu CRM/ERP thay B, không dùng gateway hoặc kết quả
 Các phép kiểm này chưa nghiệm thu CDC, Gold, HITL, nhớ hội thoại sau restart,
 nghiên cứu có nguồn hay demo pháp luật.
 
-`make test-checkpoints` ghép thêm Data và Gateway/Models từ remote đã fetch.
+`make test-checkpoints` ghép Data, Gateway/Models, MCP và Agent từ `origin/main` đã fetch.
 Chạy `make models` trước; cổng 28108 phải trống để provisioner của D cấp key
 cho gateway thử. Bộ kiểm dùng MinIO và embedding local thật, kiểm CDC,
 Airflow, Gold, tài liệu, JWT và sandbox trên project riêng. Các kịch bản contract
 chạy bằng `airflow dags test`; phép kiểm scheduler bật lịch lakehouse rồi
-đợi dữ liệu được công bố trong tối đa hai phút và tắt lịch khi kết thúc.
+đợi dữ liệu đổi cùng phiên bản Gold tăng trong tối đa hai phút, rồi tắt lịch khi kết thúc.
 Không gọi provider; chat, HITL, nhớ hội thoại và tổng hợp A2A được bỏ qua rõ ràng.
 
 ## Các điểm cần bàn giao để ghép tiếp
