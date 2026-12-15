@@ -2,7 +2,6 @@ model_list:
   - model_name: llm
     litellm_params:
       model: os.environ/LLM_MODEL
-      custom_llm_provider: openai
       api_key: os.environ/LLM_API_KEY
       reasoning_effort: os.environ/LLM_REASONING_EFFORT
       timeout: 45

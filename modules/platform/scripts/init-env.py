@@ -1,5 +1,6 @@
 """Bổ sung secret nội bộ và kiểm tra giá trị Compose đọc được trước khi ghi."""
 
+import argparse
 import json
 import os
 import re
@@ -18,7 +19,7 @@ def validate(path, names):
     # Dùng chính Compose để xử lý dấu nháy, chú thích và nội suy trong .env.
     service = {"image": "scratch", "env_file": [str(path)]}
     result = subprocess.run(
-        ["docker", "compose", "-f", "-", "config", "--format", "json"],
+        ["docker", "compose", "--env-file", str(path), "-f", "-", "config", "--format", "json"],
         input=json.dumps({"services": {"check": service}}),
         capture_output=True, text=True,
     )
@@ -31,10 +32,13 @@ def validate(path, names):
             raise SystemExit(f"{name} cần ít nhất 24 ký tự. Kiểm tra .env và biến shell.")
 
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--env-file", type=Path, default=Path(".env"))
+args = parser.parse_args()
 os.umask(0o077)
 defaults = dict(re.findall(r"^([A-Z][A-Z0-9_]*)=(.*)$", Path(".env.example").read_text(encoding="utf-8"), re.M))
 names = [name for name, value in defaults.items() if not value]
-env = Path(".env")
+env = args.env_file
 provider = Path(".llm.env")
 if not provider.exists():
     provider.touch()
@@ -68,7 +72,7 @@ lines.extend((generate(name) if name in names else f"{name}={defaults[name]}") +
 if "".join(lines) == original:
     validate(env.resolve(), names)
 else:
-    with NamedTemporaryFile("w", encoding="utf-8", dir=".", prefix=".env.", suffix=".tmp", delete=False) as tmp:
+    with NamedTemporaryFile("w", encoding="utf-8", dir=env.parent, prefix=".env.", suffix=".tmp", delete=False) as tmp:
         tmp.writelines(lines)
     try:
         validate(tmp.name, names)

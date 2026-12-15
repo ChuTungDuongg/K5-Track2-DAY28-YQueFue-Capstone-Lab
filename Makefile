@@ -30,6 +30,7 @@ test-data-integration:
 .PHONY: help init-env config config-all core-up test-core demo
 help:
 	@echo "make demo       Dựng Agent, dữ liệu và giao diện web"
+	@echo "make acceptance-up / acceptance-stop  Dựng hoặc dừng stack nghiệm thu riêng"
 	@echo "make bootstrap-data  Áp schema/quyền, không seed lại dữ liệu"
 	@echo "make test-data-integration  Kiểm điểm nối Data/Platform/Gateway"
 	@echo "make test-checkpoints  Kiểm CP1–CP5 phần không cần provider"
@@ -48,6 +49,16 @@ init-env:
 
 demo: init-env
 	bash modules/platform/scripts/demo.sh
+
+.PHONY: acceptance-up acceptance-stop test-functional
+acceptance-up:
+	bash modules/platform/scripts/demo.sh --isolated
+
+acceptance-stop:
+	bash modules/platform/scripts/demo.sh --isolated stop
+
+test-functional:
+	ACCEPTANCE_PROJECT="$${ACCEPTANCE_PROJECT:-day28-acceptance}" bash modules/platform/scripts/run-acceptance.sh functional
 
 config:
 	@echo "Fragment còn thiếu: $(filter-out $(AVAILABLE),$(FRAGMENTS))"
