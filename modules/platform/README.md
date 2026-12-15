@@ -14,13 +14,14 @@ Script dùng Compose để kiểm tra nội suy trước khi ghi. Khi trùng tê
 giá trị trong file hay shell ngắn hơn 24 ký tự, sửa biến được báo rồi chạy lại.
 Không xóa `.env` để tạo lại vì các dịch vụ có thể đang dùng mật khẩu cũ.
 
-`.llm.env` được tạo trống nếu thiếu. D xác nhận tên biến khóa nhà cung cấp.
+`.llm.env` được tạo trống nếu thiếu. Điền `LLM_API_KEY` và `LLM_MODEL`
+theo cấu hình gateway của D; chỉ LiteLLM đọc file này.
 Test dùng thư mục tạm riêng. Không chia sẻ file môi trường hoặc log chứa khóa.
 
 Khi có đủ sáu module, dùng `make config-all` để kiểm cấu hình ghép.
 Các lệnh trên không khởi động container.
 
-## P1 · Hạ tầng dùng chung
+## Hạ tầng dùng chung
 
 Chạy `make core-up` từ root để dựng ba dịch vụ của nhóm. Lần đầu cần
 Internet để build MinIO. Lệnh chờ dịch vụ sẵn sàng và tạo các bucket
@@ -47,14 +48,21 @@ MinIO và mc dùng hai tag ghim trong [Dockerfile](minio/Dockerfile).
 Bản build bằng Go hiển thị `DEVELOPMENT.GOGET`. Phiên bản module thực tế
 được ghi trong [kết quả kiểm tra](../../evidence/cp1-core.txt).
 
-Postgres chỉ chạy `init.sql` khi volume trống. Sau khi B tạo bảng CRM,
-ERP và serving, chạy lệnh sau để cấp quyền. Chạy lại khi B tạo thêm bảng serving.
+Postgres chỉ chạy SQL khởi tạo khi volume trống. Fragment Data mount ba file
+SQL của B sau `00-platform.sql` tạo DB/role
+của F: `10-schema.sql`, `20-seed.sql`, `30-grants.sql`. `core-up` ghép
+fragment Data khi đã có source, core độc lập vẫn chạy khi chưa có Data.
 
-```sh
-docker compose -p vin-day28 -f compose.yaml -f modules/platform/compose.yaml \
-  exec -T postgres psql -U postgres -d capstone -v ON_ERROR_STOP=1 \
-  < modules/platform/postgres/grants.sql
-```
+Trên volume hiện có, dùng `make bootstrap-data` để áp schema, publication
+và quyền; lệnh không chạy lại seed. Seed của B cập nhật lại CRM/ERP nên chỉ
+dùng `bash modules/platform/scripts/bootstrap-data.sh modules/data/sql seed`
+khi ba bảng nguồn đang trống. Không xóa volume để nạp lại dữ liệu.
+
+Airflow và scheduler dùng chung `AIRFLOW_SECRET_KEY`; tài khoản web dùng
+`AIRFLOW_ADMIN_PASSWORD`. `init-env` bổ sung các biến thiếu, giữ giá trị đã có.
+Pipeline dùng `PIPELINE_S3_ACCESS_KEY`/`PIPELINE_S3_SECRET_KEY`, chỉ có quyền
+đọc/ghi bucket `lake`. Các bucket `artifacts` và `langfuse` không được cấp
+cho tài khoản này. Không truyền root MinIO cho pipeline.
 
 Dừng riêng ba dịch vụ và giữ các volume:
 
@@ -62,7 +70,7 @@ Dừng riêng ba dịch vụ và giữ các volume:
 docker compose -p vin-day28 -f compose.yaml -f modules/platform/compose.yaml stop postgres minio qdrant
 ```
 
-## P2 · Sandbox
+## Sandbox
 
 ```sh
 make sandbox-up
@@ -102,8 +110,10 @@ stack, cần đủ sáu fragment và các lệnh do chủ module cung cấp.
 | `VERIFY_COMMAND` | A–E | Kiểm CP1–CP6 theo phạm vi từng module |
 | `ACCEPTANCE_COMMAND` | Các chủ module, F ghép | Assertions của 10 ca lab, lỗi trả exit code khác 0 |
 
-Đây là biến đầu vào của Makefile F, không buộc module khác đổi cách tổ chức.
-F nối lệnh đã bàn giao, không viết lại logic Data hoặc Gateway.
+Khi source D đã có, mặc định `make models` gọi `scripts/models.py` của D.
+Bootstrap gọi migration của F và `scripts/provision.py --metrics` của D.
+Pipeline đọc `LITELLM_PIPELINE_KEY` do D cấp. Các virtual key chỉ được
+provisioner tạo, không sinh ngẫu nhiên bằng `init-env`.
 
 - `make models` gọi lệnh tải model của D.
 - `make up` kiểm đủ cấu hình, tải model và image Python, build, chờ nhóm
@@ -118,12 +128,18 @@ F nối lệnh đã bàn giao, không viết lại logic Data hoặc Gateway.
 
 Các lệnh thiếu fragment hoặc lệnh module sẽ báo dependency. Chưa có bằng
 chứng chạy toàn stack hoặc 10 ca lab. Các điểm cần phối hợp được ghi tại
-[contracts](../../contracts/README.md). CI kiểm env, Compose và sandbox trên
+[contracts](../../contracts/README.md). CI kiểm env, Compose, sandbox và MCP trên
 Docker riêng, không gọi dịch vụ trên máy tích hợp.
 
-## P4 · Tích hợp local và bàn giao
+## Tích hợp local
 
 Chạy `make test-integration` để kiểm A/C/F trên Docker riêng.
 Bộ lab dùng `make test`, bộ pháp luật dùng `make test-legal` với
 `LEGAL_COMMAND` do các chủ module bàn giao.
 Xem [hướng dẫn tích hợp và demo SSH](integration/README.md).
+
+`make test-data-integration` kiểm SQL, migration, quyền MinIO với thư viện
+storage nguyên bản của B và việc cấp key bằng gateway D trên project riêng.
+Test lấy hai module Data và Gateway/Models đã merge từ `origin/main`.
+Lệnh cần cổng 28108 trống cho provisioner của D. Không gọi provider hoặc model,
+không thay thế nghiệm thu CDC, Gold hay truy vấn pháp luật.

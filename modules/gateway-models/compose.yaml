@@ -49,6 +49,8 @@ services:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?run make init-env}
       DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:?run make init-env}@postgres:5432/litellm
       LITELLM_LOG: ERROR
+      EMBEDDING_API_BASE: http://vllm-embedding:8000/v1
+      EMBEDDING_API_KEY: local-only
       LITELLM_LOCAL_MODEL_COST_MAP: "True"
       LITELLM_MCP_CLIENT_TIMEOUT: "25"
       LITELLM_MCP_TOOL_LISTING_TIMEOUT: "10"
