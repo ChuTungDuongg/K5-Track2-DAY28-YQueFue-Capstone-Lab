@@ -2,7 +2,8 @@
 set -euo pipefail
 : "${MODELS_COMMAND:?D cần bàn giao lệnh tải model}"
 : "${BOOTSTRAP_COMMAND:?B và D cần bàn giao lệnh migration, seed và virtual key}"
-dc=(docker compose -p vin-day28 -f compose.yaml)
+export COMPOSE_PROJECT_NAME=vin-day28
+dc=(docker compose -p "$COMPOSE_PROJECT_NAME" -f compose.yaml)
 for module in platform data gateway-models mcp agent observability; do
     dc+=(-f "modules/$module/compose.yaml")
 done

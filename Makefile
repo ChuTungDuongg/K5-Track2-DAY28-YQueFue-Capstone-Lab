@@ -1,3 +1,5 @@
+.DEFAULT_GOAL := help
+
 MODULES := platform data gateway-models mcp agent observability
 FRAGMENTS := $(foreach module,$(MODULES),modules/$(module)/compose.yaml)
 AVAILABLE := $(wildcard $(FRAGMENTS))
