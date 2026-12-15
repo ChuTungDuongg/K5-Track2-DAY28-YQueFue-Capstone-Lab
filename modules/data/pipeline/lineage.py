@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -11,6 +12,9 @@ from pipeline.storage import Lake
 PRODUCER = "https://github.com/yquefue/day28/modules/data/pipeline"
 SCHEMA_URL = "https://openlineage.io/spec/2-0-2/OpenLineage.json#/definitions/RunEvent"
 NAMESPACE = "vin-day28"
+# Đồng hồ Windows có thể trả cùng một thời điểm cho START và COMPLETE: thêm số thứ tự để
+# tên file luôn tăng dần, recent_events sắp đúng thứ tự ghi.
+_SEQ = itertools.count()
 
 
 def _now() -> datetime:
@@ -56,7 +60,7 @@ class LineageRun:
             "inputs": [{"namespace": "s3://lake", "name": n} for n in self.inputs],
             "outputs": outputs,
         }
-        key = (f"lineage/{now:%Y%m%d}/{now:%H%M%S%f}-{self.step}-{event_type}-"
+        key = (f"lineage/{now:%Y%m%d}/{now:%H%M%S%f}-{next(_SEQ) % 1_000_000:06d}-{self.step}-{event_type}-"
                f"{self.run_id[:8]}.json")
         self.lake.write_json(key, event)
         return event
