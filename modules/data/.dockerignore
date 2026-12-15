@@ -1,0 +1,8 @@
+tests/
+dags/
+connect/
+seed/
+sql/
+**/__pycache__
+*.pyc
+.pytest_cache

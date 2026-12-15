@@ -1,0 +1,28 @@
+# Contract tài liệu chính sách (collection `docs` của lab). Bảng `docs` = silver tài liệu hiện hành.
+# Vi phạm -> 422, không cập nhật Qdrant.
+apiVersion: v3.0.0
+kind: DataContract
+id: day28-documents
+version: 1.0.0
+owner: B (Đỗ Phương Nam)
+datasets:
+  - name: documents
+    checks:
+      - name: docs_min_count
+        description: "DATA-SPEC: ít nhất 40 tài liệu chính sách"
+        sql: SELECT CASE WHEN count(*) < 40 THEN 1 ELSE 0 END FROM docs
+      - name: docs_id_unique
+        sql: SELECT count(*) - count(DISTINCT doc_id) FROM docs
+      - name: docs_id_format
+        sql: SELECT count(*) FROM docs WHERE doc_id IS NULL OR NOT regexp_matches(doc_id, '^DOC-[A-Z]+-[0-9]{2}$')
+      - name: docs_title_not_blank
+        sql: SELECT count(*) FROM docs WHERE title IS NULL OR trim(title) = ''
+      - name: docs_content_not_blank
+        sql: SELECT count(*) FROM docs WHERE content IS NULL OR trim(content) = ''
+      - name: docs_category_domain
+        sql: SELECT count(*) FROM docs WHERE category NOT IN ('credit', 'order', 'data', 'ops', 'privacy', 'agent', 'vendor')
+      - name: docs_min_role_domain
+        sql: SELECT count(*) FROM docs WHERE min_role NOT IN ('viewer', 'analyst', 'admin')
+      - name: docs_has_restricted
+        description: "Cần ít nhất 1 tài liệu min_role=analyst để thử lọc theo vai trò"
+        sql: SELECT CASE WHEN count(*) FILTER (WHERE min_role = 'analyst') = 0 THEN 1 ELSE 0 END FROM docs
