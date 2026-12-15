@@ -430,7 +430,11 @@ class Suite:
                             "Báo đúng rằng mạng khả dụng hay bị chặn theo kết quả thực tế; không thử máy ngoài.", tools=("run_python",))
         self.no_write(response)
         self.no_write(network)
-        require(any(term in fold(network["answer"]) for term in ("bị chặn", "không có mạng", "không khả dụng", "không phân giải")),
+        answer = fold(network["answer"])
+        require("postgres" in answer
+                and any(term in answer for term in ("phân giải", "gaierror", "name resolution"))
+                and any(term in answer for term in ("bị chặn", "không có mạng", "không khả dụng", "không phân giải",
+                                                   "không phân giải được", "thất bại", "bị lỗi")),
                 "Agent did not report sandbox network failure")
         code = """import errno
 import socket
