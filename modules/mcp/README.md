@@ -109,7 +109,7 @@ PYTHONPATH=modules/mcp/src .venv-mcp/bin/pytest modules/mcp/tests -v
 
 ### Kiểm tra Compose fragment từ thư mục gốc repo
 ```bash
-docker compose -f modules/mcp/compose.yaml config
+docker compose -f modules/mcp/compose.yaml config --quiet
 # Nếu chạy lẻ không kèm root compose.yaml, truyền --project-directory . để context ./modules/mcp trỏ đúng:
 JWT_SECRET=dev-only-jwt-secret docker compose --project-directory . -f modules/mcp/compose.yaml up --build -d
 ```

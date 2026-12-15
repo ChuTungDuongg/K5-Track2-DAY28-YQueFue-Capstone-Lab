@@ -226,5 +226,5 @@ async def tools_call(
 async def sandbox_probe_ep(user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
     try:
         return await sandbox_probe()
-    except Exception as exc:
+    except Exception:
         raise HTTPException(status_code=502, detail="sandbox service unavailable") from None
