@@ -31,7 +31,7 @@
 
    Kiểm thử chạy trong môi trường riêng và tự dọn tài nguyên sau khi hoàn tất, giữ nguyên các dịch vụ đang sử dụng.
 
-   Bằng chứng gồm [hạ tầng](../evidence/cp1-core.txt), [sandbox](../evidence/cp5-sandbox.txt), [tích hợp](../evidence/p4-local.txt) và [kiểm thử hồi quy](../evidence/platform-handoff.txt).
+   Bằng chứng gồm [hạ tầng](../evidence/cp1-core.txt), [sandbox](../evidence/cp5-sandbox.txt) và [tích hợp](../evidence/p4-local.txt).
 
 5. **Bằng chứng dữ liệu**
 

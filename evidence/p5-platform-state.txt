@@ -11,7 +11,3 @@ vin-day28-sandbox-runner-1|Up 55 minutes (healthy)|
 vin-day28-minio-1|Up 5 hours (healthy)|127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
 vin-day28-postgres-1|Up 5 hours (healthy)|5432/tcp
 vin-day28-qdrant-1|Up 5 hours (healthy)|127.0.0.1:28107->6333/tcp
-fc6bedc feat(platform): tích hợp local A-C-F và bộ chạy kiểm thử P4
-bb38f65 feat(platform): thêm Sandbox Runner và kiểm thử tích hợp P2
-a410407 feat(platform): dựng Postgres, MinIO, Qdrant và kiểm thử P1 trên môi trường riêng
-62ecf78 feat(platform): tạo khung Compose, kiểm tra secret và ghi hợp đồng tích hợp P0

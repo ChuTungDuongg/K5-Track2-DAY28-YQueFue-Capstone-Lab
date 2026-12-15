@@ -71,3 +71,30 @@ sandbox-runner healthy
 /redoc 404
 /openapi.json 404
 PASS P1 unchanged after final review
+
+
+Post-merge Platform regression | 2026-12-15T16:30:12.666128+00:00
+Revision: 92900d3
+Command: make test-sandbox
+bash modules/platform/scripts/prepare-sandbox.sh
+uv run --no-project --python 3.12 --with-requirements modules/platform/sandbox/requirements.txt --with-requirements modules/platform/tests/requirements.txt python -B -m pytest modules/platform/tests/test_sandbox.py -v -p no:cacheprovider
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-8.3.5, pluggy-1.7.0 -- /home/rachal/projects/K5-Track2-DAY28-YQueFue-Capstone-Lab/.venv/bin/python3
+rootdir: /home/rachal/projects/K5-Track2-DAY28-YQueFue-Capstone-Lab
+plugins: anyio-4.16.0
+collecting ... collected 12 items
+
+modules/platform/tests/test_sandbox.py::test_auth_and_schema PASSED      [  8%]
+modules/platform/tests/test_sandbox.py::test_calculation PASSED          [ 16%]
+modules/platform/tests/test_sandbox.py::test_errors[raise ValueError('test failure')-ValueError] PASSED [ 25%]
+modules/platform/tests/test_sandbox.py::test_errors[open('/blocked','w').write('x')-Read-only] PASSED [ 33%]
+modules/platform/tests/test_sandbox.py::test_errors[import socket; socket.create_connection(('1.1.1.1',80),timeout=1)-unreachable] PASSED [ 41%]
+modules/platform/tests/test_sandbox.py::test_tmpfs_noexec_and_no_secrets PASSED [ 50%]
+modules/platform/tests/test_sandbox.py::test_output_limits PASSED        [ 58%]
+modules/platform/tests/test_sandbox.py::test_timeout PASSED              [ 66%]
+modules/platform/tests/test_sandbox.py::test_oom PASSED                  [ 75%]
+modules/platform/tests/test_sandbox.py::test_container_settings PASSED   [ 83%]
+modules/platform/tests/test_sandbox.py::test_probe_and_metrics PASSED    [ 91%]
+modules/platform/tests/test_sandbox.py::test_agent_adapter PASSED        [100%]
+
+============================= 12 passed in 27.07s ==============================
