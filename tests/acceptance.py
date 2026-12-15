@@ -140,11 +140,16 @@ class Suite:
             self.container_env(self.agent_container, name, secret=True)
         self.container_env(self.gateway, "LLM_API_KEY", secret=True)
         self.container_env(self.gateway, "LITELLM_MASTER_KEY", secret=True)
-        eligible = self.sql("""SELECT a.id, a.display_name, a.region, a.credit_vnd,
-                f.confirmed_total_vnd, f.gold_version
-            FROM crm.accounts a JOIN serving.account_features f ON a.id=f.account_id
-            WHERE f.confirmed_orders > 0 AND a.credit_vnd > 0 ORDER BY a.id""")
-        require(len(eligible) >= 2, "at least two seeded CRM accounts require a published Gold snapshot")
+        if args.cases is None or set(args.cases) & {2, 5}:
+            eligible = self.sql("""SELECT a.id, a.display_name, a.region, a.credit_vnd,
+                    f.confirmed_total_vnd, f.gold_version
+                FROM crm.accounts a JOIN serving.account_features f ON a.id=f.account_id
+                WHERE f.confirmed_orders > 0 AND a.credit_vnd > 0 ORDER BY a.id""")
+            require(len(eligible) >= 2, "at least two seeded CRM accounts require a published Gold snapshot")
+        else:
+            eligible = self.sql("""SELECT id, display_name, region, credit_vnd
+                FROM crm.accounts WHERE credit_vnd > 0 ORDER BY id""")
+            require(len(eligible) >= 2, "at least two seeded CRM accounts are required")
         self.account, self.other_account = random.SystemRandom().sample(eligible, 2)
 
     def container(self, service):
@@ -370,10 +375,12 @@ class Suite:
         self.agent_request("viewer", path, expected=404)
         require(self.container("agent-api") == self.agent_container, "Agent container changed before restart")
         docker("restart", self.agent_container, timeout=85)
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + 90
         while time.monotonic() < deadline:
             try:
-                request(self.agent, "/health", timeout=3)
+                endpoint = self.endpoint("agent-api", 8000, self.args.agent_url)
+                request(endpoint, "/health", timeout=3)
+                self.agent = endpoint
                 break
             except Failure:
                 time.sleep(1)

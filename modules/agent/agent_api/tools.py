@@ -5,7 +5,7 @@ import json
 import re
 import unicodedata
 from decimal import Decimal
-from typing import Annotated, Any, Callable
+from typing import Annotated, Any, Callable, Literal
 
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
 from langchain_core.tools import StructuredTool
@@ -53,7 +53,7 @@ class DatasetArgs(BaseModel):
 class SearchArgs(BaseModel):
     query: str
     top_k: int = 5
-    category: str | None = None
+    category: Literal["agent", "credit", "data", "legal", "ops", "order", "privacy", "vendor"] | None = None
 
 
 class DocArgs(BaseModel):

@@ -134,7 +134,7 @@ qdrant() {
 sql -c 'INSERT INTO crm.accounts VALUES (42)'
 printf '%s' "$project" | mc pipe day28/artifacts/test-core >/dev/null
 qdrant -X PUT "$url/probe" --json '{"vectors":{"size":384,"distance":"Cosine"}}' >/dev/null
-point=$(jq -nc --arg tag "$project" '{points:[{id:1,vector:[range(384)|1],payload:{tag:$tag}}]}')
+point=$(python3 -c 'import json, sys; print(json.dumps({"points": [{"id": 1, "vector": [1] * 384, "payload": {"tag": sys.argv[1]}}]}))' "$project")
 qdrant -X PUT "$url/probe/points?wait=true" --json "$point" >/dev/null
 
 verify_data() {
@@ -142,7 +142,7 @@ verify_data() {
     test "$(mc cat day28/artifacts/test-core)" = "$project"
     # Docker có thể cấp lại cổng host sau restart.
     local url="http://$("${dc[@]}" port qdrant 6333)/collections"
-    test "$(qdrant "$url/probe/points/1" | jq -r '.result.payload.tag')" = "$project"
+    test "$(qdrant "$url/probe/points/1" | python3 -c 'import json, sys; print(json.load(sys.stdin)["result"]["payload"]["tag"])')" = "$project"
     echo "PASS $1: PostgreSQL row, MinIO object, Qdrant point (384 dimensions)"
 }
 verify_data initial

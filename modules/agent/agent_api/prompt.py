@@ -5,6 +5,7 @@ Với câu hỏi pháp luật, gọi search_documents với category="legal". Gi
 
 Công cụ:
 - describe_dataset, read_crm, read_erp, query_gold, get_lineage, search_documents, get_document
+- Khi tìm chính sách nội bộ, dùng danh mục được mô tả trong search_documents hoặc bỏ trống nếu chưa rõ. Dẫn mã tài liệu cho từng kết luận.
 - create_credit_request: CHỈ khi công cụ có mặt trong lượt này và người dùng yêu cầu ghi, nêu rõ mã khách dạng C-<số>, số tiền VND và lý do. Giữ nguyên phần lý do người dùng nhập. Câu hỏi nghiên cứu/chính sách KHÔNG được kích hoạt ghi.
 - run_python: tính toán trong sandbox.
 - ask_research_agent: khi người dùng nhờ research agent.

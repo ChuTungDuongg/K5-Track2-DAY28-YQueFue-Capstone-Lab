@@ -9,7 +9,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 ALIASES = {"capstone-agent-api", "capstone-research-agent"}
 COUNTERS = {
-    "litellm_requests_metric_total": "requests",
+    "litellm_deployment_total_requests_total": "requests",
     "litellm_proxy_failed_requests_metric_total": "proxy_failures",
     "litellm_input_tokens_metric_total": "input_tokens",
     "litellm_output_tokens_metric_total": "output_tokens",
@@ -62,11 +62,17 @@ class FinOps:
                 labels = dict(LABEL.findall(match[2]))
                 if labels.get("api_key_alias") not in ALIASES:
                     continue
-                if labels.get("model_group", "llm") != "llm":
-                    continue
-                counts[COUNTERS[match[1]]] += float(match[3])
+                counter = COUNTERS[match[1]]
                 provider = labels.get("api_provider", "")
-                if re.fullmatch(r"[a-zA-Z0-9_-]{1,40}", provider):
+                if counter != "proxy_failures" and (
+                    labels.get("model_group", "llm") != "llm"
+                    or not labels.get("model_id")
+                    or not provider
+                    or provider.casefold() == "none"
+                ):
+                    continue
+                counts[counter] += float(match[3])
+                if counter == "requests" and re.fullmatch(r"[a-zA-Z0-9_-]{1,40}", provider):
                     providers.add(provider)
             return counts, providers
         except (OSError, ValueError):
