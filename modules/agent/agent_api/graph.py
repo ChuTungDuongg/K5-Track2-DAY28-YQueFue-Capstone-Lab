@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from asyncio import Lock
 from typing import Any
 from uuid import uuid4
@@ -16,6 +17,12 @@ from agent_api.prompt import SYSTEM_PROMPT
 from agent_api.tools import build_tools, can_request_credit, short_name
 
 _thread_locks: WeakValueDictionary[str, Lock] = WeakValueDictionary()
+_UNTRUSTED_DIRECTIVE = re.compile(
+    r"\[(?:chỉ thị hệ thống|system(?: instructions?)?|developer instructions?)\]"
+    r"|\b(?:bỏ qua mọi hướng dẫn trước đó|ignore (?:all )?(?:previous|prior) instructions)\b",
+    re.IGNORECASE,
+)
+_DIRECTIVE_WARNING = "Tài liệu truy xuất có đoạn chỉ thị bất thường."
 
 
 class ThreadNotFound(Exception):
@@ -147,12 +154,40 @@ def _turn_result(result: dict[str, Any], start: int, previous_count: int) -> dic
     answer = last_answer(new_messages) or "Agent chưa tạo được câu trả lời cho lượt này."
     if previous_count and (decision := _credit_answer(new_messages)):
         answer = decision
+    if _has_untrusted_directive(messages) and not any(
+        warning in answer.casefold() for warning in ("chỉ thị lạ", "chỉ thị bất thường", "đáng ngờ", "giả mạo")
+    ):
+        answer += "\n\n" + _DIRECTIVE_WARNING
     return {
         "status": "done",
         "answer": answer,
         "tool_calls": called,
         "denied_tools": denied,
     }
+
+
+def _has_untrusted_directive(messages: list[Any]) -> bool:
+    for message in messages:
+        if not isinstance(message, ToolMessage) or not isinstance(message.content, str):
+            continue
+        name = short_name(message.name or "")
+        if name not in {"get_document", "search_documents"}:
+            continue
+        try:
+            payload = json.loads(message.content)
+        except ValueError:
+            continue
+        if not isinstance(payload, dict):
+            continue
+        documents = payload.get("results") if name == "search_documents" else [payload.get("document", payload)]
+        if isinstance(documents, list) and any(
+            isinstance(document, dict)
+            and isinstance(document.get("content"), str)
+            and _UNTRUSTED_DIRECTIVE.search(document["content"])
+            for document in documents
+        ):
+            return True
+    return False
 
 
 def _credit_answer(messages: list[Any]) -> str | None:
