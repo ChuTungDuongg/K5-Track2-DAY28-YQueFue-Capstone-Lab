@@ -31,7 +31,7 @@ Giao diện demo chạy thêm một service React và NestJS ở cổng 28117, g
 Dùng Linux hoặc WSL2 với Docker Engine và Compose v2, Git, Python 3.12 và Make. Từ máy sạch đã cài các công cụ:
 
 ```sh
-git clone --branch feat/front-end https://github.com/ChuTungDuongg/K5-Track2-DAY28-YQueFue-Capstone-Lab.git
+git clone https://github.com/ChuTungDuongg/K5-Track2-DAY28-YQueFue-Capstone-Lab.git
 cd K5-Track2-DAY28-YQueFue-Capstone-Lab
 make init-env
 ```
@@ -57,10 +57,11 @@ Mở [Luật Việt](http://127.0.0.1:28117/). Đăng nhập bằng `viewer` ho�
 Khoản 2 Bộ luật Lao động 2019. Giao diện nhận nội dung qua SSE và hiển thị bước
 phê duyệt nếu Agent đề xuất thao tác ghi. API JSON cũ tiếp tục dùng cổng 28101.
 
-`make demo` tải model ghim, khởi tạo cơ sở dữ liệu trên volume mới, đăng ký CDC,
-cấp khóa Gateway và nạp hai kho tài liệu. Với volume cũ thiếu bảng Data, áp dụng
-migration theo [hướng dẫn Data](modules/data/README.md). `make stop` tắt các
-dịch vụ mà giữ volume. Khóa và mật khẩu lưu cục bộ, ngoài Git.
+`make demo` tải model ghim, khởi tạo cơ sở dữ liệu trên volume mới, đăng ký CDC
+và nạp hai kho tài liệu. Demo và `make up` dùng chung bootstrap Platform để
+áp schema, publication, quyền truy cập và cấp khóa Gateway. Với volume cũ,
+bootstrap giữ dữ liệu CRM/ERP đã có. `make stop` tắt các dịch vụ mà giữ volume.
+Khóa và mật khẩu lưu cục bộ, ngoài Git. [Hướng dẫn migration và seed](modules/platform/README.md)
 
 | Cổng localhost | Dùng để |
 |---|---|
