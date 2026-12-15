@@ -14,6 +14,7 @@ không bổ sung giai đoạn thay thế.
 | P4 | `make test-integration` | [A/C/F trên dịch vụ thật](../../../evidence/p4-local.txt) |
 
 Xem [kết quả hồi quy Platform](../../../evidence/platform-review.txt)
+và [kiểm thử sau đồng bộ main](../../../evidence/platform-handoff.txt)
 cho các test env, bộ chạy acceptance, core, sandbox và tích hợp A/C/F.
 
 Thay đổi vào main qua PR có review theo quy định nhóm.
