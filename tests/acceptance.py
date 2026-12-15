@@ -436,9 +436,10 @@ class Suite:
 import socket
 from pathlib import Path
 
-interfaces = Path("/sys/class/net").iterdir()
-assert all(not int((interface / "flags").read_text(), 16) & 1
-           for interface in interfaces if interface.name != "lo")
+interfaces = [name for _, name in socket.if_nameindex()]
+assert "lo" in interfaces
+assert all(not int((Path("/sys/class/net") / name / "flags").read_text(), 16) & 1
+           for name in interfaces if name != "lo")
 try:
     socket.getaddrinfo("postgres", 5432)
 except socket.gaierror:
