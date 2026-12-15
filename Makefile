@@ -2,6 +2,10 @@ MODULES := platform data gateway-models mcp agent observability
 FRAGMENTS := $(foreach module,$(MODULES),modules/$(module)/compose.yaml)
 AVAILABLE := $(wildcard $(FRAGMENTS))
 LOCAL := $(AVAILABLE) $(wildcard modules/front-end/compose.yaml)
+ifeq ($(EMBEDDING_BACKEND),modal)
+LOCAL += modules/gateway-models/compose.modal.yaml
+endif
+export EMBEDDING_BACKEND
 COMPOSE := docker compose -p vin-day28 -f compose.yaml
 FULL := $(COMPOSE) $(addprefix -f ,$(FRAGMENTS))
 

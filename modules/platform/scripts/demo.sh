@@ -6,10 +6,32 @@ for module in platform data gateway-models mcp agent front-end; do
     dc+=(-f "modules/$module/compose.yaml")
 done
 
+if [[ "${EMBEDDING_BACKEND:-local}" == modal ]]; then
+    dc+=(-f modules/gateway-models/compose.modal.yaml)
+fi
+
 "${dc[@]}" config --quiet
-python3 modules/gateway-models/scripts/models.py
+if [[ "${EMBEDDING_BACKEND:-local}" != modal ]]; then
+    python3 modules/gateway-models/scripts/models.py
+fi
 bash modules/platform/scripts/prepare-sandbox.sh
 "${dc[@]}" up -d --build --wait --wait-timeout 600 postgres minio qdrant kafka litellm
+if [[ "${EMBEDDING_BACKEND:-local}" == modal ]]; then
+    "${dc[@]}" exec -T litellm python - <<'PY'
+import json
+import os
+from urllib.request import Request, urlopen
+
+req = Request(os.environ["EMBEDDING_API_BASE"].rstrip("/") + "/embeddings",
+              data=json.dumps({"model": "embed", "input": ["kiểm tra embedding"]}).encode(),
+              headers={"Authorization": "Bearer " + os.environ["EMBEDDING_API_KEY"],
+                       "Content-Type": "application/json"})
+with urlopen(req, timeout=180) as response:
+    if len(json.load(response)["data"][0]["embedding"]) != 384:
+        raise SystemExit("Modal embedding must have 384 dimensions")
+print("Modal embedding: 384 dimensions")
+PY
+fi
 "${dc[@]}" exec -T minio sh -e < modules/platform/scripts/init-buckets.sh
 python3 modules/gateway-models/scripts/provision.py --metrics
 "${dc[@]}" up -d --build --wait --wait-timeout 600 pipeline connect
