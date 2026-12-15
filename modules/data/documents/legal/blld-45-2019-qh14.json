@@ -7,21 +7,30 @@
   "issued_date": "2019-11-20",
   "effective_from": "2021-01-01",
   "effective_to": null,
-  "effective_status": "chua_xac_minh",
+  "effective_status": "con_hieu_luc",
   "version": "2019-goc",
-  "source_url": "https://vbpl.vn/TW/Pages/vbpq-toanvan.aspx?ItemID=139264",
-  "checked_at": null,
-  "checked_by": null,
-  "verification_note": "CHƯA ĐỐI CHIẾU. Nguyên văn nhập tay, cần mở source_url, so từng câu, ghi checked_at và đổi effective_status trước khi demo.",
+  "source_url": "https://vanban.chinhphu.vn/?pageid=27160&docid=198540",
+  "checked_at": "2026-12-16",
+  "checked_by": "Claude (đối chiếu tự động với PDF Công báo) - chờ B (Đỗ Phương Nam) duyệt",
+  "verification_note": "Đã đối chiếu từng khoản (bỏ qua khoảng trắng) với: (1) Công báo số 993+994 ngày 26-12-2019 https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2019/11/30232/29070-1-2019993-99445-2019-qh14.pdf ; (2) văn bản hợp nhất đăng Công báo số 131 ngày 28-02-2026 (sửa đổi bởi Luật 71/2025/QH15, 113/2025/QH15, 124/2025/QH15) https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf . Điều 105, 106, 107 (k1-2), 109, 111 không bị sửa đổi. Chưa kiểm văn bản sửa đổi ban hành sau 28-02-2026. Thuộc tính (ngày ban hành 20-11-2019, hiệu lực 01-01-2021, Quốc hội) theo trang vanban.chinhphu.vn.",
   "min_role": "viewer",
   "articles": [
     {
       "article": "105",
       "title": "Thời giờ làm việc bình thường",
       "clauses": [
-        {"clause": "1", "text": "Thời giờ làm việc bình thường không quá 08 giờ trong 01 ngày và không quá 48 giờ trong 01 tuần."},
-        {"clause": "2", "text": "Người sử dụng lao động có quyền quy định thời giờ làm việc theo ngày hoặc tuần nhưng phải thông báo cho người lao động biết; trường hợp theo tuần thì thời giờ làm việc bình thường không quá 10 giờ trong 01 ngày và không quá 48 giờ trong 01 tuần.\nNhà nước khuyến khích người sử dụng lao động thực hiện tuần làm việc 40 giờ đối với người lao động."},
-        {"clause": "3", "text": "Người sử dụng lao động có trách nhiệm bảo đảm giới hạn thời gian làm việc tiếp xúc với yếu tố nguy hiểm, yếu tố có hại đúng theo quy chuẩn kỹ thuật quốc gia và pháp luật có liên quan."}
+        {
+          "clause": "1",
+          "text": "Thời giờ làm việc bình thường không quá 08 giờ trong 01 ngày và không quá 48 giờ trong 01 tuần."
+        },
+        {
+          "clause": "2",
+          "text": "Người sử dụng lao động có quyền quy định thời giờ làm việc theo ngày hoặc tuần nhưng phải thông báo cho người lao động biết; trường hợp theo tuần thì thời giờ làm việc bình thường không quá 10 giờ trong 01 ngày và không quá 48 giờ trong 01 tuần.\nNhà nước khuyến khích người sử dụng lao động thực hiện tuần làm việc 40 giờ đối với người lao động."
+        },
+        {
+          "clause": "3",
+          "text": "Người sử dụng lao động có trách nhiệm bảo đảm giới hạn thời gian làm việc tiếp xúc với yếu tố nguy hiểm, yếu tố có hại đúng theo quy chuẩn kỹ thuật quốc gia và pháp luật có liên quan."
+        }
       ]
     },
     {
@@ -34,29 +43,60 @@
       "title": "Làm thêm giờ",
       "note": "Chỉ nạp khoản 1 và khoản 2; các khoản còn lại chưa nhập.",
       "clauses": [
-        {"clause": "1", "text": "Thời gian làm thêm giờ là khoảng thời gian làm việc ngoài thời giờ làm việc bình thường theo quy định của pháp luật, thỏa ước lao động tập thể hoặc nội quy lao động."},
-        {"clause": "2", "intro": "Người sử dụng lao động được sử dụng người lao động làm thêm giờ khi đáp ứng đầy đủ các yêu cầu sau đây:", "points": [
-          {"point": "a", "text": "Phải được sự đồng ý của người lao động;"},
-          {"point": "b", "text": "Bảo đảm số giờ làm thêm của người lao động không quá 50% số giờ làm việc bình thường trong 01 ngày; trường hợp áp dụng quy định thời giờ làm việc bình thường theo tuần thì tổng số giờ làm việc bình thường và số giờ làm thêm không quá 12 giờ trong 01 ngày; không quá 40 giờ trong 01 tháng;"},
-          {"point": "c", "text": "Bảo đảm số giờ làm thêm của người lao động không quá 200 giờ trong 01 năm, trừ trường hợp quy định tại khoản 3 Điều này."}
-        ]}
+        {
+          "clause": "1",
+          "text": "Thời gian làm thêm giờ là khoảng thời gian làm việc ngoài thời giờ làm việc bình thường theo quy định của pháp luật, thỏa ước lao động tập thể hoặc nội quy lao động."
+        },
+        {
+          "clause": "2",
+          "intro": "Người sử dụng lao động được sử dụng người lao động làm thêm giờ khi đáp ứng đầy đủ các yêu cầu sau đây:",
+          "points": [
+            {
+              "point": "a",
+              "text": "Phải được sự đồng ý của người lao động;"
+            },
+            {
+              "point": "b",
+              "text": "Bảo đảm số giờ làm thêm của người lao động không quá 50% số giờ làm việc bình thường trong 01 ngày; trường hợp áp dụng quy định thời giờ làm việc bình thường theo tuần thì tổng số giờ làm việc bình thường và số giờ làm thêm không quá 12 giờ trong 01 ngày; không quá 40 giờ trong 01 tháng;"
+            },
+            {
+              "point": "c",
+              "text": "Bảo đảm số giờ làm thêm của người lao động không quá 200 giờ trong 01 năm, trừ trường hợp quy định tại khoản 3 Điều này."
+            }
+          ]
+        }
       ]
     },
     {
       "article": "109",
       "title": "Nghỉ trong giờ làm việc",
       "clauses": [
-        {"clause": "1", "text": "Người lao động làm việc theo thời giờ làm việc quy định tại Điều 105 của Bộ luật này từ 06 giờ trở lên trong một ngày thì được nghỉ giữa giờ ít nhất 30 phút liên tục, làm việc ban đêm thì được nghỉ giữa giờ ít nhất 45 phút liên tục.\nTrường hợp người lao động làm việc theo ca liên tục từ 06 giờ trở lên thì thời gian nghỉ giữa giờ được tính vào giờ làm việc."},
-        {"clause": "2", "text": "Ngoài thời gian nghỉ quy định tại khoản 1 Điều này, người sử dụng lao động bố trí cho người lao động các đợt nghỉ giải lao và ghi vào nội quy lao động."}
+        {
+          "clause": "1",
+          "text": "Người lao động làm việc theo thời giờ làm việc quy định tại Điều 105 của Bộ luật này từ 06 giờ trở lên trong một ngày thì được nghỉ giữa giờ ít nhất 30 phút liên tục, làm việc ban đêm thì được nghỉ giữa giờ ít nhất 45 phút liên tục.\nTrường hợp người lao động làm việc theo ca liên tục từ 06 giờ trở lên thì thời gian nghỉ giữa giờ được tính vào giờ làm việc."
+        },
+        {
+          "clause": "2",
+          "text": "Ngoài thời gian nghỉ quy định tại khoản 1 Điều này, người sử dụng lao động bố trí cho người lao động các đợt nghỉ giải lao và ghi vào nội quy lao động."
+        }
       ]
     },
     {
       "article": "111",
       "title": "Nghỉ hằng tuần",
       "clauses": [
-        {"clause": "1", "text": "Mỗi tuần, người lao động được nghỉ ít nhất 24 giờ liên tục. Trong trường hợp đặc biệt do chu kỳ lao động không thể nghỉ hằng tuần thì người sử dụng lao động có trách nhiệm bảo đảm cho người lao động được nghỉ tính bình quân 01 tháng ít nhất 04 ngày."},
-        {"clause": "2", "text": "Người sử dụng lao động có quyền quyết định sắp xếp ngày nghỉ hằng tuần vào ngày Chủ nhật hoặc ngày xác định khác trong tuần nhưng phải ghi vào nội quy lao động."},
-        {"clause": "3", "text": "Nếu ngày nghỉ hằng tuần trùng với ngày nghỉ lễ, tết quy định tại khoản 1 Điều 112 của Bộ luật này thì người lao động được nghỉ bù ngày nghỉ hằng tuần vào ngày làm việc kế tiếp."}
+        {
+          "clause": "1",
+          "text": "Mỗi tuần, người lao động được nghỉ ít nhất 24 giờ liên tục. Trong trường hợp đặc biệt do chu kỳ lao động không thể nghỉ hằng tuần thì người sử dụng lao động có trách nhiệm bảo đảm cho người lao động được nghỉ tính bình quân 01 tháng ít nhất 04 ngày."
+        },
+        {
+          "clause": "2",
+          "text": "Người sử dụng lao động có quyền quyết định sắp xếp ngày nghỉ hằng tuần vào ngày Chủ nhật hoặc ngày xác định khác trong tuần nhưng phải ghi vào nội quy lao động."
+        },
+        {
+          "clause": "3",
+          "text": "Nếu ngày nghỉ hằng tuần trùng với ngày nghỉ lễ, tết quy định tại khoản 1 Điều 112 của Bộ luật này thì người lao động được nghỉ bù ngày nghỉ hằng tuần vào ngày làm việc kế tiếp."
+        }
       ]
     }
   ]
