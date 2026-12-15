@@ -83,20 +83,10 @@ Xem mẫu đầy đủ tại [`.env.example`](./.env.example).
   - Qdrant collection `docs` (`QDRANT_URL`, `QDRANT_API_KEY`): payload có `doc_id` (hoặc `id`), `title`, `category`, `min_role`, `content`; vector 384 chiều cosine.
 - **Phụ thuộc từ Gateway/Models (Dương)**:
   - LiteLLM (`LITELLM_URL`, `LITELLM_API_KEY`) phục vụ `POST /v1/embeddings` với model alias `embed` (384 chiều).
-  - LiteLLM `/mcp` chuyển tiếp JWT tới 3 server (ví dụ `mcp-data`, `mcp-knowledge`, `mcp-actions`):
-    ```yaml
-    mcp_servers:
-      mcp_data:
-        url: "http://mcp-data:28112/mcp"
-        transport: "http"
-      mcp_knowledge:
-        url: "http://mcp-knowledge:28113/mcp"
-        transport: "http"
-      mcp_actions:
-        url: "http://mcp-actions:28114/mcp"
-        transport: "http"
-    ```
-  - Hỗ trợ cả `Authorization: Bearer <jwt>` lẫn `x-mcp-<server>-authorization`.
+  - LiteLLM định tuyến `/mcp/data`, `/mcp/knowledge`, `/mcp/actions` tới
+    `http://mcp-data:28112/mcp`, `http://mcp-knowledge:28113/mcp`,
+    `http://mcp-actions:28114/mcp`. Virtual key dùng `Authorization`;
+    JWT dùng `x-mcp-{alias}-authorization` và được gateway chuyển tiếp.
 - **Phụ thuộc từ Agent (Người C)**:
   - Ký JWT `HS256` (`iss="vin-day28"`, `sub`, `role`, `iat`, `exp`) dùng chung `JWT_SECRET`.
 - **Cung cấp cho Monitoring (Người E)**:

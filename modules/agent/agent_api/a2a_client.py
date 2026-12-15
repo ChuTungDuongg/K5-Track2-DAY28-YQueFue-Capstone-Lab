@@ -31,10 +31,10 @@ async def ask_research(question: str) -> dict[str, Any]:
         )
         if resp.status_code >= 400:
             a2a_tasks_total.labels(outcome="error").inc()
-            raise RuntimeError(f"a2a http {resp.status_code}: {resp.text[:400]}")
+            raise RuntimeError("a2a service unavailable")
         data = resp.json()
         if isinstance(data, dict) and data.get("error"):
             a2a_tasks_total.labels(outcome="error").inc()
-            raise RuntimeError(str(data["error"]))
+            raise RuntimeError("a2a service failed")
         a2a_tasks_total.labels(outcome="ok").inc()
         return data.get("result", data)
