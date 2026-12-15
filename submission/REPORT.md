@@ -27,13 +27,9 @@
 
    Kiểm thử hạ tầng xác nhận PostgreSQL, MinIO và Qdrant đọc/ghi được dữ liệu. Sau khi chạy lại bước khởi tạo và khởi động lại các dịch vụ thử nghiệm, bản ghi PostgreSQL, tệp trên MinIO và vector trong Qdrant vẫn đọc được.
 
-   Sandbox đạt 12/12 phép kiểm về tính toán, xác thực, giới hạn tài nguyên và cách ly mã chạy. Tích hợp MCP, Agent và Platform đạt 3/3 nhóm kiểm trên bảy dịch vụ thật. Các nhóm kiểm bao gồm kết nối MCP, đăng nhập và phân quyền tại Agent, gọi Python qua sandbox, Agent Card và xác thực A2A.
+   Sandbox đạt 12/12 phép kiểm. Tích hợp MCP, Agent và Platform đạt 3/3 nhóm kiểm trên bảy dịch vụ thật; điểm nối Data/Gateway đạt 4/4. SQL khởi tạo đúng thứ tự, migration lặp lại giữ dữ liệu nguồn. Bộ kiểm liên module đạt 5 ca, bỏ qua 1 ca cần nhà cung cấp LLM; xác nhận embedding local 384 chiều, key riêng, JWT và kết nối qua gateway.
 
-   Kiểm thử điểm nối Data và Gateway đạt 4/4. SQL khởi tạo chạy đúng thứ tự, migration lặp lại giữ dữ liệu đã sửa và từ chối seed trên nguồn có dữ liệu. Pipeline đọc/ghi JSON và Delta được trên MinIO bằng tài khoản riêng. Khóa truy cập do gateway cấp được truyền đúng cho pipeline; phép kiểm này không gọi mô hình hoặc nhà cung cấp LLM.
-
-   Kiểm thử liên module xác nhận embedding local trả vector 384 chiều, gateway chuyển tiếp JWT tới MCP và từ chối khóa hoặc quyền không hợp lệ. CDC đưa dữ liệu từ PostgreSQL qua Kafka đến lakehouse trên MinIO. DAG Airflow cập nhật Gold, chặn dữ liệu vi phạm contract và công bố lại sau khi dữ liệu được sửa. Các phép kiểm này không gọi nhà cung cấp LLM.
-
-   Kiểm thử chạy trong môi trường riêng và tự dọn tài nguyên sau khi hoàn tất, giữ nguyên các dịch vụ đang sử dụng.
+   Các phép kiểm chạy trong môi trường riêng, không gọi nhà cung cấp LLM và tự dọn tài nguyên sau khi hoàn tất, giữ nguyên các dịch vụ đang sử dụng.
 
    Bằng chứng gồm [hạ tầng](../evidence/cp1-core.txt), [sandbox](../evidence/cp5-sandbox.txt), [tích hợp Agent/MCP](../evidence/p4-local.txt), [tích hợp Data/Gateway](../evidence/platform-data.txt) và [kiểm thử liên module](../evidence/cp1-cp5-local.txt).
 
@@ -41,7 +37,7 @@
 
    Snapshot ban đầu có 200 khách hàng, 2.000 đơn hàng và 300 yêu cầu tín dụng. Doanh thu xác nhận của ba khách được đối chiếu giữa SQL nguồn, SQL trên Silver và Gold, cho kết quả trùng nhau. Chạy lại pipeline hai lần không làm tăng phiên bản Gold khi dữ liệu không đổi.
 
-   Khi hạn mức vượt trần phân khúc, bước kiểm contract thất bại, các bước tính Gold và publish bị chặn. Bản Gold đã công bố được giữ nguyên và dòng vi phạm được cách ly. Sau khi sửa hạn mức, DAG chạy thành công; khi xóa khách ở nguồn, khách cũng biến mất khỏi Gold và bảng phục vụ. Phép kiểm riêng xác nhận scheduler tự công bố thay đổi theo lịch trong giới hạn hai phút.
+   Khi hạn mức vượt trần phân khúc, bước kiểm contract thất bại, các bước tính Gold và publish bị chặn. Bản Gold đã công bố được giữ nguyên và dòng vi phạm được cách ly. Sau khi sửa hạn mức, DAG chạy thành công; khi xóa khách ở nguồn, khách cũng biến mất khỏi Gold và bảng phục vụ. Scheduler tự công bố thay đổi và tăng phiên bản Gold theo lịch trong giới hạn hai phút. Lineage ghi nhận các bước thành công và thất bại.
 
 6. **An toàn**
 
@@ -49,7 +45,7 @@
 
    Pipeline dùng tài khoản MinIO riêng với quyền đọc/ghi bucket `lake`, bị chặn truy cập bucket `artifacts`. Tài khoản `cdc` có quyền replication để phục vụ CDC.
 
-   Mỗi lượt chạy Python dùng container riêng, không có mạng, chạy bằng tài khoản không có quyền root và dùng hệ thống tệp chỉ đọc. Các quyền bổ sung và khả năng nâng quyền bị vô hiệu hóa. Mỗi lượt được giới hạn ở 128 MiB RAM, 0,5 CPU, 64 tiến trình trong khoảng 10 giây. Kiểm thử xác nhận mã không truy cập được mạng hoặc ghi vào vùng chỉ đọc, đồng thời kiểm tra quá hạn, hết bộ nhớ, giới hạn đầu ra và xóa container sau khi chạy. Runner được bảo vệ bằng token nhưng vẫn có rủi ro bảo mật do truy cập Docker socket để tạo container. Container chạy mã không nhận socket hoặc thông tin xác thực của dịch vụ.
+   Mỗi lượt chạy Python dùng container riêng, không mạng, không quyền root, hệ thống tệp chỉ đọc và bị chặn nâng quyền. Giới hạn mỗi lượt là 128 MiB RAM, 0,5 CPU, 64 tiến trình và khoảng 10 giây; kiểm thử đạt về cách ly, quá hạn, hết bộ nhớ, giới hạn đầu ra và cleanup. Runner có token bảo vệ nhưng vẫn có rủi ro do truy cập Docker socket; container chạy mã không nhận socket hoặc secret của dịch vụ.
 
 7. **Quan sát**
 

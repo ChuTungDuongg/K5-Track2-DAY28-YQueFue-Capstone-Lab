@@ -97,6 +97,9 @@ dài 1–8000 ký tự. Ví dụ định dạng cho test của C, số đo chỉ
 Quá hạn khoảng 10 giây trả `exit_code=137`, `timed_out=true`. Giữ lỗi thực tế.
 `GET /probe` cung cấp kernel và runtime cho `GET /sandbox/probe` của Agent.
 Runner có `/health` và `/metrics`, không mở cổng host.
+C dùng timeout 20 s cho `/run` và 5 s cho `/probe`.
+E scrape `http://sandbox-runner:8000/metrics` bằng bearer `SANDBOX_TOKEN`;
+metric là `day28_sandbox_runs_total{outcome="ok|error|timeout"}`.
 
 ### Mẫu tích hợp để viết test
 
@@ -122,34 +125,16 @@ Gọi `POST /` bằng bearer `A2A_TOKEN`. Mẫu theo client hiện tại của C
 Task chuyển từ `working` sang `completed` với artifact `answer` và `sources`,
 hoặc `failed` khi lỗi. Viewer không được gọi A2A.
 
-## Kết quả tích hợp và phần cần phối hợp
+## Phần cần phối hợp
 
-Các điểm nối Data, Gateway, MCP và Agent đã được kiểm trên project riêng,
-không gọi provider. Bảng dưới ghi kết quả đã kiểm và phần chủ module cần
-xác nhận tiếp. `make config` chỉ kiểm cú pháp và cách ghép.
+Các đầu mối dưới đây xác nhận phần của mình trước khi nghiệm thu đầy đủ.
+Kết quả đã kiểm được tổng hợp trong [báo cáo](../submission/REPORT.md).
 
 | Đầu mối | Phối hợp | Nội dung cần xác nhận |
 |---|---|---|
-| D (Dương) | A, C | Đã kiểm các route `/mcp/data`, `/mcp/knowledge`, `/mcp/actions`, chuyển JWT và catalog tám tool. A/C/D kiểm tiếp tool calling và A2A có nguồn qua LLM. |
-| D | A, B, C, F | Đã kiểm key riêng do provisioner cấp, embedding 384 chiều và lệnh tải model. C không dùng fallback master key. D/C kiểm tiếp chat, ngân sách/spend bằng provider thật. |
-| A (Tuấn Dũng) | F, B | Đã kiểm DSN dùng `agent_app`/`APP_DB_PASSWORD`, đọc CRM, Gold/lineage và action idempotent trên schema B. A/B xác nhận bộ assertions và dữ liệu đối chiếu cho nghiệm thu. Không ghi DSN thật vào repo. |
-| B (Nam) | A, D, C | Chốt model/revision với D, index version và payload với A. Gửi C mẫu có/thiếu căn cứ, mã văn bản, điều/khoản/điểm, URL chính thức, ngày kiểm tra, hiệu lực, bộ lọc quyền. Chốt định nghĩa doanh thu và đối chiếu SQL Silver với Gold. |
-| C (Vũ Dũng) | F, A | Đã kiểm sandbox qua Agent, lỗi mạng, runtime và token A2A. C/F kiểm tiếp HITL, checkpoint qua restart và cách trả lời lỗi thật trong hội thoại; C/A kiểm artifact research có nguồn. |
-| E (Tú) | Cả nhóm | Chốt DNS, cổng nội bộ, healthcheck, quyền scrape, danh sách target, truyền trace và che bí mật. Mỗi chủ module xác nhận metric và span của mình. |
-| F (Khương Lam) | B, E | Đã kiểm thứ tự SQL, migration giữ dữ liệu và tài khoản S3 riêng chỉ truy cập `lake`. B xác nhận nguồn luật/version index; E xác nhận quyền DB và hai bucket `artifacts`, `langfuse`. Không cấp tài khoản root cho ứng dụng. |
-
-## Bàn giao P2 của F
-
-- C nối `http://sandbox-runner:8000/run` và `/probe`, bearer `SANDBOX_TOKEN`.
-  Adapter hiện tại của C dùng timeout 20 s cho run và 5 s cho probe.
-  F kiểm trực tiếp adapter với runner thật. C kiểm tiếp đường `run_python`
-  qua Agent và cách trình bày lỗi mạng, timeout, runtime.
-- E scrape `http://sandbox-runner:8000/metrics` bằng bearer `SANDBOX_TOKEN`.
-  Metric giữ tên `day28_sandbox_runs_total{outcome="ok|error|timeout"}`.
-  E xác nhận cấu hình scrape, C/E xác nhận trace phiên có span tool.
-- F đã nối lệnh bootstrap SQL và tải model/provision key của D vào
-  [lệnh vận hành](../modules/platform/README.md). A–E bàn giao assertions
-  kiểm chặng và test lab; F ghép runner, không sửa logic module.
-- Kiểm tích hợp dùng source các module đã merge vào main. A/C/D review các
-  điểm nối gateway; chủ module xác nhận assertions và E kiểm trace trước
-  khi nghiệm thu toàn stack.
+| D (Dương) | A, B, C, F | Kiểm chat/tool calling, A2A có nguồn, ngân sách/spend bằng provider thật và assertions qua gateway. |
+| A (Tuấn Dũng) | F, B | Xác nhận assertions và dữ liệu đối chiếu cho nghiệm thu MCP theo đặc tả. |
+| B (Nam) | A, C, D | Xác nhận model/revision, index version, payload, nguồn luật chính thức và metadata; thống nhất SQL Silver đối chiếu Gold. |
+| C (Vũ Dũng) | A, F | Kiểm HITL, bộ nhớ qua restart, cách trả lời lỗi trong hội thoại và artifact research có nguồn. |
+| E (Tú) | Cả nhóm | Ghép observability, scrape target, metric/span, SLO, alert, dashboard, trace và che bí mật. |
+| F (Khương Lam) | B, E | Cấp hạ tầng DB/S3 theo yêu cầu B/E; E xác nhận quyền DB và hai bucket `artifacts`, `langfuse`. Không cấp root cho ứng dụng. |
